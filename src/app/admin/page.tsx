@@ -334,30 +334,30 @@ export default function AdminPage() {
   // RENDER: LOGIN PIN FORM JIKA BELUM TERVERIFIKASI
   if (!isAuthenticated) {
     return (
-      <main className="min-h-screen bg-[#0c0d10] text-white flex flex-col items-center justify-center p-4">
-        <div className="w-full max-w-sm bg-[#16181f] border border-[#242735] rounded-3xl p-6 sm:p-8 flex flex-col items-center shadow-2xl">
-          <div className="flex items-center gap-3 mb-5">
-            <WortelemesLogo className="w-10 h-10" size={40} />
-            <span className="font-black text-xl tracking-wider text-white uppercase">
-              WORTELEMES
+      <main className="min-h-[100dvh] bg-[#0b0e14] text-[#f1f5f9] flex flex-col items-center justify-center p-4">
+        <div className="w-full max-w-sm bg-[#131822] border border-white/[0.08] rounded-xl p-6 sm:p-8 flex flex-col items-center">
+          <div className="flex items-center gap-2.5 mb-5">
+            <WortelemesLogo className="w-8 h-8" size={32} />
+            <span className="font-motorsport italic font-extrabold text-xl tracking-wide text-white uppercase leading-[1.1] pb-0.5">
+              Wortelemes
             </span>
           </div>
 
-          <div className="w-12 h-12 rounded-2xl bg-red-600/20 text-red-500 border border-red-500/30 flex items-center justify-center mb-3">
-            <Lock className="w-6 h-6" />
+          <div className="w-10 h-10 rounded-lg bg-[#ff5a1f]/15 text-[#ff5a1f] border border-[#ff5a1f]/30 flex items-center justify-center mb-3">
+            <Lock className="w-5 h-5" strokeWidth={1.5} />
           </div>
 
-          <h1 className="text-xl font-black uppercase tracking-tight text-white text-center">
-            ADMIN GARAGE PORTAL
+          <h1 className="font-display text-xl font-semibold tracking-tight text-slate-100 text-center">
+            Brankas Admin Garasi
           </h1>
-          <p className="text-xs text-gray-400 text-center mt-1 mb-6 leading-relaxed">
-            Private owner access to manage private cost records, market values, rapid price adjustments, and inventory.
+          <p className="text-xs text-slate-400 text-center mt-1 mb-6 leading-relaxed">
+            Akses privat kurator untuk mengelola catatan modal, valuasi pasar, dan inventori garasi
           </p>
 
           <form onSubmit={handleVerifyPin} className="w-full flex flex-col gap-3">
             <div>
-              <label className="text-[11px] font-bold text-gray-400 block mb-1">
-                MASTER PASSCODE PIN
+              <label className="text-xs font-medium text-slate-400 block mb-1.5">
+                PIN akses kurator
               </label>
               <input
                 type="password"
@@ -368,31 +368,31 @@ export default function AdminPage() {
                   setPinError(false);
                 }}
                 placeholder="••••"
-                className={`w-full bg-[#111217] border ${
+                className={`w-full bg-[#0b0e14] border ${
                   pinError ? 'border-red-500 ring-2 ring-red-500/20' : 'border-white/[0.08]'
-                } rounded-xl px-4 py-3 text-center text-white tracking-[0.5em] text-xl font-mono focus:outline-none focus:border-white/40 transition-all`}
+                } rounded-lg px-4 py-2.5 text-center text-white tracking-[0.5em] text-xl font-mono focus:outline-none focus:border-[#ff5a1f]/60 transition-colors`}
                 autoFocus
               />
               {pinError && (
                 <span className="text-red-400 text-xs text-center block mt-1.5 font-medium">
-                  Invalid PIN. Try default: 1234
+                  PIN tidak valid, coba default 1234
                 </span>
               )}
             </div>
 
             <button
               type="submit"
-              className="w-full mt-2 bg-white hover:bg-neutral-200 active:scale-98 text-black font-semibold py-3 rounded-xl text-xs uppercase tracking-wider transition-all shadow-md"
+              className="w-full mt-2 bg-[#ff5a1f] hover:bg-[#ff703d] active:scale-[0.98] text-[#0b0e14] font-semibold py-2.5 rounded-lg text-xs transition-colors"
             >
-              Access Admin Dashboard
+              Masuk ke Brankas Admin
             </button>
 
             <Link
               href="/"
-              className="text-xs text-gray-500 hover:text-gray-300 text-center mt-2 flex items-center justify-center gap-1 transition-colors"
+              className="text-xs text-slate-500 hover:text-slate-300 text-center mt-2 flex items-center justify-center gap-1 transition-colors"
             >
-              <ChevronLeft className="w-3.5 h-3.5" />
-              Back to Public Showcase
+              <ChevronLeft className="w-3.5 h-3.5" strokeWidth={1.5} />
+              Kembali ke Showroom Publik
             </Link>
           </form>
         </div>
@@ -402,12 +402,12 @@ export default function AdminPage() {
 
   // RENDER: DASHBOARD ADMIN LENGKAP (SUDAH LOGIN)
   return (
-    <main className="min-h-screen bg-[#0c0d10] text-white flex flex-col items-center pb-24">
+    <main className="min-h-[100dvh] bg-[#0b0e14] text-[#f1f5f9] flex flex-col items-center pb-24">
       {/* Top Admin Header */}
-      <header className="w-full max-w-7xl px-4 sm:px-8 py-3.5 border-b border-white/[0.06] bg-[#090a0f]/90 backdrop-blur-xl sticky top-0 z-30 flex items-center justify-between">
+      <header className="w-full max-w-7xl px-4 sm:px-8 h-16 border-b border-white/[0.08] bg-[#0b0e14]/95 backdrop-blur-md sticky top-0 z-30 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <WortelemesLogo className="w-8 h-8" size={32} />
-          <span className="font-black text-sm tracking-widest text-white uppercase font-sans">
+          <span className="font-motorsport italic font-extrabold text-base tracking-wide text-white uppercase leading-[1.1] pb-0.5">
             WORTELEMES
           </span>
           <span className="text-[10px] font-mono uppercase bg-white/[0.04] text-gray-400 border border-white/[0.08] px-2.5 py-1 rounded-md">
@@ -845,8 +845,8 @@ export default function AdminPage() {
           {filteredItems.length > 0 && (
             <div className="p-4 bg-[#14151b] border-t border-[#242735] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
               <div className="flex items-center gap-3">
-                <span className="text-gray-400 font-mono">
-                  Showing {startIndex + 1}–{Math.min(startIndex + itemsPerPage, filteredItems.length)} of {filteredItems.length} vehicles
+                <span className="text-gray-400 font-mono tabular-nums">
+                  Menampilkan {startIndex + 1}-{Math.min(startIndex + itemsPerPage, filteredItems.length)} dari {filteredItems.length} unit
                 </span>
                 <div className="flex items-center gap-1.5 bg-[#12141c] px-2.5 py-1 rounded-lg border border-[#242735]">
                   <span className="text-[10px] text-gray-500 font-mono uppercase">Per page:</span>

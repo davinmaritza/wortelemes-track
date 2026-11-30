@@ -1,33 +1,82 @@
 @import "tailwindcss";
 
 :root {
-  --background: #090a0f;
-  --foreground: #ffffff;
-  --card-surface: #12141c;
-  --card-border: rgba(255, 255, 255, 0.08);
+  --background: #0b0e14;
+  --foreground: #f1f5f9;
+  --surface: #131822;
+  --surface-raised: #1a2130;
+  --stage-light: #f3f4f6;
+  --border-subtle: rgba(241, 245, 249, 0.08);
+  --border-hover: rgba(241, 245, 249, 0.18);
+  --accent-orange: #ff5a1f;
+  --accent-orange-hover: #ff703d;
+}
+
+@theme inline {
+  --font-sans: var(--font-sans), system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-display), var(--font-sans), sans-serif;
+  --font-motorsport: var(--font-motorsport), var(--font-display), sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, monospace;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
   background-color: var(--background);
   color: var(--foreground);
-  font-family: var(--font-geist-sans), system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--font-sans), system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
 }
 
-/* Custom scrollbar for mobile sleek feel */
+.font-display {
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+}
+
+.font-motorsport {
+  font-family: var(--font-motorsport), var(--font-display), sans-serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Studio light bay so diecast cutouts read crisply like Wortelemes Collections */
+.diecast-studio-bay {
+  background: radial-gradient(circle at 50% 45%, #ffffff 0%, #eef0f4 75%, #e4e7ed 100%);
+}
+
+/* Racing track curb divider beneath motorsport hero banner */
+.track-curb-strip {
+  height: 8px;
+  background-image: repeating-linear-gradient(
+    90deg,
+    #0b0e14 0px,
+    #0b0e14 14px,
+    #ff5a1f 14px,
+    #ff5a1f 28px
+  );
+}
+
+/* Custom scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #0c0d10;
+  background: #0b0e14;
 }
 ::-webkit-scrollbar-thumb {
-  background: #242735;
+  background: #242c3d;
   border-radius: 9999px;
 }
+::-webkit-scrollbar-thumb:hover {
+  background: #364158;
+}
+
 /* Hide Next.js floating dev indicator badge */
 nextjs-portal,
 [data-nextjs-toast],

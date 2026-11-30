@@ -3,20 +3,13 @@
 import React from 'react';
 import { CollectionItem } from '@/types/diecast';
 import { DollarSign, Package, TrendingUp, ShieldCheck } from 'lucide-react';
+import { formatRupiah } from '@/lib/format';
 
 interface PortfolioSummaryProps {
   items: CollectionItem[];
 }
 
 export const PortfolioSummary: React.FC<PortfolioSummaryProps> = ({ items }) => {
-  const formatRupiah = (val: number) => {
-    return new Intl.NumberFormat('id-ID', {
-      style: 'currency',
-      currency: 'IDR',
-      maximumFractionDigits: 0,
-    }).format(val);
-  };
-
   const totalItems = items.reduce((acc, curr) => acc + (curr.qty || 1), 0);
   const totalModal = items.reduce((acc, curr) => acc + (curr.buy_price || 0) * (curr.qty || 1), 0);
   const totalValuasi = items.reduce((acc, curr) => acc + (curr.sell_price || 0) * (curr.qty || 1), 0);
@@ -24,65 +17,61 @@ export const PortfolioSummary: React.FC<PortfolioSummaryProps> = ({ items }) => 
   const profitMarginPercent = totalModal > 0 ? Math.round((totalPotentialProfit / totalModal) * 100) : 0;
 
   return (
-    <div className="bg-[#12131a] border border-white/[0.08] rounded-xl p-4 mb-4 flex flex-col gap-3 shadow-sm">
-      <div className="flex items-center justify-between pb-2 border-b border-white/[0.06]">
+    <section className="bg-[#131822] border border-white/[0.08] rounded-xl p-4 mb-4 flex flex-col gap-3">
+      <div className="flex items-center justify-between pb-2.5 border-b border-white/[0.06]">
         <div className="flex items-center gap-2">
-          <ShieldCheck className="w-4 h-4 text-amber-400" />
-          <h2 className="text-white text-xs font-semibold uppercase tracking-wider">
-            Ringkasan Koleksi Garasi
+          <ShieldCheck className="w-4 h-4 text-[#ff5a1f]" strokeWidth={1.5} />
+          <h2 className="font-display text-slate-100 text-sm font-semibold">
+            Ringkasan koleksi garasi
           </h2>
         </div>
-        <span className="text-[10px] bg-white/[0.05] text-gray-300 border border-white/10 px-2 py-0.5 rounded-md font-mono">
+        <span className="text-[11px] bg-white/[0.04] text-slate-400 border border-white/[0.08] px-2 py-0.5 rounded font-mono">
           Privat
         </span>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-        {/* Total Koleksi */}
-        <div className="bg-[#0e0f14] p-3 rounded-lg border border-white/[0.06]">
-          <div className="flex items-center gap-1.5 text-gray-400 text-[11px] mb-1">
-            <Package className="w-3.5 h-3.5 text-gray-400" />
-            <span>Total Koleksi</span>
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div className="bg-[#0b0e14] p-3 rounded-lg border border-white/[0.06]">
+          <div className="flex items-center gap-1.5 text-slate-400 text-xs mb-1">
+            <Package className="w-3.5 h-3.5 text-slate-400" strokeWidth={1.5} />
+            <span>Total koleksi</span>
           </div>
-          <div className="text-white font-bold text-base font-mono">
-            {totalItems} <span className="text-xs font-normal text-gray-400">unit</span>
+          <div className="font-display text-slate-100 font-semibold text-lg font-mono tabular-nums">
+            {totalItems} <span className="text-xs font-normal text-slate-400">unit</span>
           </div>
         </div>
 
-        {/* Total Modal */}
-        <div className="bg-[#0e0f14] p-3 rounded-lg border border-white/[0.06]">
-          <div className="flex items-center gap-1.5 text-gray-400 text-[11px] mb-1">
-            <DollarSign className="w-3.5 h-3.5 text-gray-400" />
-            <span>Total Modal</span>
+        <div className="bg-[#0b0e14] p-3 rounded-lg border border-white/[0.06]">
+          <div className="flex items-center gap-1.5 text-slate-400 text-xs mb-1">
+            <DollarSign className="w-3.5 h-3.5 text-slate-400" strokeWidth={1.5} />
+            <span>Total modal</span>
           </div>
-          <div className="text-white font-bold text-sm sm:text-base font-mono truncate">
+          <div className="font-display text-slate-100 font-semibold text-base sm:text-lg font-mono tabular-nums truncate">
             {formatRupiah(totalModal)}
           </div>
         </div>
 
-        {/* Total Nilai Jual */}
-        <div className="bg-[#0e0f14] p-3 rounded-lg border border-white/[0.06]">
-          <div className="flex items-center gap-1.5 text-gray-400 text-[11px] mb-1">
-            <TrendingUp className="w-3.5 h-3.5 text-gray-400" />
-            <span>Estimasi Nilai Jual</span>
+        <div className="bg-[#0b0e14] p-3 rounded-lg border border-white/[0.06]">
+          <div className="flex items-center gap-1.5 text-slate-400 text-xs mb-1">
+            <TrendingUp className="w-3.5 h-3.5 text-slate-400" strokeWidth={1.5} />
+            <span>Estimasi nilai jual</span>
           </div>
-          <div className="text-white font-bold text-sm sm:text-base font-mono truncate">
+          <div className="font-display text-slate-100 font-semibold text-base sm:text-lg font-mono tabular-nums truncate">
             {formatRupiah(totalValuasi)}
           </div>
         </div>
 
-        {/* Potensi Margin */}
-        <div className="bg-[#0e0f14] p-3 rounded-lg border border-white/[0.06]">
-          <div className="flex items-center gap-1.5 text-gray-400 text-[11px] mb-1">
-            <TrendingUp className="w-3.5 h-3.5 text-emerald-400" />
-            <span>Potensi Selisih</span>
+        <div className="bg-[#0b0e14] p-3 rounded-lg border border-white/[0.06]">
+          <div className="flex items-center gap-1.5 text-slate-400 text-xs mb-1">
+            <TrendingUp className="w-3.5 h-3.5 text-emerald-400" strokeWidth={1.5} />
+            <span>Potensi selisih</span>
           </div>
-          <div className="text-emerald-400 font-bold text-sm sm:text-base font-mono truncate">
+          <div className="font-display text-emerald-400 font-semibold text-base sm:text-lg font-mono tabular-nums truncate">
             +{formatRupiah(totalPotentialProfit)}
-            <span className="text-[10px] text-emerald-400/80 font-medium ml-1">({profitMarginPercent}%)</span>
+            <span className="text-[11px] text-emerald-400/80 font-normal ml-1">({profitMarginPercent}%)</span>
           </div>
         </div>
       </div>
-    </div>
+    </section>
   );
 };

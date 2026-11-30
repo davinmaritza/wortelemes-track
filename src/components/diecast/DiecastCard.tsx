@@ -4,11 +4,13 @@ import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { CollectionItem } from '@/types/diecast';
 import { Star, MessageCircle, ArrowUpRight } from 'lucide-react';
-import { getStoredWhatsAppNumber, isWhatsAppOrderActive } from '@/lib/storage/profileStorage';
+import { isWhatsAppOrderActive } from '@/lib/storage/profileStorage';
+import { formatRupiah, buildWhatsAppOrderUrl } from '@/lib/format';
 
 interface DiecastCardProps {
   item: CollectionItem;
   isAdmin: boolean;
+  viewMode?: 'grid' | 'list';
   onUpdateQty?: (id: string, delta: number) => void;
   onToggleFavorite?: (id: string) => void;
 }
@@ -16,9 +18,11 @@ interface DiecastCardProps {
 export const DiecastCard: React.FC<DiecastCardProps> = ({
   item,
   isAdmin,
+  viewMode = 'grid',
   onToggleFavorite,
 }) => {
   const [isOrderActive, setIsOrderActive] = useState(false);
+  const [waNotice, setWaNotice] = useState(false);
 
   useEffect(() => {
     setIsOrderActive(isWhatsAppOrderActive());
@@ -27,144 +31,253 @@ export const DiecastCard: React.FC<DiecastCardProps> = ({
     return () => window.removeEventListener('collector-profile-updated', handleProfileUpdate);
   }, []);
 
-  const isRLC = item.tier_badge?.toUpperCase().includes('RLC');
-  const isSTH = item.tier_badge?.toUpperCase().includes('TREASURE') || item.tier_badge?.toUpperCase().includes('STH');
+  const isChaseTier =
+    item.tier_badge?.toUpperCase().includes('RLC') ||
+    item.tier_badge?.toUpperCase().includes('TREASURE') ||
+    item.tier_badge?.toUpperCase().includes('STH');
 
-  const formatRupiah = (val: number) => {
-    return new Intl.NumberFormat('id-ID', {
-      style: 'currency',
-      currency: 'IDR',
-      maximumFractionDigits: 0,
-    }).format(val);
-  };
+  const shortTier = item.tier_badge?.toUpperCase().includes('SUPER TREASURE HUNT')
+    ? 'STH'
+    : item.tier_badge?.toUpperCase() === 'HOT WHEELS XL'
+    ? 'HW XL'
+    : item.tier_badge?.toUpperCase() === 'SILVER SERIES'
+    ? 'Silver'
+    : item.tier_badge || '1:64';
 
   const handleWhatsAppClick = (e: React.MouseEvent) => {
     e.stopPropagation();
-    const phone = getStoredWhatsAppNumber().replace(/[^0-9]/g, '');
-    if (!phone) {
-      alert('Nomor kontak WhatsApp belum diatur di menu admin.');
+    const text = `Halo Wortelemes, saya tertarik dengan unit *${item.name}* (${item.release_year}) harga *${formatRupiah(item.sell_price)}*. Apakah masih tersedia?`;
+    const url = buildWhatsAppOrderUrl(text);
+    if (!url) {
+      setWaNotice(true);
+      setTimeout(() => setWaNotice(false), 2500);
       return;
     }
-    const text = `Halo Wortelemes, saya tertarik dengan unit *${item.name}* (${item.release_year}) harga *${formatRupiah(item.sell_price)}*. Apakah masih ada?`;
-    window.open(`https://wa.me/${phone}?text=${encodeURIComponent(text)}`, '_blank');
+    window.open(url, '_blank');
   };
 
-  return (
-    <div className="group relative flex flex-col justify-between rounded-xl p-2.5 transition-all duration-200 select-none bg-[#12131a] hover:bg-[#161822] border border-white/[0.08] hover:border-white/20 hover:-translate-y-0.5 shadow-sm">
-      {/* 1. Image Studio Stage */}
-      <div className="relative w-full aspect-[16/11] rounded-lg flex items-center justify-center p-2.5 overflow-hidden bg-[#181a24] border border-white/[0.04]">
-        {item.image_url ? (
-          <Image
-            src={item.image_url}
-            alt={item.name}
-            fill
-            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 220px"
-            className="object-contain p-2 group-hover:scale-105 transition-transform duration-300 select-none"
-            unoptimized
-          />
-        ) : (
-          <span className="text-[10px] text-gray-500 font-mono">No Image</span>
-        )}
-
-        {/* Status Indicator (Top Left) */}
-        <div className="absolute top-2 left-2 z-10">
-          {item.is_for_sale ? (
-            <span className="inline-flex items-center gap-1.5 text-[9px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-950/80 text-emerald-300 border border-emerald-800/50 backdrop-blur-sm font-medium">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-              Tersedia
-            </span>
+  if (viewMode === 'list') {
+    return (
+      <article className="group flex items-center gap-4 rounded-xl p-3 bg-[#131822] hover:bg-[#19202e] border border-white/[0.08] hover:border-white/[0.18] transition-colors duration-150 select-none">
+        <div className="relative w-24 sm:w-28 aspect-[16/10] rounded-lg diecast-studio-bay shrink-0 overflow-hidden flex items-center justify-center">
+          {item.image_url ? (
+            <Image
+              src={item.image_url}
+              alt={item.name}
+              fill
+              sizes="120px"
+              className="object-contain p-1.5"
+              unoptimized
+            />
           ) : (
-            <span className="text-[9px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-black/60 text-gray-400 border border-white/10 backdrop-blur-sm font-medium">
-              Koleksi
-            </span>
+            <span className="text-[11px] text-slate-500 font-mono">Tanpa foto</span>
           )}
         </div>
 
-        {/* Favorite Button (Top Right) */}
+        <div className="flex-1 min-w-0 flex flex-col gap-1">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span
+              className={`text-[11px] font-mono px-1.5 py-0.5 rounded border ${
+                item.is_for_sale
+                  ? 'bg-emerald-950/80 text-emerald-300 border-emerald-700/40'
+                  : 'bg-white/[0.04] text-slate-400 border-white/[0.08]'
+              }`}
+            >
+              {item.is_for_sale ? 'Tersedia' : 'Koleksi'}
+            </span>
+            <span
+              className={`text-[11px] font-mono px-1.5 py-0.5 rounded border ${
+                isChaseTier
+                  ? 'bg-[#ff5a1f]/15 text-[#ff7a49] border-[#ff5a1f]/30'
+                  : 'bg-white/[0.04] text-slate-300 border-white/[0.08]'
+              }`}
+            >
+              {shortTier}
+            </span>
+          </div>
+
+          <h3 className="font-display text-sm font-semibold text-slate-100 truncate">
+            {item.name}
+          </h3>
+
+          <div className="flex items-center gap-1.5 text-xs text-slate-400 font-mono tabular-nums truncate">
+            <span>{item.release_year}</span>
+            <span className="text-slate-600">/</span>
+            <span className="font-sans">{item.condition || 'Carded'}</span>
+            {item.color && (
+              <>
+                <span className="text-slate-600">/</span>
+                <span className="truncate font-sans">{item.color}</span>
+              </>
+            )}
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2.5 shrink-0">
+          <div className="text-right hidden sm:block">
+            <span className="text-sm font-mono font-semibold text-slate-100 tabular-nums block">
+              {item.is_for_sale ? formatRupiah(item.sell_price) : 'Display'}
+            </span>
+            {item.segment_number > 0 && (
+              <span className="text-[11px] font-mono text-slate-500">#{item.segment_number}</span>
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onToggleFavorite?.(item.id);
+            }}
+            aria-label={item.is_favorite ? 'Hapus dari favorit' : 'Tambah ke favorit'}
+            className={`w-8 h-8 rounded-lg flex items-center justify-center border transition-colors active:scale-[0.98] ${
+              item.is_favorite
+                ? 'bg-[#ff5a1f]/15 text-[#ff5a1f] border-[#ff5a1f]/35'
+                : 'bg-[#1a2130] text-slate-400 border-white/[0.08] hover:text-white'
+            }`}
+          >
+            <Star className={`w-4 h-4 ${item.is_favorite ? 'fill-[#ff5a1f]' : ''}`} strokeWidth={1.5} />
+          </button>
+
+          {item.is_for_sale && isOrderActive ? (
+            <button
+              type="button"
+              onClick={handleWhatsAppClick}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-950/90 hover:bg-emerald-900 text-emerald-300 border border-emerald-700/40 text-xs font-medium transition-colors active:scale-[0.98]"
+            >
+              <MessageCircle className="w-3.5 h-3.5" strokeWidth={1.5} />
+              <span className="hidden md:inline">Tanya</span>
+            </button>
+          ) : (
+            <span className="w-8 h-8 rounded-lg bg-[#1a2130] border border-white/[0.08] flex items-center justify-center text-slate-400 group-hover:text-white transition-colors">
+              <ArrowUpRight className="w-4 h-4" strokeWidth={1.5} />
+            </span>
+          )}
+        </div>
+      </article>
+    );
+  }
+
+  return (
+    <article className="group flex flex-col justify-between rounded-xl p-2.5 bg-[#131822] hover:bg-[#181f2c] border border-white/[0.08] hover:border-white/[0.18] transition-colors duration-150 select-none">
+      {/* Top Meta Strip (outside image, never overlaid on photo) */}
+      <div className="flex items-center justify-between gap-1.5 mb-2">
+        <div className="flex items-center gap-1 min-w-0">
+          <span
+            className={`text-[10px] font-mono px-1.5 py-0.5 rounded border truncate ${
+              isChaseTier
+                ? 'bg-[#ff5a1f]/15 text-[#ff7a49] border-[#ff5a1f]/30'
+                : 'bg-white/[0.04] text-slate-300 border-white/[0.08]'
+            }`}
+          >
+            {shortTier}
+          </span>
+          <span
+            className={`text-[10px] font-mono px-1.5 py-0.5 rounded border shrink-0 ${
+              item.is_for_sale
+                ? 'bg-emerald-950/80 text-emerald-300 border-emerald-700/40'
+                : 'bg-white/[0.03] text-slate-400 border-white/[0.07]'
+            }`}
+          >
+            {item.is_for_sale ? 'Tersedia' : 'Koleksi'}
+          </span>
+        </div>
+
         <button
           type="button"
           onClick={(e) => {
             e.stopPropagation();
             onToggleFavorite?.(item.id);
           }}
-          className={`absolute top-2 right-2 z-10 w-6 h-6 rounded-md flex items-center justify-center backdrop-blur-sm transition-all ${
+          aria-label={item.is_favorite ? 'Hapus dari favorit' : 'Tambah ke favorit'}
+          className={`w-6 h-6 rounded-md flex items-center justify-center border transition-colors shrink-0 ${
             item.is_favorite
-              ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
-              : 'bg-black/50 text-gray-400 border border-white/10 hover:text-white opacity-0 group-hover:opacity-100'
+              ? 'bg-[#ff5a1f]/15 text-[#ff5a1f] border-[#ff5a1f]/35'
+              : 'bg-white/[0.03] text-slate-500 border-white/[0.08] hover:text-white'
           }`}
           title="Favorit"
         >
-          <Star className={`w-3 h-3 ${item.is_favorite ? 'fill-amber-400' : ''}`} />
+          <Star className={`w-3.5 h-3.5 ${item.is_favorite ? 'fill-[#ff5a1f]' : ''}`} strokeWidth={1.5} />
         </button>
       </div>
 
-      {/* 2. Car Information Body */}
-      <div className="pt-2.5 pb-0.5 px-0.5 flex flex-col gap-1">
-        {/* Model Title */}
-        <h3 className="text-white font-semibold text-xs leading-snug tracking-tight uppercase truncate group-hover:text-amber-200 transition-colors">
-          {item.name}
-        </h3>
+      {/* Clean Studio Photo Bay (Zero text or badge overlays) */}
+      <div className="relative w-full aspect-[16/10] rounded-lg flex items-center justify-center overflow-hidden diecast-studio-bay">
+        {item.image_url ? (
+          <Image
+            src={item.image_url}
+            alt={item.name}
+            fill
+            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 240px"
+            className="object-contain p-2 transition-transform duration-200 group-hover:scale-[1.03] select-none"
+            unoptimized
+          />
+        ) : (
+          <span className="text-[11px] text-slate-500 font-mono">Tanpa foto</span>
+        )}
+      </div>
 
-        {/* Subtle Metadata Line */}
-        <div className="flex items-center gap-1.5 text-[10px] text-gray-400 truncate">
-          <span>{item.release_year}</span>
-          <span>•</span>
-          <span className="text-gray-300">{item.tier_badge || '1:64'}</span>
-          {item.segment_number > 0 && (
-            <>
-              <span>•</span>
-              <span className="text-gray-400">#{item.segment_number}</span>
-            </>
-          )}
-          {item.color && (
-            <>
-              <span>•</span>
-              <span className="text-gray-400 truncate max-w-[60px]">{item.color}</span>
-            </>
-          )}
+      {/* Info & Two-Column Bottom Row */}
+      <div className="pt-2.5 flex flex-col gap-2 flex-1 justify-between">
+        <div>
+          <h3 className="font-display text-slate-100 font-semibold text-xs sm:text-[13px] leading-snug line-clamp-1 group-hover:text-[#ff7a49] transition-colors">
+            {item.name}
+          </h3>
+
+          <div className="flex items-center justify-between text-[11px] text-slate-400 font-mono tabular-nums mt-0.5">
+            <span className="truncate">
+              {item.condition || 'Carded'} · {item.release_year}
+            </span>
+            {item.segment_number > 0 && (
+              <span className="text-slate-500 shrink-0 ml-1">#{item.segment_number}</span>
+            )}
+          </div>
         </div>
 
-        {/* Price & Action Row */}
-        <div className="mt-1 pt-2 border-t border-white/[0.06] flex items-center justify-between">
-          <div className="flex flex-col">
-            <span className="text-xs font-bold text-white tracking-tight">
-              {item.is_for_sale ? formatRupiah(item.sell_price) : 'Koleksi Pribadi'}
+        <div className="pt-2 border-t border-white/[0.06] flex items-end justify-between gap-2">
+          <div className="min-w-0">
+            <span className="text-[10px] font-mono text-slate-500 block leading-none mb-1">
+              Pasar
+            </span>
+            <span className="text-xs font-mono font-semibold text-slate-100 tabular-nums truncate block">
+              {item.is_for_sale ? formatRupiah(item.sell_price) : 'Display'}
             </span>
           </div>
 
-          {/* Action */}
           {item.is_for_sale ? (
             isOrderActive ? (
               <button
                 type="button"
                 onClick={handleWhatsAppClick}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30 text-[10px] font-medium transition-all active:scale-95"
-                title="Tanya via WhatsApp"
+                className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-emerald-950/90 hover:bg-emerald-900 text-emerald-300 border border-emerald-700/40 text-[11px] font-medium transition-colors active:scale-[0.98] shrink-0"
               >
-                <MessageCircle className="w-3 h-3 text-emerald-400" />
+                <MessageCircle className="w-3 h-3" strokeWidth={1.5} />
                 <span>Tanya</span>
               </button>
             ) : (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white/[0.03] text-gray-400 border border-white/[0.06] text-[10px]">
+              <span className="inline-flex items-center gap-0.5 text-[11px] text-slate-400 group-hover:text-white transition-colors shrink-0">
                 <span>Detail</span>
-                <ArrowUpRight className="w-2.5 h-2.5 text-gray-500" />
+                <ArrowUpRight className="w-3 h-3" strokeWidth={1.5} />
               </span>
             )
           ) : (
-            <span className="text-[10px] text-gray-500 font-mono">
-              Display
-            </span>
+            <span className="text-[11px] text-slate-500 font-mono shrink-0">Arsip</span>
           )}
         </div>
 
-        {/* Admin Cost Tag */}
+        {waNotice && (
+          <p className="text-[11px] text-[#ff7a49] font-mono">
+            Nomor WA belum diatur di Admin
+          </p>
+        )}
+
         {isAdmin && item.buy_price !== undefined && (
-          <div className="flex items-center justify-between text-[10px] bg-red-950/30 px-2 py-0.5 rounded text-red-300 border border-red-900/30 mt-1">
-            <span className="font-mono text-[9px] uppercase text-red-400">Modal:</span>
-            <span className="font-mono font-medium">{formatRupiah(item.buy_price)}</span>
+          <div className="flex items-center justify-between text-[11px] bg-red-950/30 px-2 py-0.5 rounded text-red-300 border border-red-900/30">
+            <span className="font-mono text-red-400">Modal</span>
+            <span className="font-mono font-medium tabular-nums">{formatRupiah(item.buy_price)}</span>
           </div>
         )}
       </div>
-    </div>
+    </article>
   );
 };

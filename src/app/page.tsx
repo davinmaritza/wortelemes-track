@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { showcaseCars, showcaseSeries } from '@/lib/data/mockData';
+import { showcaseSeries } from '@/lib/data/mockData';
 import { CollectionItem, Series } from '@/types/diecast';
 import { getStoredCollections, saveStoredCollections } from '@/lib/storage/collectionStorage';
 import { DiecastCard } from '@/components/diecast/DiecastCard';
@@ -13,36 +13,36 @@ import { CollectorJournalView } from '@/components/news/CollectorJournalView';
 import { CollectorProfileView } from '@/components/profile/CollectorProfileView';
 import { BottomTabBar, AppNavTab } from '@/components/navigation/BottomTabBar';
 import { WortelemesLogo } from '@/components/ui/WortelemesLogo';
+import { RevealBlock, StaggerCard } from '@/components/ui/MotionPrimitives';
+import { formatRupiah } from '@/lib/format';
 import {
   Search,
   Flame,
   LayoutGrid,
+  List,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   Compass,
   Newspaper,
   User,
-  SlidersHorizontal,
   Shield,
+  Plus,
 } from 'lucide-react';
 
 export default function Home() {
   const [currentNav, setCurrentNav] = useState<AppNavTab>('garage');
   const [garageSubTab, setGarageSubTab] = useState<'Vehicles' | 'Series' | 'Lists'>('Vehicles');
+  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedSort, setSelectedSort] = useState<'newest' | 'price-asc' | 'price-desc' | 'name-asc'>('newest');
   const [selectedTier, setSelectedTier] = useState<string>('all');
   const [filterForSaleOnly, setFilterForSaleOnly] = useState(false);
 
-  // Selected car for full-screen detail view
   const [selectedCar, setSelectedCar] = useState<CollectionItem | null>(null);
-
-  // Data State
   const [collections, setCollections] = useState<CollectionItem[]>([]);
   const [seriesList] = useState<Series[]>(showcaseSeries);
 
-  // Sync with Local Storage
   React.useEffect(() => {
     const initialData = getStoredCollections();
     setCollections(initialData);
@@ -80,11 +80,9 @@ export default function Home() {
     return b.release_year - a.release_year;
   });
 
-  // Pagination State
   const [currentPage, setCurrentPage] = useState<number>(1);
-  const [itemsPerPage, setItemsPerPage] = useState<number>(12);
+  const [itemsPerPage, setItemsPerPage] = useState<number>(15);
 
-  // Reset to page 1 whenever filters change
   React.useEffect(() => {
     setCurrentPage(1);
   }, [searchQuery, selectedTier, filterForSaleOnly, garageSubTab, selectedSort, itemsPerPage]);
@@ -126,117 +124,159 @@ export default function Home() {
     );
   }
 
+  const navItems: {
+    key: AppNavTab;
+    label: string;
+    icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
+  }[] = [
+    { key: 'garage', label: 'Garasi', icon: Flame },
+    { key: 'discover', label: 'Eksplorasi', icon: Compass },
+    { key: 'news', label: 'Jadwal & Jurnal', icon: Newspaper },
+    { key: 'profile', label: 'Kurator', icon: User },
+  ];
+
+  const totalUnits = collections.reduce((sum, item) => sum + (item.qty || 1), 0);
+  const rlcCount = collections.filter((c) => c.tier_badge?.toUpperCase().includes('RLC')).length;
+  const sthCount = collections.filter(
+    (c) =>
+      c.tier_badge?.toUpperCase().includes('TREASURE') ||
+      c.tier_badge?.toUpperCase().includes('STH')
+  ).length;
+  const forSaleCount = collections.filter((c) => c.is_for_sale).length;
+  const totalCatalogValue = collections
+    .filter((c) => c.is_for_sale)
+    .reduce((sum, item) => sum + item.sell_price * (item.qty || 1), 0);
+
   return (
-    <main className="min-h-screen bg-[#090a0f] text-[#ededed] flex flex-col items-center pb-24 md:pb-16 selection:bg-blue-600/30">
-      {/* DESKTOP TOP NAVIGATION BAR */}
-      <header className="hidden md:flex w-full max-w-7xl px-8 py-4 items-center justify-between border-b border-white/[0.06] bg-[#090a0f]/80 backdrop-blur-xl sticky top-0 z-30">
-        <div className="flex items-center gap-8">
-          {/* Brand */}
-          <div className="flex items-center gap-3">
-            <WortelemesLogo className="w-8 h-8" size={32} />
-            <div className="flex flex-col">
-              <span className="font-black text-sm tracking-widest text-white uppercase font-sans">
-                WORTELEMES
-              </span>
-              <span className="text-[10px] tracking-wider text-gray-400 font-mono -mt-0.5">
-                COLLECTOR VAULT
+    <main className="min-h-[100dvh] bg-[#0b0e14] text-[#f1f5f9] flex flex-col items-center pb-24 md:pb-16 selection:bg-[#ff5a1f]/30">
+      {/* DESKTOP TOP NAVIGATION BAR (Single line, <= 64px height) */}
+      <header className="hidden md:flex w-full justify-center border-b border-white/[0.08] bg-[#0b0e14]/95 backdrop-blur-md sticky top-0 z-30 h-16">
+        <div className="w-full max-w-7xl px-8 flex items-center justify-between">
+          <div className="flex items-center gap-8">
+            <div className="flex items-center gap-2.5">
+              <WortelemesLogo className="w-7 h-7" size={28} />
+              <span className="font-motorsport italic font-extrabold text-lg tracking-wide text-white uppercase leading-[1.1] pb-0.5">
+                Wortelemes
               </span>
             </div>
+
+            <nav aria-label="Navigasi utama" className="flex items-center gap-1">
+              {navItems.map((nav) => {
+                const Icon = nav.icon;
+                const active = currentNav === nav.key;
+                return (
+                  <button
+                    key={nav.key}
+                    type="button"
+                    onClick={() => setCurrentNav(nav.key)}
+                    aria-current={active ? 'page' : undefined}
+                    className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors duration-150 ${
+                      active
+                        ? 'bg-[#ff5a1f] text-[#0b0e14] font-semibold'
+                        : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'
+                    }`}
+                  >
+                    <Icon className="w-4 h-4" strokeWidth={1.5} />
+                    <span>{nav.label}</span>
+                  </button>
+                );
+              })}
+            </nav>
           </div>
 
-          {/* Navigation Links */}
-          <nav className="flex items-center gap-1.5 bg-[#12131a] p-1 rounded-xl border border-white/[0.06]">
-            <button
-              onClick={() => setCurrentNav('garage')}
-              className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                currentNav === 'garage'
-                  ? 'bg-[#1e202c] text-white shadow-sm border border-white/10'
-                  : 'text-gray-400 hover:text-white'
-              }`}
-            >
-              <Flame className="w-3.5 h-3.5 text-amber-400" />
-              <span>Garage</span>
-            </button>
-
-            <button
-              onClick={() => setCurrentNav('discover')}
-              className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                currentNav === 'discover'
-                  ? 'bg-[#1e202c] text-white shadow-sm border border-white/10'
-                  : 'text-gray-400 hover:text-white'
-              }`}
-            >
-              <Compass className="w-3.5 h-3.5 text-blue-400" />
-              <span>Discover</span>
-            </button>
-
-            <button
-              onClick={() => setCurrentNav('news')}
-              className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                currentNav === 'news'
-                  ? 'bg-[#1e202c] text-white shadow-sm border border-white/10'
-                  : 'text-gray-400 hover:text-white'
-              }`}
-            >
-              <Newspaper className="w-3.5 h-3.5 text-emerald-400" />
-              <span>Drops & News</span>
-            </button>
-
-            <button
-              onClick={() => setCurrentNav('profile')}
-              className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                currentNav === 'profile'
-                  ? 'bg-[#1e202c] text-white shadow-sm border border-white/10'
-                  : 'text-gray-400 hover:text-white'
-              }`}
-            >
-              <User className="w-3.5 h-3.5 text-violet-400" />
-              <span>Curator Profile</span>
-            </button>
-          </nav>
-        </div>
-
-        {/* Right Info */}
-        <div className="flex items-center gap-2.5">
           <Link
             href="/admin"
-            className="flex items-center gap-1.5 text-xs text-gray-300 hover:text-white bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 hover:border-white/20 px-3 py-1.5 rounded-xl transition-all font-medium"
-            title="Curator Admin Dashboard"
+            className="flex items-center gap-1.5 text-xs text-slate-200 hover:text-white bg-[#131822] hover:bg-[#1a2130] border border-white/[0.1] px-3.5 py-2 rounded-lg transition-colors font-medium whitespace-nowrap"
           >
-            <Shield className="w-3.5 h-3.5 text-amber-400" />
-            <span>Admin Vault</span>
+            <Shield className="w-3.5 h-3.5 text-[#ff5a1f]" strokeWidth={1.5} />
+            <span>Brankas Admin</span>
           </Link>
-          <span className="text-[11px] font-mono text-gray-400 bg-white/[0.03] border border-white/[0.08] px-3 py-1.5 rounded-xl hidden lg:inline-block">
-            1:64 Scale Catalog
-          </span>
         </div>
       </header>
 
-      {/* MAIN CONTAINER: Full responsive width without artificial clamping */}
-      <div className="w-full max-w-7xl px-4 sm:px-6 lg:px-8 pt-3 md:pt-6 flex flex-col">
-        {/* MOBILE BRAND HEADER (Clean, no fake status bar) */}
-        <div className="md:hidden flex items-center justify-between py-3 border-b border-white/[0.06] mb-4">
-          <div className="flex items-center gap-2.5">
-            <WortelemesLogo className="w-7 h-7" size={28} />
-            <span className="font-black text-sm tracking-wider text-white uppercase">
-              WORTELEMES
-            </span>
-          </div>
-          <div className="flex items-center gap-2">
-            <Link
-              href="/admin"
-              className="text-[10px] font-mono font-semibold text-gray-300 hover:text-white bg-white/[0.06] hover:bg-white/10 border border-white/[0.08] px-2.5 py-1 rounded-lg flex items-center gap-1 transition-colors"
-            >
-              <Shield className="w-3 h-3 text-amber-400" />
-              <span>Admin</span>
-            </Link>
-            <span className="text-[10px] font-mono text-gray-400 uppercase bg-white/[0.04] border border-white/[0.08] px-2 py-1 rounded-lg">
-              1:64
-            </span>
-          </div>
+      {/* MOBILE BRAND HEADER */}
+      <div className="md:hidden w-full px-4 py-3 border-b border-white/[0.08] bg-[#0b0e14] flex items-center justify-between">
+        <div className="flex items-center gap-2.5">
+          <WortelemesLogo className="w-7 h-7" size={28} />
+          <span className="font-motorsport italic font-extrabold text-base tracking-wide text-white uppercase leading-[1.1] pb-0.5">
+            Wortelemes
+          </span>
         </div>
+        <Link
+          href="/admin"
+          className="text-xs font-medium text-slate-200 hover:text-white bg-[#131822] border border-white/[0.1] px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-colors"
+        >
+          <Shield className="w-3.5 h-3.5 text-[#ff5a1f]" strokeWidth={1.5} />
+          <span>Admin</span>
+        </Link>
+      </div>
 
-        {/* SCREEN VIEWS */}
+      {/* GARAGE HERO BANNER (Motorsport Orange Header + Racing Curb Strip) */}
+      {currentNav === 'garage' && (
+        <RevealBlock className="w-full">
+          <section className="w-full bg-[#ff5a1f] text-[#0b0e14]">
+            <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+              <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+                <div>
+                  <h1 className="font-motorsport italic font-extrabold text-3xl sm:text-5xl tracking-tight text-[#0b0e14] uppercase leading-[1.08] pb-1">
+                    Wortelemes Collections
+                  </h1>
+                  <p className="text-xs sm:text-sm text-[#0b0e14]/85 font-medium mt-1 max-w-md">
+                    Koleksi diecast 1:64, nilai pasar unit tersedia, dan progres seri dalam satu rak.
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-end gap-6 sm:gap-8">
+                  <div>
+                    <span className="text-[11px] font-mono uppercase tracking-wider text-[#0b0e14]/75 block">
+                      Unit
+                    </span>
+                    <span className="font-display text-xl sm:text-2xl font-bold text-[#0b0e14] tabular-nums">
+                      {totalUnits}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-[11px] font-mono uppercase tracking-wider text-[#0b0e14]/75 block">
+                      RLC
+                    </span>
+                    <span className="font-display text-xl sm:text-2xl font-bold text-[#0b0e14] tabular-nums">
+                      {rlcCount}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-[11px] font-mono uppercase tracking-wider text-[#0b0e14]/75 block">
+                      STH / TH
+                    </span>
+                    <span className="font-display text-xl sm:text-2xl font-bold text-[#0b0e14] tabular-nums">
+                      {sthCount}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-[11px] font-mono uppercase tracking-wider text-[#0b0e14]/75 block">
+                      Siap Order
+                    </span>
+                    <span className="font-display text-xl sm:text-2xl font-bold text-[#0b0e14] tabular-nums">
+                      {forSaleCount}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-[11px] font-mono uppercase tracking-wider text-[#0b0e14]/75 block">
+                      Nilai Siap Jual
+                    </span>
+                    <span className="font-display text-xl sm:text-2xl font-bold text-[#0b0e14] tabular-nums">
+                      {formatRupiah(totalCatalogValue)}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div className="track-curb-strip w-full" aria-hidden="true" />
+          </section>
+        </RevealBlock>
+      )}
+
+      {/* MAIN CONTAINER */}
+      <div className="w-full max-w-7xl px-4 sm:px-6 lg:px-8 pt-6 flex flex-col">
         {currentNav === 'discover' ? (
           <DiscoverView
             cars={collections}
@@ -250,224 +290,248 @@ export default function Home() {
         ) : currentNav === 'profile' ? (
           <CollectorProfileView />
         ) : (
-          /* MY GARAGE */
+          /* GARASI KATALOG */
           <>
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mt-1 mb-3">
-              <div>
-                <h1 className="text-xl sm:text-2xl font-bold tracking-tight uppercase text-white font-sans">
-                  Katalog Koleksi Garasi
-                </h1>
-                <p className="text-xs text-gray-400 mt-0.5">
-                  Daftar diecast skala 1:64 Wortelemes. Cek ketersediaan stok, seri, dan kondisi kemasan.
-                </p>
-              </div>
-
-              {/* Sub-Tab Navigation (Vehicles | Series | Lists) */}
-              <div className="bg-[#12131a] p-1 rounded-xl flex items-center border border-white/[0.06] w-full sm:w-80">
-                <button
-                  onClick={() => setGarageSubTab('Vehicles')}
-                  className={`flex-1 py-1.5 text-xs font-semibold rounded-lg transition-all ${
-                    garageSubTab === 'Vehicles'
-                      ? 'bg-[#1e202c] text-white shadow-sm border border-white/10'
-                      : 'text-gray-400 hover:text-white'
-                  }`}
-                >
-                  Semua Unit
-                </button>
-                <button
-                  onClick={() => setGarageSubTab('Series')}
-                  className={`flex-1 py-1.5 text-xs font-semibold rounded-lg transition-all ${
-                    garageSubTab === 'Series'
-                      ? 'bg-[#1e202c] text-white shadow-sm border border-white/10'
-                      : 'text-gray-400 hover:text-white'
-                  }`}
-                >
-                  Seri Koleksi
-                </button>
-                <button
-                  onClick={() => setGarageSubTab('Lists')}
-                  className={`flex-1 py-1.5 text-xs font-semibold rounded-lg transition-all ${
-                    garageSubTab === 'Lists'
-                      ? 'bg-[#1e202c] text-white shadow-sm border border-white/10'
-                      : 'text-gray-400 hover:text-white'
-                  }`}
-                >
-                  Favorit
-                </button>
-              </div>
-            </div>
-
-            {/* Interactive Filter & Sort Bar */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5 mb-4">
-              <div className="flex flex-wrap items-center gap-2">
-                {/* Sort Dropdown */}
-                <div className="relative">
-                  <select
-                    value={selectedSort}
-                    onChange={(e) => setSelectedSort(e.target.value as any)}
-                    className="appearance-none bg-[#12131a] border border-white/[0.08] hover:border-white/20 rounded-xl pl-3 pr-8 py-2 text-xs text-gray-200 focus:outline-none focus:border-white/30 transition-colors cursor-pointer font-medium"
-                  >
-                    <option value="newest">Urutkan: Rilis Terbaru</option>
-                    <option value="price-asc">Harga Terendah</option>
-                    <option value="price-desc">Harga Tertinggi</option>
-                    <option value="name-asc">Nama (A - Z)</option>
-                  </select>
-                  <ChevronDown className="w-3.5 h-3.5 text-gray-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                </div>
-
-                {/* Tier Filter */}
-                <div className="relative">
-                  <select
-                    value={selectedTier}
-                    onChange={(e) => setSelectedTier(e.target.value)}
-                    className="appearance-none bg-[#12131a] border border-white/[0.08] hover:border-white/20 rounded-xl pl-3 pr-8 py-2 text-xs text-gray-200 focus:outline-none focus:border-white/30 transition-colors cursor-pointer font-medium"
-                  >
-                    <option value="all">Semua Kategori</option>
-                    <option value="RLC">Red Line Club (RLC)</option>
-                    <option value="Silver Series">Silver Series</option>
-                    <option value="Mainline">Mainline Regular</option>
-                    <option value="Super Treasure Hunt">Super Treasure Hunt</option>
-                    <option value="Screen Time">Screen Time</option>
-                  </select>
-                  <ChevronDown className="w-3.5 h-3.5 text-gray-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                </div>
-
-                {/* For Sale Filter Toggle */}
-                <button
-                  onClick={() => setFilterForSaleOnly(!filterForSaleOnly)}
-                  className={`px-3 py-2 rounded-xl text-xs font-semibold transition-all border ${
-                    filterForSaleOnly
-                      ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
-                      : 'bg-[#12131a] text-gray-400 hover:text-white border-white/[0.08]'
-                  }`}
-                >
-                  {filterForSaleOnly ? '✓ Siap Dijual Saja' : 'Siap Dijual'}
-                </button>
-              </div>
-
-              {/* Realtime Search Bar */}
-              <div className="relative w-full md:w-80">
-                <Search className="w-3.5 h-3.5 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            {/* Search, Filter Dropdowns & Primary Action Bar */}
+            <div className="flex flex-col md:flex-row items-stretch md:items-center gap-2.5 mb-4">
+              <div className="relative flex-1">
+                <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" strokeWidth={1.5} />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Cari nama casting, seri, atau warna..."
-                  className="w-full bg-[#12131a] border border-white/[0.08] focus:border-white/30 rounded-xl pl-9 pr-4 py-2 text-xs text-white placeholder-gray-500 focus:outline-none transition-colors"
+                  placeholder="Cari nama, seri, casting, atau warna"
+                  className="w-full bg-[#131822] border border-white/[0.08] focus:border-[#ff5a1f]/60 rounded-lg pl-10 pr-4 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none transition-colors"
                 />
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="relative">
+                  <select
+                    value={selectedTier}
+                    onChange={(e) => setSelectedTier(e.target.value)}
+                    aria-label="Filter kategori"
+                    className="appearance-none bg-[#131822] border border-white/[0.08] hover:border-white/[0.18] rounded-lg pl-3 pr-8 py-2 text-xs text-slate-200 focus:outline-none cursor-pointer font-medium"
+                  >
+                    <option value="all">Semua jenis</option>
+                    <option value="RLC">Red Line Club (RLC)</option>
+                    <option value="Silver Series">Silver Series</option>
+                    <option value="Mainline">Mainline</option>
+                    <option value="Super Treasure Hunt">Super Treasure Hunt</option>
+                    <option value="Screen Time">Screen Time</option>
+                  </select>
+                  <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" strokeWidth={1.5} />
+                </div>
+
+                <div className="relative">
+                  <select
+                    value={selectedSort}
+                    onChange={(e) => setSelectedSort(e.target.value as typeof selectedSort)}
+                    aria-label="Urutkan koleksi"
+                    className="appearance-none bg-[#131822] border border-white/[0.08] hover:border-white/[0.18] rounded-lg pl-3 pr-8 py-2 text-xs text-slate-200 focus:outline-none cursor-pointer font-medium"
+                  >
+                    <option value="newest">Terbaru</option>
+                    <option value="price-asc">Harga terendah</option>
+                    <option value="price-desc">Harga tertinggi</option>
+                    <option value="name-asc">Nama (A-Z)</option>
+                  </select>
+                  <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" strokeWidth={1.5} />
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setFilterForSaleOnly(!filterForSaleOnly)}
+                  className={`px-3 py-2 rounded-lg text-xs font-medium transition-colors border whitespace-nowrap ${
+                    filterForSaleOnly
+                      ? 'bg-emerald-950/80 text-emerald-300 border-emerald-700/40'
+                      : 'bg-[#131822] text-slate-300 hover:text-white border-white/[0.08]'
+                  }`}
+                >
+                  {filterForSaleOnly ? 'Siap dijual saja' : 'Siap dijual'}
+                </button>
+
+                <Link
+                  href="/admin"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#ff5a1f] hover:bg-[#ff703d] active:scale-[0.98] text-[#0b0e14] font-semibold text-xs transition-colors whitespace-nowrap"
+                >
+                  <Plus className="w-3.5 h-3.5" strokeWidth={2} />
+                  <span>Kelola unit</span>
+                </Link>
               </div>
             </div>
 
-            {/* Counter & Status Bar */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 py-1 text-xs text-gray-400 font-medium mb-3">
-              <div className="flex items-center gap-2">
-                <span className="text-white font-mono font-bold">
-                  {sortedItems.length} Unit
-                </span>
-                <span className="text-gray-600">•</span>
-                <span>{collections.filter((c) => c.is_for_sale).length} Siap Diorder</span>
+            {/* Sub-Tabs & View Switcher */}
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-5 pb-3 border-b border-white/[0.06]">
+              <div className="flex items-center gap-1.5">
+                {(
+                  [
+                    { key: 'Vehicles', label: 'Koleksi' },
+                    { key: 'Series', label: 'Progres seri' },
+                    { key: 'Lists', label: 'Favorit' },
+                  ] as const
+                ).map((tab) => (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    onClick={() => setGarageSubTab(tab.key)}
+                    className={`px-3.5 py-1.5 text-xs font-medium rounded-lg border transition-colors ${
+                      garageSubTab === tab.key
+                        ? 'bg-[#1a2130] text-white border-white/20'
+                        : 'bg-transparent text-slate-400 hover:text-slate-200 border-transparent'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
               </div>
 
-              <div className="flex items-center gap-3">
-                {/* Per-Page Selector */}
-                {garageSubTab !== 'Series' && sortedItems.length > 0 && (
-                  <div className="flex items-center gap-1.5 bg-[#12131a] px-2.5 py-1 rounded-xl border border-white/[0.06]">
-                    <span className="text-[10px] uppercase font-mono text-gray-400">Per page:</span>
-                    <select
-                      value={itemsPerPage}
-                      onChange={(e) => setItemsPerPage(Number(e.target.value))}
-                      className="bg-transparent text-white font-mono text-xs focus:outline-none cursor-pointer"
-                    >
-                      <option value={8} className="bg-[#12131a] text-white">8</option>
-                      <option value={12} className="bg-[#12131a] text-white">12</option>
-                      <option value={24} className="bg-[#12131a] text-white">24</option>
-                      <option value={48} className="bg-[#12131a] text-white">48</option>
-                    </select>
-                  </div>
-                )}
-
+              <div className="flex items-center gap-2.5">
                 {searchQuery && (
                   <button
+                    type="button"
                     onClick={() => setSearchQuery('')}
-                    className="text-[11px] text-gray-400 hover:text-white underline"
+                    className="text-xs text-[#ff7a49] hover:underline"
                   >
-                    Clear search
+                    Reset pencarian
                   </button>
+                )}
+
+                <span className="text-xs font-mono text-slate-400 tabular-nums">
+                  {sortedItems.length} unit
+                </span>
+
+                {garageSubTab !== 'Series' && (
+                  <div className="flex items-center gap-2">
+                    {sortedItems.length > 0 && (
+                      <div className="flex items-center gap-1.5 bg-[#131822] px-2.5 py-1 rounded-lg border border-white/[0.08]">
+                        <span className="text-[11px] font-mono text-slate-500">Per hal</span>
+                        <select
+                          value={itemsPerPage}
+                          onChange={(e) => setItemsPerPage(Number(e.target.value))}
+                          aria-label="Jumlah unit per halaman"
+                          className="bg-transparent text-slate-100 font-mono text-xs focus:outline-none cursor-pointer"
+                        >
+                          <option value={10} className="bg-[#131822] text-white">10</option>
+                          <option value={15} className="bg-[#131822] text-white">15</option>
+                          <option value={25} className="bg-[#131822] text-white">25</option>
+                          <option value={50} className="bg-[#131822] text-white">50</option>
+                        </select>
+                      </div>
+                    )}
+
+                    <div className="flex items-center bg-[#131822] p-0.5 rounded-lg border border-white/[0.08]">
+                      <button
+                        type="button"
+                        onClick={() => setViewMode('grid')}
+                        aria-label="Tampilan Grid"
+                        className={`p-1.5 rounded-md transition-colors ${
+                          viewMode === 'grid'
+                            ? 'bg-[#1a2130] text-white'
+                            : 'text-slate-500 hover:text-slate-300'
+                        }`}
+                      >
+                        <LayoutGrid className="w-3.5 h-3.5" strokeWidth={1.5} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setViewMode('list')}
+                        aria-label="Tampilan List"
+                        className={`p-1.5 rounded-md transition-colors ${
+                          viewMode === 'list'
+                            ? 'bg-[#1a2130] text-white'
+                            : 'text-slate-500 hover:text-slate-300'
+                        }`}
+                      >
+                        <List className="w-3.5 h-3.5" strokeWidth={1.5} />
+                      </button>
+                    </div>
+                  </div>
                 )}
               </div>
             </div>
 
             {/* SUB-TAB DISPLAY */}
             {garageSubTab === 'Series' ? (
-              <div className="flex flex-col gap-4">
-                {seriesList.map((series) => {
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {seriesList.map((series, idx) => {
                   const seriesItems = collections.filter((i) => i.series_id === series.id);
+                  const isOddLastCard =
+                    seriesList.length % 2 === 1 && idx === seriesList.length - 1;
                   return (
-                    <SeriesSection
+                    <StaggerCard
                       key={series.id}
-                      series={series}
-                      items={seriesItems}
-                      isAdmin={false}
-                      onSelectCar={(car) => setSelectedCar(car)}
-                      onUpdateQty={handleUpdateQty}
-                      onToggleFavorite={handleToggleFavorite}
-                    />
+                      index={idx}
+                      className={isOddLastCard ? 'md:col-span-2 lg:col-span-1' : ''}
+                    >
+                      <SeriesSection
+                        series={series}
+                        items={seriesItems}
+                        isAdmin={false}
+                        onSelectCar={(car) => setSelectedCar(car)}
+                        onUpdateQty={handleUpdateQty}
+                        onToggleFavorite={handleToggleFavorite}
+                      />
+                    </StaggerCard>
                   );
                 })}
               </div>
             ) : (
               <div>
                 {sortedItems.length === 0 ? (
-                  <div className="py-20 text-center text-gray-500 flex flex-col items-center gap-2">
-                    <LayoutGrid className="w-10 h-10 stroke-[1.5] text-gray-600" />
-                    <p className="text-xs">No vehicles found.</p>
+                  <div className="py-20 text-center text-slate-500 flex flex-col items-center gap-2.5 bg-[#131822] rounded-xl border border-white/[0.08]">
+                    <LayoutGrid className="w-8 h-8 text-slate-600" strokeWidth={1.5} />
+                    <p className="text-xs text-slate-400">Tidak ada unit yang sesuai dengan filter</p>
                   </div>
                 ) : (
                   <>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5 md:gap-3.5">
-                      {paginatedItems.map((item) => (
-                        <div
+                    <div
+                      className={
+                        viewMode === 'grid'
+                          ? 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3'
+                          : 'flex flex-col gap-2'
+                      }
+                    >
+                      {paginatedItems.map((item, idx) => (
+                        <StaggerCard
                           key={item.id}
+                          index={idx}
                           onClick={() => setSelectedCar(item)}
                           className="cursor-pointer"
                         >
                           <DiecastCard
                             item={item}
                             isAdmin={false}
+                            viewMode={viewMode}
                             onUpdateQty={handleUpdateQty}
                             onToggleFavorite={handleToggleFavorite}
                           />
-                        </div>
+                        </StaggerCard>
                       ))}
                     </div>
 
-                    {/* Pagination Controls */}
                     {totalPages > 1 && (
                       <div className="mt-8 pt-4 border-t border-white/[0.06] flex flex-col sm:flex-row items-center justify-between gap-3">
-                        <span className="text-xs font-mono text-gray-400">
-                          Showing {startIndex + 1}–{Math.min(startIndex + itemsPerPage, sortedItems.length)} of {sortedItems.length} vehicles
+                        <span className="text-xs font-mono text-slate-400 tabular-nums">
+                          Menampilkan {startIndex + 1}-{Math.min(startIndex + itemsPerPage, sortedItems.length)} dari {sortedItems.length} unit
                         </span>
 
                         <div className="flex items-center gap-1.5">
                           <button
+                            type="button"
                             onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                             disabled={validCurrentPage === 1}
-                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/[0.04] hover:bg-white/[0.08] text-gray-300 hover:text-white border border-white/[0.08] disabled:opacity-30 disabled:pointer-events-none transition-colors"
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-[#131822] hover:bg-[#1a2130] text-slate-300 hover:text-white border border-white/[0.08] disabled:opacity-30 disabled:pointer-events-none transition-colors"
                           >
-                            <ChevronLeft className="w-3.5 h-3.5" />
-                            <span>Prev</span>
+                            <ChevronLeft className="w-3.5 h-3.5" strokeWidth={1.5} />
+                            <span>Sebelumnya</span>
                           </button>
 
-                          {/* Page Buttons */}
                           <div className="flex items-center gap-1">
                             {Array.from({ length: totalPages }, (_, i) => i + 1)
-                              .filter((page) => {
-                                return (
-                                  page === 1 ||
-                                  page === totalPages ||
-                                  Math.abs(page - validCurrentPage) <= 1
-                                );
-                              })
+                              .filter(
+                                (page) =>
+                                  page === 1 || page === totalPages || Math.abs(page - validCurrentPage) <= 1
+                              )
                               .map((page, idx, arr) => {
                                 const prevPage = arr[idx - 1];
                                 const showEllipsis = prevPage && page - prevPage > 1;
@@ -475,14 +539,15 @@ export default function Home() {
                                 return (
                                   <React.Fragment key={page}>
                                     {showEllipsis && (
-                                      <span className="px-1 text-xs text-gray-600 font-mono">...</span>
+                                      <span className="px-1 text-xs text-slate-600 font-mono">...</span>
                                     )}
                                     <button
+                                      type="button"
                                       onClick={() => setCurrentPage(page)}
-                                      className={`w-8 h-8 rounded-xl text-xs font-mono font-bold transition-all ${
+                                      className={`w-8 h-8 rounded-lg text-xs font-mono font-semibold tabular-nums transition-colors ${
                                         page === validCurrentPage
-                                          ? 'bg-white text-black shadow-sm'
-                                          : 'bg-white/[0.04] text-gray-400 hover:text-white hover:bg-white/[0.08] border border-white/[0.06]'
+                                          ? 'bg-[#ff5a1f] text-[#0b0e14]'
+                                          : 'bg-[#131822] text-slate-400 hover:text-white hover:bg-[#1a2130] border border-white/[0.08]'
                                       }`}
                                     >
                                       {page}
@@ -493,12 +558,13 @@ export default function Home() {
                           </div>
 
                           <button
+                            type="button"
                             onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                             disabled={validCurrentPage === totalPages}
-                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/[0.04] hover:bg-white/[0.08] text-gray-300 hover:text-white border border-white/[0.08] disabled:opacity-30 disabled:pointer-events-none transition-colors"
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-[#131822] hover:bg-[#1a2130] text-slate-300 hover:text-white border border-white/[0.08] disabled:opacity-30 disabled:pointer-events-none transition-colors"
                           >
-                            <span>Next</span>
-                            <ChevronRight className="w-3.5 h-3.5" />
+                            <span>Berikutnya</span>
+                            <ChevronRight className="w-3.5 h-3.5" strokeWidth={1.5} />
                           </button>
                         </div>
                       </div>

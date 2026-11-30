@@ -11,30 +11,35 @@ interface BottomTabBarProps {
 }
 
 export const BottomTabBar: React.FC<BottomTabBarProps> = ({ activeTab, onChangeTab }) => {
-  const tabs: { key: AppNavTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
-    { key: 'garage', label: 'Garage', icon: Flame },
-    { key: 'discover', label: 'Discover', icon: Compass },
-    { key: 'news', label: 'Drops', icon: Newspaper },
-    { key: 'profile', label: 'Curator', icon: User },
+  const tabs: { key: AppNavTab; label: string; icon: React.ComponentType<{ className?: string; strokeWidth?: number }> }[] = [
+    { key: 'garage', label: 'Garasi', icon: Flame },
+    { key: 'discover', label: 'Eksplor', icon: Compass },
+    { key: 'news', label: 'Rilis', icon: Newspaper },
+    { key: 'profile', label: 'Kurator', icon: User },
   ];
 
   return (
-    <nav className="md:hidden fixed bottom-3 left-4 right-4 z-40 max-w-sm mx-auto bg-[#101118]/90 backdrop-blur-2xl border border-white/10 shadow-[0_16px_36px_rgba(0,0,0,0.7)] flex items-center justify-between p-1.5 rounded-2xl safe-area-pb">
+    <nav
+      aria-label="Navigasi utama mobile"
+      className="md:hidden fixed bottom-3 left-4 right-4 z-40 max-w-sm mx-auto bg-[#131822]/95 backdrop-blur-xl border border-white/10 shadow-[0_20px_40px_rgba(0,0,0,0.75)] flex items-center justify-between p-1.5 rounded-xl"
+    >
       {tabs.map((tab) => {
         const Icon = tab.icon;
         const isActive = activeTab === tab.key;
         return (
           <button
             key={tab.key}
+            type="button"
             onClick={() => onChangeTab(tab.key)}
-            className={`flex-1 flex flex-col items-center justify-center gap-1 py-2 rounded-xl transition-all ${
+            aria-current={isActive ? 'page' : undefined}
+            className={`relative flex-1 flex flex-col items-center justify-center gap-1 py-2 rounded-lg transition-colors duration-150 ${
               isActive
-                ? 'bg-white/[0.1] text-white font-bold'
-                : 'text-gray-400 hover:text-gray-200 font-medium'
+                ? 'bg-[#ff5a1f] text-[#0b0e14] font-semibold'
+                : 'text-slate-400 hover:text-slate-200 font-medium'
             }`}
           >
-            <Icon className={`w-4 h-4 ${isActive ? 'text-white' : 'text-gray-400'}`} />
-            <span className="text-[10px] tracking-tight">{tab.label}</span>
+            <Icon className="w-4 h-4" strokeWidth={1.5} />
+            <span className="text-[11px] tracking-tight">{tab.label}</span>
           </button>
         );
       })}

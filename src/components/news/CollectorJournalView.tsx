@@ -2,9 +2,10 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Calendar, Newspaper, BookOpen, X, Clock, Settings, ArrowUpRight } from 'lucide-react';
+import { Calendar, Newspaper, X, Settings, ArrowUpRight } from 'lucide-react';
 import { ArticleItem, UpcomingDropItem } from '@/types/diecast';
 import { getStoredArticles, getStoredDrops } from '@/lib/storage/newsStorage';
+import { RevealBlock } from '@/components/ui/MotionPrimitives';
 
 export const CollectorJournalView: React.FC = () => {
   const [articles, setArticles] = useState<ArticleItem[]>([]);
@@ -25,78 +26,78 @@ export const CollectorJournalView: React.FC = () => {
   }, []);
 
   return (
-    <div className="flex flex-col gap-6 pb-20 w-full max-w-5xl mx-auto">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pt-2">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white uppercase font-sans">
-            Jadwal Rilis & Catatan Garasi
-          </h1>
-          <p className="text-xs text-gray-400 mt-0.5">
-            Informasi jadwal drop Hot Wheels, referensi casting, dan tips perawatan diecast koleksi.
-          </p>
-        </div>
+    <RevealBlock className="flex flex-col gap-6 pb-20 w-full max-w-5xl mx-auto">
+      <div className="flex flex-col gap-3 pt-1">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-slate-100">
+              Jadwal Rilis & Catatan Garasi
+            </h1>
+            <p className="text-xs sm:text-sm text-slate-400 mt-1 max-w-xl">
+              Jadwal drop Hot Wheels, referensi casting, dan panduan perawatan diecast.
+            </p>
+          </div>
 
-        <Link
-          href="/admin"
-          className="self-start sm:self-auto inline-flex items-center gap-1.5 text-xs text-gray-400 hover:text-white bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] px-3 py-1.5 rounded-lg transition-colors font-medium"
-        >
-          <Settings className="w-3.5 h-3.5 text-gray-400" />
-          <span>Kelola Artikel & Jadwal</span>
-        </Link>
+          <Link
+            href="/admin"
+            className="self-start sm:self-auto inline-flex items-center gap-1.5 text-xs text-slate-200 hover:text-white bg-[#131822] hover:bg-[#1a2130] border border-white/[0.08] px-3 py-2 rounded-lg transition-colors font-medium whitespace-nowrap"
+          >
+            <Settings className="w-3.5 h-3.5 text-[#ff5a1f]" strokeWidth={1.5} />
+            <span>Kelola artikel</span>
+          </Link>
+        </div>
       </div>
 
       {/* 1. Release Drop Radar */}
-      <div className="bg-[#12131a] border border-white/[0.08] rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col gap-4">
+      <section className="bg-[#131822] border border-white/[0.08] rounded-xl p-5 sm:p-6 flex flex-col gap-4">
         <div className="flex items-center justify-between pb-3 border-b border-white/[0.06]">
           <div className="flex items-center gap-2">
-            <Calendar className="w-4 h-4 text-blue-400" />
-            <h2 className="text-xs uppercase tracking-wider text-gray-300 font-semibold">
-              Jadwal Drop & Restock Mendatang
+            <Calendar className="w-4 h-4 text-[#ff5a1f]" strokeWidth={1.5} />
+            <h2 className="text-sm text-slate-100 font-semibold">
+              Jadwal drop & restock mendatang
             </h2>
           </div>
-          <span className="text-[10px] font-mono text-gray-400">
-            {upcomingDrops.length} Terjadwal
+          <span className="text-xs font-mono text-slate-400 tabular-nums">
+            {upcomingDrops.length} terjadwal
           </span>
         </div>
 
         {upcomingDrops.length === 0 ? (
-          <div className="py-8 text-center text-gray-500 text-xs">
-            Belum ada jadwal drop yang diinput. Tambahkan jadwal baru lewat menu admin.
+          <div className="py-8 text-center text-slate-500 text-xs">
+            Belum ada jadwal drop yang diinput
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             {upcomingDrops.map((drop) => {
               const statusColor =
                 drop.status === 'Confirmed'
-                  ? 'bg-emerald-950/60 text-emerald-300 border-emerald-800/40'
+                  ? 'bg-emerald-950/80 text-emerald-300 border-emerald-700/40'
                   : drop.status === 'Live'
-                  ? 'bg-blue-950/60 text-blue-300 border-blue-800/40'
+                  ? 'bg-[#ff5a1f]/15 text-[#ff7a49] border-[#ff5a1f]/30'
                   : drop.status === 'Sold Out'
                   ? 'bg-red-950/60 text-red-300 border-red-800/40'
-                  : 'bg-amber-950/60 text-amber-300 border-amber-800/40';
+                  : 'bg-white/[0.04] text-slate-300 border-white/10';
 
               return (
                 <div
                   key={drop.id}
-                  className="bg-[#151620] border border-white/[0.06] rounded-2xl p-4 flex flex-col justify-between gap-3 hover:border-white/20 transition-colors"
+                  className="bg-[#181f2c] border border-white/[0.07] rounded-xl p-4 flex flex-col justify-between gap-3 hover:border-white/[0.16] transition-colors"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-mono font-bold text-white bg-white/[0.06] border border-white/10 px-2.5 py-1 rounded-lg">
-                      {drop.month ? `${drop.month} ` : ''}{drop.date}
+                    <span className="text-[11px] font-mono font-medium text-slate-100 bg-white/[0.05] border border-white/10 px-2 py-0.5 rounded tabular-nums">
+                      {drop.month ? `${drop.month} ` : ''}
+                      {drop.date}
                     </span>
-                    <span
-                      className={`text-[9px] font-mono uppercase px-2 py-0.5 rounded-full border ${statusColor}`}
-                    >
+                    <span className={`text-[11px] font-mono px-2 py-0.5 rounded border ${statusColor}`}>
                       {drop.status}
                     </span>
                   </div>
 
                   <div>
-                    <h3 className="text-sm font-bold text-white uppercase leading-snug line-clamp-1">
+                    <h3 className="font-display text-sm font-semibold text-slate-100 leading-snug line-clamp-2">
                       {drop.model}
                     </h3>
-                    <span className="text-xs text-gray-400 mt-1 block font-mono line-clamp-1">
+                    <span className="text-xs text-slate-400 mt-1 block font-mono truncate">
                       {drop.series}
                     </span>
                   </div>
@@ -105,23 +106,23 @@ export const CollectorJournalView: React.FC = () => {
             })}
           </div>
         )}
-      </div>
+      </section>
 
       {/* 2. Editorial Stories & Articles */}
-      <div className="flex flex-col gap-4">
+      <section className="flex flex-col gap-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-xs uppercase tracking-wider text-gray-300 font-semibold flex items-center gap-2">
-            <Newspaper className="w-4 h-4 text-gray-400" />
-            Catatan & Artikel Kolektor
+          <h2 className="text-sm text-slate-100 font-semibold flex items-center gap-2">
+            <Newspaper className="w-4 h-4 text-[#ff5a1f]" strokeWidth={1.5} />
+            Catatan & artikel kolektor
           </h2>
-          <span className="text-xs text-gray-400 font-mono">
-            {articles.length} Artikel
+          <span className="text-xs text-slate-400 font-mono tabular-nums">
+            {articles.length} artikel
           </span>
         </div>
 
         {articles.length === 0 ? (
-          <div className="py-10 text-center text-gray-500 bg-[#12131a] rounded-xl border border-white/[0.06] text-xs">
-            Belum ada artikel yang dipublikasikan. Tambahkan artikel baru lewat menu admin.
+          <div className="py-10 text-center text-slate-500 bg-[#131822] rounded-xl border border-white/[0.08] text-xs">
+            Belum ada artikel yang dipublikasikan
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -129,97 +130,96 @@ export const CollectorJournalView: React.FC = () => {
               <article
                 key={art.id}
                 onClick={() => setSelectedArticle(art)}
-                className="bg-[#12131a] border border-white/[0.08] hover:border-white/20 rounded-xl p-5 flex flex-col justify-between gap-4 transition-all duration-200 cursor-pointer group shadow-sm"
+                className="bg-[#131822] border border-white/[0.08] hover:border-white/[0.18] rounded-xl p-5 flex flex-col justify-between gap-4 transition-colors duration-150 cursor-pointer group"
               >
                 <div className="flex flex-col gap-2">
                   <div className="flex items-center justify-between text-[11px]">
-                    <span className="text-gray-300 text-[10px] uppercase tracking-wider bg-white/[0.04] px-2 py-0.5 rounded border border-white/[0.06] font-medium">
+                    <span className="text-[#ff7a49] font-mono bg-[#ff5a1f]/10 px-2 py-0.5 rounded border border-[#ff5a1f]/25">
                       {art.category}
                     </span>
-                    <span className="text-gray-500 font-mono text-[10px]">{art.readTime}</span>
+                    <span className="text-slate-500 font-mono">{art.readTime}</span>
                   </div>
 
-                  <h3 className="text-base font-bold text-white group-hover:text-gray-200 transition-colors leading-snug">
+                  <h3 className="font-display text-base font-semibold text-slate-100 group-hover:text-[#ff7a49] transition-colors leading-snug">
                     {art.title}
                   </h3>
 
-                  <p className="text-xs text-gray-400 leading-relaxed line-clamp-2">
+                  <p className="text-xs text-slate-400 leading-relaxed line-clamp-2">
                     {art.excerpt}
                   </p>
                 </div>
 
-                <div className="pt-3 border-t border-white/[0.06] flex items-center justify-between text-xs text-gray-400">
-                  <span className="font-mono text-[11px] text-gray-500">{art.date}</span>
-                  <span className="text-white font-medium group-hover:underline flex items-center gap-1 text-[11px]">
-                    <span>Read Story</span>
-                    <ArrowUpRight className="w-3.5 h-3.5 text-gray-400" />
+                <div className="pt-3 border-t border-white/[0.06] flex items-center justify-between text-xs text-slate-400">
+                  <span className="font-mono text-[11px] text-slate-500">{art.date}</span>
+                  <span className="text-slate-200 font-medium flex items-center gap-1 text-xs group-hover:text-[#ff7a49] transition-colors">
+                    <span>Baca catatan</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={1.5} />
                   </span>
                 </div>
               </article>
             ))}
           </div>
         )}
-      </div>
+      </section>
 
       {/* Interactive Article Reader Modal */}
       {selectedArticle && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
-          <div className="bg-[#12131b] border border-white/10 w-full max-w-2xl rounded-3xl p-6 sm:p-8 flex flex-col max-h-[85vh] overflow-y-auto shadow-2xl relative">
-            {/* Header */}
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+          <div className="bg-[#131822] border border-white/10 w-full max-w-2xl rounded-xl p-6 sm:p-8 flex flex-col max-h-[85vh] overflow-y-auto shadow-2xl relative">
             <div className="flex items-center justify-between pb-4 border-b border-white/[0.08]">
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-mono font-bold text-gray-300 uppercase tracking-wider bg-white/[0.06] px-2.5 py-1 rounded-md border border-white/10">
+                <span className="text-[11px] font-mono text-[#ff7a49] bg-[#ff5a1f]/15 px-2.5 py-0.5 rounded border border-[#ff5a1f]/25">
                   {selectedArticle.category}
                 </span>
-                <span className="text-xs text-gray-400 font-mono">
+                <span className="text-xs text-slate-400 font-mono">
                   {selectedArticle.readTime}
                 </span>
               </div>
               <button
+                type="button"
                 onClick={() => setSelectedArticle(null)}
-                className="w-8 h-8 rounded-full bg-white/[0.06] hover:bg-white/15 flex items-center justify-center text-gray-300 hover:text-white transition-colors"
-                title="Close"
+                aria-label="Tutup artikel"
+                className="w-8 h-8 rounded-lg bg-[#1a2130] hover:bg-[#232d40] flex items-center justify-center text-slate-300 hover:text-white transition-colors"
               >
-                <X className="w-4 h-4" />
+                <X className="w-4 h-4" strokeWidth={1.5} />
               </button>
             </div>
 
-            {/* Story */}
             <div className="mt-5 flex flex-col gap-4">
-              <h1 className="text-xl sm:text-2xl font-black text-white uppercase tracking-tight leading-snug">
+              <h1 className="font-display text-xl sm:text-2xl font-semibold text-slate-100 tracking-tight leading-snug">
                 {selectedArticle.title}
               </h1>
 
-              <div className="flex items-center gap-2 text-xs text-gray-500 font-mono pb-2 border-b border-white/[0.06]">
-                <span>Published: {selectedArticle.date}</span>
-                <span>•</span>
+              <div className="flex items-center gap-2 text-xs text-slate-500 font-mono pb-2 border-b border-white/[0.06]">
+                <span>Terbit: {selectedArticle.date}</span>
+                <span>·</span>
                 <span>#{selectedArticle.tag}</span>
               </div>
 
-              <p className="text-xs sm:text-sm text-gray-300 leading-relaxed font-sans font-medium italic border-l-2 border-white/20 pl-4 py-1">
+              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed font-medium border-l-2 border-[#ff5a1f] pl-4 py-1">
                 &ldquo;{selectedArticle.excerpt}&rdquo;
               </p>
 
-              <div className="text-xs sm:text-sm text-gray-300 leading-relaxed whitespace-pre-line font-sans pt-2">
+              <div className="text-xs sm:text-sm text-slate-300 leading-relaxed whitespace-pre-line pt-2">
                 {selectedArticle.content || selectedArticle.excerpt}
               </div>
             </div>
 
-            {/* Footer */}
             <div className="mt-8 pt-4 border-t border-white/[0.08] flex items-center justify-between">
-              <span className="text-[11px] text-gray-500 font-mono">
-                Wortelemes Journal Archives
+              <span className="text-[11px] text-slate-500 font-mono">
+                Arsip Jurnal Wortelemes
               </span>
               <button
+                type="button"
                 onClick={() => setSelectedArticle(null)}
-                className="text-xs font-semibold px-4 py-2 rounded-xl bg-white/[0.08] hover:bg-white/[0.15] text-white transition-colors"
+                className="text-xs font-semibold px-4 py-2 rounded-lg bg-[#ff5a1f] hover:bg-[#ff703d] text-[#0b0e14] transition-colors"
               >
-                Back to Feed
+                Tutup
               </button>
             </div>
           </div>
         </div>
       )}
-    </div>
+    </RevealBlock>
   );
 };
