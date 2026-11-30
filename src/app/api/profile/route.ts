@@ -1,13 +1,25 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase/server';
-import { defaultProfile } from '@/lib/storage/profileStorage';
 import { CollectorProfile } from '@/types/diecast';
+
+const emptyProfile: CollectorProfile = {
+  garageName: '',
+  collectorBadge: '',
+  bio: '',
+  whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '',
+  isWhatsAppOrderEnabled: false,
+  location: '',
+  avatarUrl: '',
+  instagramHandle: '',
+  pillars: [],
+  faqs: [],
+};
 
 // GET /api/profile
 export async function GET() {
   try {
     if (!supabaseAdmin) {
-      return NextResponse.json({ success: true, profile: defaultProfile, source: 'unconfigured' });
+      return NextResponse.json({ success: true, profile: emptyProfile, source: 'unconfigured' });
     }
 
     const { data, error } = await supabaseAdmin
@@ -17,13 +29,13 @@ export async function GET() {
       .single();
 
     if (error || !data?.data) {
-      return NextResponse.json({ success: true, profile: defaultProfile, source: 'empty' });
+      return NextResponse.json({ success: true, profile: emptyProfile, source: 'empty' });
     }
 
     return NextResponse.json({ success: true, profile: data.data, source: 'supabase' });
   } catch (err: any) {
     console.error('Error in GET /api/profile:', err);
-    return NextResponse.json({ success: true, profile: defaultProfile, source: 'error' });
+    return NextResponse.json({ success: true, profile: emptyProfile, source: 'error' });
   }
 }
 
