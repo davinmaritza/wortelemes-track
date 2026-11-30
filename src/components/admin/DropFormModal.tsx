@@ -72,12 +72,12 @@ export const DropFormModal: React.FC<DropFormModalProps> = ({
               <PlusCircle className="w-4 h-4 text-white" />
             )}
             <h2 className="text-white font-semibold text-sm uppercase tracking-wider">
-              {isEditing ? 'Edit Drop Event' : 'Add Drop Event'}
+              {isEditing ? 'Edit jadwal rilis' : 'Tambah jadwal rilis'}
             </h2>
           </div>
           <button
             onClick={onClose}
-            className="text-gray-400 hover:text-white p-1 rounded-lg hover:bg-white/[0.06] transition-colors"
+            className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-white/[0.06] transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -86,75 +86,75 @@ export const DropFormModal: React.FC<DropFormModalProps> = ({
         {/* Form Body */}
         <form onSubmit={handleSubmit} className="mt-4 flex flex-col gap-3">
           <div>
-            <label className="text-[11px] font-semibold text-gray-300 block mb-1">
-              Vehicle Model / Release Name *
+            <label className="text-[11px] font-semibold text-slate-300 block mb-1">
+              Model unit / nama rilis *
             </label>
             <input
               type="text"
               required
               value={model}
               onChange={(e) => setModel(e.target.value)}
-              placeholder="e.g. 1993 McLaren F1 (RLC Exclusive)"
-              className="w-full bg-[#161822] border border-white/[0.08] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-white/40"
+              placeholder="mis. 1993 McLaren F1 (RLC Exclusive)"
+              className="w-full bg-[#161822] border border-white/[0.08] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5a1f]/70 focus:border-white/40"
               autoFocus
             />
           </div>
 
           <div>
-            <label className="text-[11px] font-semibold text-gray-300 block mb-1">
-              Series / Line *
+            <label className="text-[11px] font-semibold text-slate-300 block mb-1">
+              Seri / lini *
             </label>
             <input
               type="text"
               required
               value={series}
               onChange={(e) => setSeries(e.target.value)}
-              placeholder="e.g. Red Line Club, Silver Series"
-              className="w-full bg-[#161822] border border-white/[0.08] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-white/40"
+              placeholder="mis. Red Line Club, Silver Series"
+              className="w-full bg-[#161822] border border-white/[0.08] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5a1f]/70 focus:border-white/40"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label className="text-[11px] font-semibold text-gray-300 block mb-1">
-                Drop Date Label
+              <label className="text-[11px] font-semibold text-slate-300 block mb-1">
+                Label tanggal rilis
               </label>
               <input
                 type="text"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                placeholder="e.g. Nov 18"
+                placeholder="mis. Nov 18"
                 className="w-full bg-[#161822] border border-white/[0.08] rounded-xl px-3 py-2 text-xs text-white font-mono"
               />
             </div>
 
             <div>
-              <label className="text-[11px] font-semibold text-gray-300 block mb-1">
-                Month Tag
+              <label className="text-[11px] font-semibold text-slate-300 block mb-1">
+                Tag bulan
               </label>
               <input
                 type="text"
                 value={month}
                 onChange={(e) => setMonth(e.target.value)}
-                placeholder="e.g. NOV 2026"
+                placeholder="mis. NOV 2026"
                 className="w-full bg-[#161822] border border-white/[0.08] rounded-xl px-3 py-2 text-xs text-white font-mono uppercase"
               />
             </div>
           </div>
 
           <div>
-            <label className="text-[11px] font-semibold text-gray-300 block mb-1">
-              Drop Status
+            <label className="text-[11px] font-semibold text-slate-300 block mb-1">
+              Status rilis
             </label>
             <select
               value={status}
               onChange={(e) => setStatus(e.target.value)}
-              className="w-full bg-[#161822] border border-white/[0.08] rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-white/40"
+              className="w-full bg-[#161822] border border-white/[0.08] rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5a1f]/70 focus:border-white/40"
             >
-              <option value="Upcoming">Upcoming</option>
-              <option value="Confirmed">Confirmed</option>
-              <option value="Live">Live / Active</option>
-              <option value="Sold Out">Sold Out</option>
+              <option value="Upcoming">Akan datang</option>
+              <option value="Confirmed">Terkonfirmasi</option>
+              <option value="Live">Berlangsung</option>
+              <option value="Sold Out">Habis</option>
             </select>
           </div>
 
@@ -162,15 +162,15 @@ export const DropFormModal: React.FC<DropFormModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 bg-white/[0.04] hover:bg-white/[0.08] text-gray-300 font-medium py-2.5 rounded-xl text-xs transition-colors border border-white/10"
+              className="flex-1 bg-white/[0.04] hover:bg-white/[0.08] text-slate-300 font-medium py-2.5 rounded-xl text-xs transition-colors border border-white/10"
             >
-              Cancel
+              Batal
             </button>
             <button
               type="submit"
               className="flex-1 bg-white hover:bg-neutral-200 active:scale-95 text-black font-semibold py-2.5 rounded-xl text-xs uppercase tracking-wider transition-all shadow-md"
             >
-              {isEditing ? 'Save Event' : 'Add Event'}
+              {isEditing ? 'Simpan jadwal' : 'Tambah jadwal'}
             </button>
           </div>
         </form>

@@ -140,6 +140,12 @@ export function getStoredWhatsAppNumber(): string {
   return profile.whatsappNumber || process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '';
 }
 
+export function getInstagramUrl(): string | null {
+  const handle = getStoredProfile().instagramHandle?.trim();
+  if (!handle) return null;
+  return `https://instagram.com/${encodeURIComponent(handle.replace(/^@+/, ''))}`;
+}
+
 export function isWhatsAppOrderActive(): boolean {
   const profile = getStoredProfile();
   return Boolean(profile.isWhatsAppOrderEnabled);

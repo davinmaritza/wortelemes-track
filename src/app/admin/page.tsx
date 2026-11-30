@@ -94,40 +94,91 @@ export default function AdminPage() {
   // WhatsApp Ordering Feature Toggle State
   const [isWaOrderActive, setIsWaOrderActive] = useState(false);
 
-  // Load from Storage on Mount
+  // Sumber data utama: API/Supabase. localStorage dipakai hanya sebagai cadangan.
+  const [dataSource, setDataSource] = useState<'cloud' | 'local'>('local');
+  const [isLoading, setIsLoading] = useState(true);
+
   useEffect(() => {
-    const data = getStoredCollections();
-    setCollections(data);
-    setArticles(getStoredArticles());
-    setDrops(getStoredDrops());
+    let active = true;
     setIsWaOrderActive(isWhatsAppOrderActive());
 
-    const handleInventoryUpdate = (e: Event) => {
-      const customEvent = e as CustomEvent<CollectionItem[]>;
-      if (customEvent.detail) {
-        setCollections(customEvent.detail);
+    const load = async () => {
+      try {
+        const [inventoryRes, newsRes] = await Promise.all([
+          fetch('/api/inventory', { cache: 'no-store' }),
+          fetch('/api/news', { cache: 'no-store' }),
+        ]);
+        if (!inventoryRes.ok || !newsRes.ok) throw new Error('API tidak tersedia');
+
+        const inventory = await inventoryRes.json();
+        const news = await newsRes.json();
+        if (inventory.source === 'supabase' && news.source === 'supabase' && active) {
+          setCollections(inventory.data || []);
+          setArticles(news.articles || []);
+          setDrops(news.drops || []);
+          setDataSource('cloud');
+          setIsLoading(false);
+          return;
+        }
+      } catch {
+        // API belum terkonfigurasi — pakai data tersimpan di perangkat.
       }
+
+      if (!active) return;
+      setCollections(getStoredCollections());
+      setArticles(getStoredArticles());
+      setDrops(getStoredDrops());
+      setDataSource('local');
+      setIsLoading(false);
     };
 
+    void load();
+
+    const handleInventoryUpdate = (e: Event) => {
+      if (dataSource === 'cloud') return;
+      const customEvent = e as CustomEvent<CollectionItem[]>;
+      if (customEvent.detail) setCollections(customEvent.detail);
+    };
     const handleJournalUpdate = () => {
+      if (dataSource === 'cloud') return;
       setArticles(getStoredArticles());
       setDrops(getStoredDrops());
     };
-
-    const handleProfileUpdate = () => {
-      setIsWaOrderActive(isWhatsAppOrderActive());
-    };
+    const handleProfileUpdate = () => setIsWaOrderActive(isWhatsAppOrderActive());
 
     window.addEventListener('diecast-inventory-updated', handleInventoryUpdate);
     window.addEventListener('journal-data-updated', handleJournalUpdate);
     window.addEventListener('collector-profile-updated', handleProfileUpdate);
 
     return () => {
+      active = false;
       window.removeEventListener('diecast-inventory-updated', handleInventoryUpdate);
       window.removeEventListener('journal-data-updated', handleJournalUpdate);
       window.removeEventListener('collector-profile-updated', handleProfileUpdate);
     };
-  }, []);
+  }, [dataSource]);
+
+  const postJson = (url: string, body: unknown) =>
+    fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    }).catch((e) => console.error('Gagal menyimpan ke server:', e));
+
+  const persistInventory = (items: CollectionItem[], changed: CollectionItem[]) => {
+    saveStoredCollections(items);
+    if (dataSource === 'cloud') postJson('/api/inventory', changed);
+  };
+
+  const persistArticles = (items: ArticleItem[], saved: ArticleItem) => {
+    saveStoredArticles(items);
+    if (dataSource === 'cloud') postJson('/api/news', { type: 'article', data: saved });
+  };
+
+  const persistDrops = (items: UpcomingDropItem[], saved: UpcomingDropItem) => {
+    saveStoredDrops(items);
+    if (dataSource === 'cloud') postJson('/api/news', { type: 'drop', data: saved });
+  };
 
   const handleToggleWhatsAppOrder = () => {
     const nextState = !isWaOrderActive;
@@ -147,113 +198,106 @@ export default function AdminPage() {
   };
 
   const handleSaveItem = (savedItem: CollectionItem) => {
-    setCollections((prev) => {
-      const exists = prev.some((item) => item.id === savedItem.id);
-      const updated = exists
-        ? prev.map((item) => (item.id === savedItem.id ? savedItem : item))
-        : [savedItem, ...prev];
-      saveStoredCollections(updated);
-      return updated;
-    });
+    const exists = collections.some((item) => item.id === savedItem.id);
+    const updated = exists
+      ? collections.map((item) => (item.id === savedItem.id ? savedItem : item))
+      : [savedItem, ...collections];
+    setCollections(updated);
+    persistInventory(updated, [savedItem]);
     setEditingItem(null);
   };
 
   const handleDeleteSingle = (id: string, name: string) => {
-    if (confirm(`Are you sure you want to remove "${name}" from the garage?`)) {
-      setCollections((prev) => {
-        const updated = prev.filter((item) => item.id !== id);
-        saveStoredCollections(updated);
-        return updated;
-      });
+    if (confirm(`Hapus unit "${name}" dari garasi?`)) {
+      const updated = collections.filter((item) => item.id !== id);
+      setCollections(updated);
       setSelectedIds((prev) => prev.filter((item) => item !== id));
-      fetch(`/api/inventory?id=${encodeURIComponent(id)}`, { method: 'DELETE' }).catch((e) =>
-        console.error('Failed to delete item from cloud:', e)
-      );
+      persistInventory(updated, []);
+      if (dataSource === 'cloud') {
+        fetch(`/api/inventory?id=${encodeURIComponent(id)}`, { method: 'DELETE' }).catch((e) =>
+          console.error('Gagal menghapus unit dari server:', e)
+        );
+      }
     }
   };
 
   const handleToggleForSale = (id: string) => {
-    setCollections((prev) => {
-      const updated = prev.map((item) =>
-        item.id === id ? { ...item, is_for_sale: !item.is_for_sale } : item
-      );
-      saveStoredCollections(updated);
-      return updated;
-    });
+    const target = collections.find((item) => item.id === id);
+    if (!target) return;
+    const changed = { ...target, is_for_sale: !target.is_for_sale };
+    const updated = collections.map((item) => (item.id === id ? changed : item));
+    setCollections(updated);
+    persistInventory(updated, [changed]);
   };
 
   const handleUpdatePrice = (id: string, buyPrice: number, sellPrice: number) => {
-    setCollections((prev) => {
-      const updated = prev.map((item) =>
-        item.id === id ? { ...item, buy_price: buyPrice, sell_price: sellPrice } : item
-      );
-      saveStoredCollections(updated);
-      return updated;
-    });
+    const target = collections.find((item) => item.id === id);
+    if (!target) return;
+    const changed = { ...target, buy_price: buyPrice, sell_price: sellPrice };
+    const updated = collections.map((item) => (item.id === id ? changed : item));
+    setCollections(updated);
+    persistInventory(updated, [changed]);
   };
 
   const handleResetToDefault = () => {
-    if (confirm('Reset all garage inventory to default catalog? Custom changes will be restored to defaults.')) {
+    if (confirm('Kembalikan seluruh inventori ke katalog bawaan? Perubahan kamu akan hilang.')) {
       const def = resetStoredCollections();
       setCollections(def);
       setSelectedIds([]);
+      if (dataSource === 'cloud') postJson('/api/inventory', def);
     }
   };
 
   // Article CRUD Handlers
   const handleSaveArticle = (savedArticle: ArticleItem) => {
-    setArticles((prev) => {
-      const exists = prev.some((a) => a.id === savedArticle.id);
-      const updated = exists
-        ? prev.map((a) => (a.id === savedArticle.id ? savedArticle : a))
-        : [savedArticle, ...prev];
-      saveStoredArticles(updated);
-      return updated;
-    });
+    const exists = articles.some((a) => a.id === savedArticle.id);
+    const updated = exists
+      ? articles.map((a) => (a.id === savedArticle.id ? savedArticle : a))
+      : [savedArticle, ...articles];
+    setArticles(updated);
+    persistArticles(updated, savedArticle);
     setEditingArticle(null);
   };
 
   const handleDeleteArticle = (id: string, title: string) => {
-    if (confirm(`Are you sure you want to delete article "${title}"?`)) {
-      setArticles((prev) => {
-        const updated = prev.filter((a) => a.id !== id);
-        saveStoredArticles(updated);
-        return updated;
-      });
-      fetch(`/api/news?type=article&id=${encodeURIComponent(id)}`, { method: 'DELETE' }).catch((e) =>
-        console.error('Failed to delete article from cloud:', e)
-      );
+    if (confirm(`Hapus artikel "${title}"?`)) {
+      const updated = articles.filter((a) => a.id !== id);
+      setArticles(updated);
+      saveStoredArticles(updated);
+      if (dataSource === 'cloud') {
+        fetch(`/api/news?type=article&id=${encodeURIComponent(id)}`, { method: 'DELETE' }).catch((e) =>
+          console.error('Gagal menghapus artikel dari server:', e)
+        );
+      }
     }
   };
 
   // Drop Event CRUD Handlers
   const handleSaveDrop = (savedDrop: UpcomingDropItem) => {
-    setDrops((prev) => {
-      const exists = prev.some((d) => d.id === savedDrop.id);
-      const updated = exists
-        ? prev.map((d) => (d.id === savedDrop.id ? savedDrop : d))
-        : [savedDrop, ...prev];
-      saveStoredDrops(updated);
-      return updated;
-    });
+    const exists = drops.some((d) => d.id === savedDrop.id);
+    const updated = exists
+      ? drops.map((d) => (d.id === savedDrop.id ? savedDrop : d))
+      : [savedDrop, ...drops];
+    setDrops(updated);
+    persistDrops(updated, savedDrop);
     setEditingDrop(null);
   };
 
   const handleDeleteDrop = (id: string, model: string) => {
-    if (confirm(`Are you sure you want to remove release drop event "${model}"?`)) {
-      setDrops((prev) => {
-        const updated = prev.filter((d) => d.id !== id);
-        saveStoredDrops(updated);
-        return updated;
-      });
-      fetch(`/api/news?type=drop&id=${encodeURIComponent(id)}`, { method: 'DELETE' }).catch((e) =>
-        console.error('Failed to delete drop from cloud:', e)
-      );
+    if (confirm(`Hapus jadwal rilis "${model}"?`)) {
+      const updated = drops.filter((d) => d.id !== id);
+      setDrops(updated);
+      saveStoredDrops(updated);
+      if (dataSource === 'cloud') {
+        fetch(`/api/news?type=drop&id=${encodeURIComponent(id)}`, { method: 'DELETE' }).catch((e) =>
+          console.error('Gagal menghapus jadwal dari server:', e)
+        );
+      }
     }
   };
 
   const handleResetNewsToDefault = () => {
-    if (confirm('Reset all journal articles and release drops to default?')) {
+    if (confirm('Kembalikan artikel dan jadwal rilis ke bawaan?')) {
       const def = resetStoredNews();
       setArticles(def.articles);
       setDrops(def.drops);
@@ -305,30 +349,33 @@ export default function AdminPage() {
   // Bulk Delete Action
   const handleBulkDelete = () => {
     if (selectedIds.length === 0) return;
-    if (
-      confirm(
-        `WARNING: Are you sure you want to delete ${selectedIds.length} selected vehicles?`
-      )
-    ) {
-      setCollections((prev) => {
-        const updated = prev.filter((item) => !selectedIds.includes(item.id));
-        saveStoredCollections(updated);
-        return updated;
-      });
+    if (confirm(`Hapus ${selectedIds.length} unit yang dipilih?`)) {
+      const removed = collections.filter((item) => selectedIds.includes(item.id));
+      const updated = collections.filter((item) => !selectedIds.includes(item.id));
+      setCollections(updated);
       setSelectedIds([]);
+      persistInventory(updated, []);
+      if (dataSource === 'cloud') {
+        removed.forEach((item) =>
+          fetch(`/api/inventory?id=${encodeURIComponent(item.id)}`, { method: 'DELETE' }).catch((e) =>
+            console.error('Gagal menghapus unit dari server:', e)
+          )
+        );
+      }
     }
   };
 
   // Bulk Mark For Sale Action
   const handleBulkToggleSale = (status: boolean) => {
     if (selectedIds.length === 0) return;
-    setCollections((prev) => {
-      const updated = prev.map((item) =>
-        selectedIds.includes(item.id) ? { ...item, is_for_sale: status } : item
-      );
-      saveStoredCollections(updated);
-      return updated;
-    });
+    const changed = collections
+      .filter((item) => selectedIds.includes(item.id))
+      .map((item) => ({ ...item, is_for_sale: status }));
+    const updated = collections.map((item) =>
+      selectedIds.includes(item.id) ? { ...item, is_for_sale: status } : item
+    );
+    setCollections(updated);
+    persistInventory(updated, changed);
   };
 
   // RENDER: LOGIN PIN FORM JIKA BELUM TERVERIFIKASI
@@ -370,12 +417,12 @@ export default function AdminPage() {
                 placeholder="••••"
                 className={`w-full bg-[#0b0e14] border ${
                   pinError ? 'border-red-500 ring-2 ring-red-500/20' : 'border-white/[0.08]'
-                } rounded-lg px-4 py-2.5 text-center text-white tracking-[0.5em] text-xl font-mono focus:outline-none focus:border-[#ff5a1f]/60 transition-colors`}
+                } rounded-lg px-4 py-2.5 text-center text-white tracking-[0.5em] text-xl font-mono focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5a1f]/70 focus:border-[#ff5a1f]/60 transition-colors`}
                 autoFocus
               />
               {pinError && (
                 <span className="text-red-400 text-xs text-center block mt-1.5 font-medium">
-                  PIN tidak valid, coba default 1234
+                  PIN tidak valid. Coba lagi.
                 </span>
               )}
             </div>
@@ -410,8 +457,8 @@ export default function AdminPage() {
           <span className="font-motorsport italic font-extrabold text-base tracking-wide text-white uppercase leading-[1.1] pb-0.5">
             WORTELEMES
           </span>
-          <span className="text-[10px] font-mono uppercase bg-white/[0.04] text-gray-400 border border-white/[0.08] px-2.5 py-1 rounded-md">
-            ADMIN STUDIO
+          <span className="text-[10px] font-mono uppercase bg-white/[0.04] text-slate-400 border border-white/[0.08] px-2.5 py-1 rounded-md">
+            RUANG KURATOR
           </span>
         </div>
 
@@ -423,19 +470,19 @@ export default function AdminPage() {
                   setEditingItem(null);
                   setShowFormModal(true);
                 }}
-                className="flex items-center gap-1.5 bg-white hover:bg-gray-100 text-black font-semibold text-xs px-3.5 py-2 rounded-xl active:scale-95 transition-all shadow-sm"
+                className="flex items-center gap-1.5 bg-[#ff5a1f] hover:bg-[#ff703d] text-[#0b0e14] font-semibold text-xs px-3.5 py-2 rounded-lg active:scale-[0.98] transition-colors"
               >
                 <Plus className="w-3.5 h-3.5" />
-                <span>Add Vehicle</span>
+                <span>Tambah Unit</span>
               </button>
 
               <button
                 onClick={handleResetToDefault}
-                className="hidden md:flex items-center gap-1 text-xs text-gray-400 hover:text-white bg-white/[0.04] border border-white/[0.08] px-2.5 py-2 rounded-xl transition-colors font-medium"
-                title="Reset to default catalog"
+                className="hidden md:flex items-center gap-1 text-xs text-slate-400 hover:text-white bg-white/[0.04] border border-white/[0.08] px-2.5 py-2 rounded-xl transition-colors font-medium"
+                title="Kembalikan ke katalog bawaan"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
-                <span>Reset Catalog</span>
+                <span>Reset Katalog</span>
               </button>
             </>
           ) : activeAdminTab === 'journal' ? (
@@ -445,10 +492,10 @@ export default function AdminPage() {
                   setEditingArticle(null);
                   setShowArticleModal(true);
                 }}
-                className="flex items-center gap-1.5 bg-white hover:bg-gray-100 text-black font-semibold text-xs px-3.5 py-2 rounded-xl active:scale-95 transition-all shadow-sm"
+                className="flex items-center gap-1.5 bg-[#ff5a1f] hover:bg-[#ff703d] text-[#0b0e14] font-semibold text-xs px-3.5 py-2 rounded-lg active:scale-[0.98] transition-colors"
               >
                 <Plus className="w-3.5 h-3.5" />
-                <span>New Article</span>
+                <span>Artikel Baru</span>
               </button>
 
               <button
@@ -456,45 +503,45 @@ export default function AdminPage() {
                   setEditingDrop(null);
                   setShowDropModal(true);
                 }}
-                className="flex items-center gap-1.5 bg-white/[0.06] hover:bg-white/[0.1] text-gray-200 border border-white/10 font-semibold text-xs px-3 py-2 rounded-xl active:scale-95 transition-all"
+                className="flex items-center gap-1.5 bg-white/[0.06] hover:bg-white/[0.1] text-slate-200 border border-white/10 font-semibold text-xs px-3 py-2 rounded-xl active:scale-95 transition-all"
               >
                 <Calendar className="w-3.5 h-3.5" />
-                <span>Add Drop</span>
+                <span>Tambah Jadwal</span>
               </button>
 
               <button
                 onClick={handleResetNewsToDefault}
-                className="hidden md:flex items-center gap-1 text-xs text-gray-400 hover:text-white bg-white/[0.04] border border-white/[0.08] px-2.5 py-2 rounded-xl transition-colors font-medium"
-                title="Reset news to default"
+                className="hidden md:flex items-center gap-1 text-xs text-slate-400 hover:text-white bg-white/[0.04] border border-white/[0.08] px-2.5 py-2 rounded-xl transition-colors font-medium"
+                title="Kembalikan berita ke bawaan"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
-                <span>Reset News</span>
+                <span>Reset Berita</span>
               </button>
             </>
           ) : (
             <Link
               href="/#profile"
-              className="flex items-center gap-1 text-xs text-gray-300 hover:text-white bg-white/[0.06] border border-white/10 px-3 py-2 rounded-xl transition-colors font-semibold"
+              className="flex items-center gap-1 text-xs text-slate-300 hover:text-white bg-white/[0.06] border border-white/10 px-3 py-2 rounded-xl transition-colors font-semibold"
             >
               <User className="w-3.5 h-3.5" />
-              <span>Public Profile</span>
+              <span>Lihat Profil</span>
             </Link>
           )}
 
           <Link
             href="/"
-            className="flex items-center gap-1 text-xs text-gray-300 hover:text-white bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] px-3 py-2 rounded-xl transition-colors font-medium"
+            className="flex items-center gap-1 text-xs text-slate-300 hover:text-white bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] px-3 py-2 rounded-xl transition-colors font-medium"
           >
-            <ExternalLink className="w-3.5 h-3.5 text-gray-400" />
-            <span className="hidden sm:inline">Showcase</span>
+            <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
+            <span className="hidden sm:inline">Showroom</span>
           </Link>
 
           <button
             onClick={() => setIsAuthenticated(false)}
-            className="flex items-center gap-1 text-xs text-gray-400 hover:text-red-400 bg-white/[0.02] hover:bg-red-950/20 border border-white/[0.06] hover:border-red-900/30 px-3 py-2 rounded-xl transition-colors font-medium"
+            className="flex items-center gap-1 text-xs text-slate-400 hover:text-red-400 bg-white/[0.02] hover:bg-red-950/20 border border-white/[0.06] hover:border-red-900/30 px-3 py-2 rounded-xl transition-colors font-medium"
           >
             <Unlock className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Sign Out</span>
+            <span className="hidden sm:inline">Keluar</span>
           </button>
         </div>
       </header>
@@ -508,8 +555,8 @@ export default function AdminPage() {
               onClick={() => setActiveAdminTab('inventory')}
               className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all ${
                 activeAdminTab === 'inventory'
-                  ? 'bg-white text-black font-bold shadow-sm'
-                  : 'bg-[#12131a] text-gray-400 hover:text-white border border-white/[0.06]'
+                  ? 'bg-[#ff5a1f] text-[#0b0e14] font-semibold'
+                  : 'bg-[#12131a] text-slate-400 hover:text-white border border-white/[0.06]'
               }`}
             >
               <Package className="w-3.5 h-3.5" />
@@ -523,12 +570,12 @@ export default function AdminPage() {
               onClick={() => setActiveAdminTab('journal')}
               className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all ${
                 activeAdminTab === 'journal'
-                  ? 'bg-white text-black font-bold shadow-sm'
-                  : 'bg-[#12131a] text-gray-400 hover:text-white border border-white/[0.06]'
+                  ? 'bg-[#ff5a1f] text-[#0b0e14] font-semibold'
+                  : 'bg-[#12131a] text-slate-400 hover:text-white border border-white/[0.06]'
               }`}
             >
               <Newspaper className="w-3.5 h-3.5" />
-              <span>Artikel & Jadwal Drop</span>
+              <span>Jurnal & Jadwal</span>
               <span className="text-[10px] bg-black/20 px-1.5 py-0.5 rounded font-mono">
                 {articles.length + drops.length}
               </span>
@@ -538,12 +585,12 @@ export default function AdminPage() {
               onClick={() => setActiveAdminTab('profile')}
               className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all ${
                 activeAdminTab === 'profile'
-                  ? 'bg-white text-black font-bold shadow-sm'
-                  : 'bg-[#12131a] text-gray-400 hover:text-white border border-white/[0.06]'
+                  ? 'bg-[#ff5a1f] text-[#0b0e14] font-semibold'
+                  : 'bg-[#12131a] text-slate-400 hover:text-white border border-white/[0.06]'
               }`}
             >
               <User className="w-3.5 h-3.5" />
-              <span>Profil & FAQ Garasi</span>
+              <span>Profil & FAQ</span>
             </button>
           </div>
 
@@ -563,9 +610,9 @@ export default function AdminPage() {
               <span>Order WhatsApp: {isWaOrderActive ? 'Aktif' : 'Nonaktif (Display)'}</span>
             </button>
 
-            <div className="text-xs text-gray-400 hidden lg:flex items-center gap-2 font-mono text-[11px]">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-              <span>Tersinkronisasi</span>
+            <div className="text-xs text-slate-400 hidden lg:flex items-center gap-2 font-mono text-[11px]">
+              <span className={`w-1.5 h-1.5 rounded-full ${dataSource === 'cloud' ? 'bg-emerald-400' : 'bg-amber-400'}`} />
+              <span>{dataSource === 'cloud' ? 'Tersinkronisasi' : 'Tersimpan di perangkat'}</span>
             </div>
           </div>
         </div>
@@ -576,7 +623,7 @@ export default function AdminPage() {
             <PortfolioSummary items={collections} />
 
         {/* Inventory Control Table / List Card */}
-        <div className="bg-[#14151b] border border-[#242735] rounded-2xl p-4 sm:p-6 flex flex-col gap-4 shadow-xl">
+        <div className="bg-[#14151b] border border-[#242735] rounded-2xl p-4 sm:p-6 flex flex-col gap-4 shadow-[0_18px_40px_rgba(11,14,20,0.45)]">
           {/* Header Controls: Title & Filters */}
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div>
@@ -584,11 +631,11 @@ export default function AdminPage() {
                 <h2 className="text-base sm:text-lg font-bold uppercase text-white tracking-tight">
                   Kelola Stok & Harga Diecast
                 </h2>
-                <span className="text-[11px] font-mono font-semibold bg-[#1e212b] text-gray-300 px-2 py-0.5 rounded-md border border-[#2d3142]">
+                <span className="text-[11px] font-mono font-semibold bg-[#1e212b] text-slate-300 px-2 py-0.5 rounded-md border border-[#2d3142]">
                   {collections.length} Unit
                 </span>
               </div>
-              <p className="text-xs text-gray-400 mt-0.5">
+              <p className="text-xs text-slate-400 mt-0.5">
                 Atur koleksi diecast, harga modal & jual, status ketersediaan, serta upload foto ke Cloudflare R2.
               </p>
             </div>
@@ -599,9 +646,9 @@ export default function AdminPage() {
               <select
                 value={tierFilter}
                 onChange={(e) => setTierFilter(e.target.value)}
-                className="bg-[#12141c] border border-white/[0.08] rounded-xl px-2.5 py-2 text-xs text-gray-200 focus:outline-none focus:border-white/40"
+                className="bg-[#12141c] border border-white/[0.08] rounded-xl px-2.5 py-2 text-xs text-slate-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5a1f]/70 focus:border-white/40"
               >
-                <option value="all">All Tiers</option>
+                <option value="all">Semua tier</option>
                 <option value="Mainline">Mainline</option>
                 <option value="Silver Series">Silver Series</option>
                 <option value="RLC">RLC</option>
@@ -612,13 +659,13 @@ export default function AdminPage() {
 
               {/* Search Input */}
               <div className="relative w-full sm:w-64">
-                <Search className="w-4 h-4 text-gray-500 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search vehicle or series..."
-                  className="w-full bg-[#12141c] border border-white/[0.08] rounded-xl pl-9 pr-4 py-2 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-white/40"
+                  placeholder="Cari unit atau seri…"
+                  className="w-full bg-[#12141c] border border-white/[0.08] rounded-xl pl-9 pr-4 py-2 text-xs text-white placeholder-gray-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5a1f]/70 focus:border-white/40"
                 />
               </div>
             </div>
@@ -630,7 +677,7 @@ export default function AdminPage() {
               <div className="flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-red-500" />
                 <span className="text-xs font-bold text-red-300">
-                  {selectedIds.length} vehicles selected
+                  {selectedIds.length} unit dipilih
                 </span>
               </div>
               <div className="flex items-center gap-2">
@@ -638,26 +685,26 @@ export default function AdminPage() {
                   onClick={() => handleBulkToggleSale(true)}
                   className="bg-emerald-950/60 hover:bg-emerald-900 text-emerald-300 border border-emerald-800/40 text-[11px] font-bold px-3 py-1.5 rounded-lg transition-colors"
                 >
-                  Set For Sale
+                  Tandai Dijual
                 </button>
                 <button
                   onClick={() => handleBulkToggleSale(false)}
-                  className="bg-gray-800 hover:bg-gray-700 text-gray-300 border border-gray-600 text-[11px] font-bold px-3 py-1.5 rounded-lg transition-colors"
+                  className="bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600 text-[11px] font-bold px-3 py-1.5 rounded-lg transition-colors"
                 >
-                  Set NFS
+                  Tandai Arsip
                 </button>
                 <button
                   onClick={handleBulkDelete}
                   className="bg-red-600 hover:bg-red-700 active:scale-95 text-white text-[11px] font-black px-3.5 py-1.5 rounded-lg flex items-center gap-1.5 transition-all shadow"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
-                  <span>Delete ({selectedIds.length})</span>
+                  <span>Hapus ({selectedIds.length})</span>
                 </button>
                 <button
                   onClick={() => setSelectedIds([])}
-                  className="text-xs text-gray-400 hover:text-white px-2 py-1"
+                  className="text-xs text-slate-400 hover:text-white px-2 py-1"
                 >
-                  Cancel
+                  Batal
                 </button>
               </div>
             </div>
@@ -667,13 +714,13 @@ export default function AdminPage() {
           <div className="overflow-x-auto rounded-2xl border border-white/[0.08] bg-[#12141c]">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="bg-[#0b0c10] border-b border-white/[0.06] text-gray-400 font-semibold uppercase text-[10px]">
+                <tr className="bg-[#0b0c10] border-b border-white/[0.06] text-slate-400 font-semibold uppercase text-[10px]">
                   {/* Select All Checkbox */}
                   <th className="py-3 px-3 w-10 text-center">
                     <button
                       type="button"
                       onClick={handleToggleSelectAll}
-                      className="text-gray-400 hover:text-white transition-colors"
+                      className="text-slate-400 hover:text-white transition-colors"
                       title={allFilteredSelected ? 'Deselect all' : 'Select all'}
                     >
                       {allFilteredSelected ? (
@@ -683,21 +730,31 @@ export default function AdminPage() {
                       )}
                     </button>
                   </th>
-                  <th className="py-3 px-3">Vehicle</th>
-                  <th className="py-3 px-3">Series / Tier</th>
-                  <th className="py-3 px-3">Condition</th>
-                  <th className="py-3 px-3">Cost Price (Private)</th>
-                  <th className="py-3 px-3">Market Value</th>
-                  <th className="py-3 px-3">Profit Margin</th>
-                  <th className="py-3 px-3">Sale Status</th>
-                  <th className="py-3 px-3 text-right">Actions & Adjust</th>
+                  <th className="py-3 px-3">Unit</th>
+                  <th className="py-3 px-3">Seri / Tier</th>
+                  <th className="py-3 px-3">Kondisi</th>
+                  <th className="py-3 px-3">Modal (privat)</th>
+                  <th className="py-3 px-3">Nilai pasar</th>
+                  <th className="py-3 px-3">Margin</th>
+                  <th className="py-3 px-3">Status jual</th>
+                  <th className="py-3 px-3 text-right">Aksi</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/[0.04] bg-[#12141c]">
-                {filteredItems.length === 0 ? (
+                {isLoading ? (
                   <tr>
-                    <td colSpan={9} className="py-8 text-center text-gray-500">
-                      No vehicles found matching your criteria.
+                    <td colSpan={9} className="py-12 text-center text-slate-400 font-mono text-xs">
+                      Memuat inventori…
+                    </td>
+                  </tr>
+                ) : filteredItems.length === 0 ? (
+                  <tr>
+                    <td colSpan={9} className="py-12 text-center">
+                      <div className="flex flex-col items-center gap-1.5">
+                        <Search className="w-6 h-6 text-slate-500" strokeWidth={1.5} />
+                        <span className="text-sm text-slate-300">Tidak ada unit yang cocok</span>
+                        <span className="text-xs text-slate-500">Coba kata kunci lain atau ganti filter tier.</span>
+                      </div>
                     </td>
                   </tr>
                 ) : (
@@ -721,12 +778,12 @@ export default function AdminPage() {
                           <button
                             type="button"
                             onClick={() => handleToggleRowSelect(item.id)}
-                            className="text-gray-400 hover:text-white transition-colors"
+                            className="text-slate-400 hover:text-white transition-colors"
                           >
                             {isSelected ? (
                               <CheckSquare className="w-4 h-4 text-white" />
                             ) : (
-                              <Square className="w-4 h-4 text-gray-600" />
+                              <Square className="w-4 h-4 text-slate-600" />
                             )}
                           </button>
                         </td>
@@ -743,10 +800,10 @@ export default function AdminPage() {
                             />
                           </div>
                           <div>
-                            <span className="font-extrabold text-white uppercase block leading-tight">
+                            <span className="font-semibold text-white uppercase block leading-tight">
                               {item.name}
                             </span>
-                            <span className="text-[10px] text-gray-400 font-mono">
+                            <span className="text-[10px] text-slate-400 font-mono">
                               {item.release_year} • {item.color} • Qty: {item.qty}
                             </span>
                           </div>
@@ -754,13 +811,13 @@ export default function AdminPage() {
 
                         {/* Series / Tier */}
                         <td className="py-3 px-3">
-                          <span className="bg-[#242735] text-gray-200 text-[10px] font-bold px-2 py-0.5 rounded uppercase inline-block">
+                          <span className="bg-[#242735] text-slate-200 text-[10px] font-bold px-2 py-0.5 rounded uppercase inline-block">
                             {item.tier_badge}
                           </span>
                         </td>
 
                         {/* Condition */}
-                        <td className="py-3 px-3 text-gray-300">
+                        <td className="py-3 px-3 text-slate-300">
                           {item.condition}
                         </td>
 
@@ -792,10 +849,10 @@ export default function AdminPage() {
                             className={`text-[10px] font-bold px-2.5 py-1 rounded-full border transition-all ${
                               item.is_for_sale
                                 ? 'bg-emerald-950/60 text-emerald-400 border-emerald-800/40 hover:bg-emerald-900'
-                                : 'bg-gray-800/60 text-gray-400 border-gray-700/40 hover:bg-gray-700'
+                                : 'bg-slate-800/60 text-slate-400 border-slate-700/40 hover:bg-slate-700'
                             }`}
                           >
-                            {item.is_for_sale ? 'For Sale' : 'NFS'}
+                            {item.is_for_sale ? 'Dijual' : 'Arsip'}
                           </button>
                         </td>
 
@@ -806,7 +863,7 @@ export default function AdminPage() {
                             <button
                               onClick={() => setPriceEditingItem(item)}
                               className="p-1.5 rounded-lg bg-emerald-950/40 text-emerald-400 hover:bg-emerald-900/60 transition-colors border border-emerald-800/30"
-                              title="Quick Price Adjust"
+                              title="Ubah harga cepat"
                             >
                               <DollarSign className="w-3.5 h-3.5" />
                             </button>
@@ -817,8 +874,8 @@ export default function AdminPage() {
                                 setEditingItem(item);
                                 setShowFormModal(true);
                               }}
-                              className="p-1.5 rounded-lg bg-white/[0.06] text-gray-200 hover:bg-white/20 hover:text-white transition-colors"
-                              title="Edit Vehicle"
+                              className="p-1.5 rounded-lg bg-white/[0.06] text-slate-200 hover:bg-white/20 hover:text-white transition-colors"
+                              title="Edit unit"
                             >
                               <Edit3 className="w-3.5 h-3.5" />
                             </button>
@@ -827,7 +884,7 @@ export default function AdminPage() {
                             <button
                               onClick={() => handleDeleteSingle(item.id, item.name)}
                               className="p-1.5 rounded-lg bg-red-950/30 text-red-400 hover:bg-red-900/50 hover:text-red-200 transition-colors border border-red-900/20"
-                              title="Delete Vehicle"
+                              title="Hapus unit"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -845,15 +902,15 @@ export default function AdminPage() {
           {filteredItems.length > 0 && (
             <div className="p-4 bg-[#14151b] border-t border-[#242735] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
               <div className="flex items-center gap-3">
-                <span className="text-gray-400 font-mono tabular-nums">
+                <span className="text-slate-400 font-mono tabular-nums">
                   Menampilkan {startIndex + 1}-{Math.min(startIndex + itemsPerPage, filteredItems.length)} dari {filteredItems.length} unit
                 </span>
                 <div className="flex items-center gap-1.5 bg-[#12141c] px-2.5 py-1 rounded-lg border border-[#242735]">
-                  <span className="text-[10px] text-gray-500 font-mono uppercase">Per page:</span>
+                  <span className="text-[10px] text-slate-400 font-mono uppercase">Per hal:</span>
                   <select
                     value={itemsPerPage}
                     onChange={(e) => setItemsPerPage(Number(e.target.value))}
-                    className="bg-transparent text-white font-mono text-xs focus:outline-none cursor-pointer"
+                    className="bg-transparent text-white font-mono text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5a1f]/70 cursor-pointer"
                   >
                     <option value={10} className="bg-[#14151b] text-white">10</option>
                     <option value={15} className="bg-[#14151b] text-white">15</option>
@@ -868,10 +925,10 @@ export default function AdminPage() {
                   <button
                     onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                     disabled={validCurrentPage === 1}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#1e212b] hover:bg-[#2d3142] text-gray-300 hover:text-white border border-[#2d3142] disabled:opacity-30 disabled:pointer-events-none transition-colors"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#1e212b] hover:bg-[#2d3142] text-slate-300 hover:text-white border border-[#2d3142] disabled:opacity-30 disabled:pointer-events-none transition-colors"
                   >
                     <ChevronLeft className="w-3.5 h-3.5" />
-                    <span>Prev</span>
+                    <span>Sebelumnya</span>
                   </button>
 
                   <div className="flex items-center gap-1">
@@ -890,14 +947,14 @@ export default function AdminPage() {
                         return (
                           <React.Fragment key={page}>
                             {showEllipsis && (
-                              <span className="px-1 text-xs text-gray-600 font-mono">...</span>
+                              <span className="px-1 text-xs text-slate-600 font-mono">...</span>
                             )}
                             <button
                               onClick={() => setCurrentPage(page)}
                               className={`w-7 h-7 rounded-lg text-xs font-mono font-bold transition-all ${
                                 page === validCurrentPage
-                                  ? 'bg-white text-black shadow-sm'
-                                  : 'bg-[#1e212b] text-gray-400 hover:text-white border border-[#2d3142]'
+                                  ? 'bg-[#ff5a1f] text-[#0b0e14]'
+                                  : 'bg-[#1e212b] text-slate-400 hover:text-white border border-[#2d3142]'
                               }`}
                             >
                               {page}
@@ -910,9 +967,9 @@ export default function AdminPage() {
                   <button
                     onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                     disabled={validCurrentPage === totalPages}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#1e212b] hover:bg-[#2d3142] text-gray-300 hover:text-white border border-[#2d3142] disabled:opacity-30 disabled:pointer-events-none transition-colors"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#1e212b] hover:bg-[#2d3142] text-slate-300 hover:text-white border border-[#2d3142] disabled:opacity-30 disabled:pointer-events-none transition-colors"
                   >
-                    <span>Next</span>
+                    <span>Berikutnya</span>
                     <ChevronRight className="w-3.5 h-3.5" />
                   </button>
                 </div>
@@ -933,11 +990,11 @@ export default function AdminPage() {
                       <Calendar className="w-5 h-5 text-blue-400" />
                       Release Drop Radar
                     </h2>
-                    <span className="text-[11px] font-mono font-bold bg-[#1e212b] text-gray-300 px-2 py-0.5 rounded-full border border-[#2d3142]">
+                    <span className="text-[11px] font-mono font-bold bg-[#1e212b] text-slate-300 px-2 py-0.5 rounded-full border border-[#2d3142]">
                       {drops.length} Drops
                     </span>
                   </div>
-                  <p className="text-xs text-gray-400 mt-1">
+                  <p className="text-xs text-slate-400 mt-1">
                     Manage upcoming release dates, case waves, and retail drop status shown in the public Drop Radar.
                   </p>
                 </div>
@@ -956,9 +1013,9 @@ export default function AdminPage() {
 
               {drops.length === 0 ? (
                 <div className="py-12 flex flex-col items-center justify-center text-center border border-dashed border-[#242735] rounded-xl bg-[#0f1015]">
-                  <Calendar className="w-10 h-10 text-gray-600 mb-2" />
-                  <p className="text-sm font-bold text-gray-400">No scheduled drops found</p>
-                  <p className="text-xs text-gray-500 max-w-sm mt-1">
+                  <Calendar className="w-10 h-10 text-slate-600 mb-2" />
+                  <p className="text-sm font-bold text-slate-400">No scheduled drops found</p>
+                  <p className="text-xs text-slate-500 max-w-sm mt-1">
                     Add upcoming Hot Wheels releases or restock events to keep collectors informed.
                   </p>
                 </div>
@@ -997,7 +1054,7 @@ export default function AdminPage() {
                                 setEditingDrop(drop);
                                 setShowDropModal(true);
                               }}
-                              className="p-1.5 rounded-lg bg-white/[0.06] text-gray-200 hover:bg-white/20 hover:text-white transition-colors"
+                              className="p-1.5 rounded-lg bg-white/[0.06] text-slate-200 hover:bg-white/20 hover:text-white transition-colors"
                               title="Edit Drop"
                             >
                               <Edit3 className="w-3.5 h-3.5" />
@@ -1016,7 +1073,7 @@ export default function AdminPage() {
                           <h3 className="font-bold text-white text-sm leading-snug line-clamp-1">
                             {drop.model}
                           </h3>
-                          <p className="text-xs text-gray-400 mt-0.5 line-clamp-1 font-medium">
+                          <p className="text-xs text-slate-400 mt-0.5 line-clamp-1 font-medium">
                             {drop.series}
                           </p>
                         </div>
@@ -1036,11 +1093,11 @@ export default function AdminPage() {
                       <Newspaper className="w-5 h-5 text-blue-400" />
                       Collector Journal Stories & Articles
                     </h2>
-                    <span className="text-[11px] font-mono font-bold bg-[#1e212b] text-gray-300 px-2 py-0.5 rounded-full border border-[#2d3142]">
+                    <span className="text-[11px] font-mono font-bold bg-[#1e212b] text-slate-300 px-2 py-0.5 rounded-full border border-[#2d3142]">
                       {articles.length} Stories
                     </span>
                   </div>
-                  <p className="text-xs text-gray-400 mt-1">
+                  <p className="text-xs text-slate-400 mt-1">
                     Publish market analyses, collector spotlights, and valuation insights readable on the public showcase.
                   </p>
                 </div>
@@ -1059,9 +1116,9 @@ export default function AdminPage() {
 
               {articles.length === 0 ? (
                 <div className="py-12 flex flex-col items-center justify-center text-center border border-dashed border-[#242735] rounded-xl bg-[#0f1015]">
-                  <FileText className="w-10 h-10 text-gray-600 mb-2" />
-                  <p className="text-sm font-bold text-gray-400">No articles published yet</p>
-                  <p className="text-xs text-gray-500 max-w-sm mt-1">
+                  <FileText className="w-10 h-10 text-slate-600 mb-2" />
+                  <p className="text-sm font-bold text-slate-400">No articles published yet</p>
+                  <p className="text-xs text-slate-500 max-w-sm mt-1">
                     Create your first article or guide to share expertise with fellow diecast collectors.
                   </p>
                 </div>
@@ -1077,7 +1134,7 @@ export default function AdminPage() {
                           <span className="text-[10px] font-semibold uppercase bg-white/[0.06] text-white/90 border border-white/10 px-2 py-0.5 rounded-md">
                             {article.category}
                           </span>
-                          <span className="text-[10px] font-mono font-medium text-gray-400 bg-white/[0.04] px-2 py-0.5 rounded-md">
+                          <span className="text-[10px] font-mono font-medium text-slate-400 bg-white/[0.04] px-2 py-0.5 rounded-md">
                             #{article.tag}
                           </span>
                         </div>
@@ -1088,7 +1145,7 @@ export default function AdminPage() {
                               setEditingArticle(article);
                               setShowArticleModal(true);
                             }}
-                            className="p-1.5 rounded-lg bg-white/[0.06] text-gray-200 hover:bg-white/20 hover:text-white transition-colors"
+                            className="p-1.5 rounded-lg bg-white/[0.06] text-slate-200 hover:bg-white/20 hover:text-white transition-colors"
                             title="Edit Article"
                           >
                             <Edit3 className="w-3.5 h-3.5" />
@@ -1107,19 +1164,19 @@ export default function AdminPage() {
                         <h3 className="font-bold text-white text-base leading-snug group-hover:text-blue-400 transition-colors">
                           {article.title}
                         </h3>
-                        <p className="text-xs text-gray-400 mt-1.5 line-clamp-2 leading-relaxed">
+                        <p className="text-xs text-slate-400 mt-1.5 line-clamp-2 leading-relaxed">
                           {article.excerpt}
                         </p>
                       </div>
 
-                      <div className="flex items-center justify-between text-[11px] text-gray-500 pt-2 border-t border-[#242735]">
+                      <div className="flex items-center justify-between text-[11px] text-slate-500 pt-2 border-t border-[#242735]">
                         <div className="flex items-center gap-3">
                           <span className="flex items-center gap-1">
-                            <Calendar className="w-3 h-3 text-gray-400" />
+                            <Calendar className="w-3 h-3 text-slate-400" />
                             {article.date}
                           </span>
                           <span className="flex items-center gap-1">
-                            <Clock className="w-3 h-3 text-gray-400" />
+                            <Clock className="w-3 h-3 text-slate-400" />
                             {article.readTime}
                           </span>
                         </div>

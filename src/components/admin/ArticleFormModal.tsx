@@ -85,12 +85,12 @@ export const ArticleFormModal: React.FC<ArticleFormModalProps> = ({
               <PlusCircle className="w-4 h-4 text-white" />
             )}
             <h2 className="text-white font-semibold text-sm uppercase tracking-wider">
-              {isEditing ? 'Edit Collector Article' : 'Publish New Article'}
+              {isEditing ? 'Edit artikel' : 'Terbitkan artikel baru'}
             </h2>
           </div>
           <button
             onClick={onClose}
-            className="text-gray-400 hover:text-white p-1 rounded-lg hover:bg-white/[0.06] transition-colors"
+            className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-white/[0.06] transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -99,104 +99,104 @@ export const ArticleFormModal: React.FC<ArticleFormModalProps> = ({
         {/* Form Body */}
         <form onSubmit={handleSubmit} className="mt-4 flex flex-col gap-3">
           <div>
-            <label className="text-[11px] font-semibold text-gray-300 block mb-1">
-              Article Headline / Title *
+            <label className="text-[11px] font-semibold text-slate-300 block mb-1">
+              Judul artikel *
             </label>
             <input
               type="text"
               required
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g. 2026 Red Line Club (RLC) Drop Calendar..."
-              className="w-full bg-[#161822] border border-white/[0.08] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-white/40"
+              placeholder="mis. 2026 Red Line Club (RLC) Drop Calendar..."
+              className="w-full bg-[#161822] border border-white/[0.08] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5a1f]/70 focus:border-white/40"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label className="text-[11px] font-semibold text-gray-300 block mb-1">
-                Category
+              <label className="text-[11px] font-semibold text-slate-300 block mb-1">
+                Kategori
               </label>
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="w-full bg-[#161822] border border-white/[0.08] rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-white/40"
+                className="w-full bg-[#161822] border border-white/[0.08] rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5a1f]/70 focus:border-white/40"
               >
-                <option value="RLC Drops & Calendar">RLC Drops & Calendar</option>
-                <option value="Care & Preservation">Care & Preservation</option>
-                <option value="Market Insights">Market Insights</option>
-                <option value="Authentication">Authentication</option>
-                <option value="Casting Spotlight">Casting Spotlight</option>
-                <option value="Convention News">Convention News</option>
+                <option value="RLC Drops & Calendar">Rilis & Kalender RLC</option>
+                <option value="Care & Preservation">Perawatan & Penyimpanan</option>
+                <option value="Market Insights">Wawasan Pasar</option>
+                <option value="Authentication">Autentikasi</option>
+                <option value="Casting Spotlight">Sorotan Casting</option>
+                <option value="Convention News">Berita Konvensi</option>
               </select>
             </div>
 
             <div>
-              <label className="text-[11px] font-semibold text-gray-300 block mb-1">
+              <label className="text-[11px] font-semibold text-slate-300 block mb-1">
                 Badge / Tag
               </label>
               <input
                 type="text"
                 value={tag}
                 onChange={(e) => setTag(e.target.value)}
-                placeholder="e.g. Drop Alert, Guide"
-                className="w-full bg-[#161822] border border-white/[0.08] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-white/40"
+                placeholder="mis. Drop Alert, Guide"
+                className="w-full bg-[#161822] border border-white/[0.08] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5a1f]/70 focus:border-white/40"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label className="text-[11px] font-semibold text-gray-300 block mb-1">
-                Display Date
+              <label className="text-[11px] font-semibold text-slate-300 block mb-1">
+                Tanggal tampil
               </label>
               <input
                 type="text"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                placeholder="e.g. Nov 5, 2026"
+                placeholder="mis. Nov 5, 2026"
                 className="w-full bg-[#161822] border border-white/[0.08] rounded-xl px-3 py-2 text-xs text-white font-mono"
               />
             </div>
 
             <div>
-              <label className="text-[11px] font-semibold text-gray-300 block mb-1">
-                Estimated Read Time
+              <label className="text-[11px] font-semibold text-slate-300 block mb-1">
+                Estimasi waktu baca
               </label>
               <input
                 type="text"
                 value={readTime}
                 onChange={(e) => setReadTime(e.target.value)}
-                placeholder="e.g. 4 min read"
+                placeholder="mis. 4 min read"
                 className="w-full bg-[#161822] border border-white/[0.08] rounded-xl px-3 py-2 text-xs text-white font-mono"
               />
             </div>
           </div>
 
           <div>
-            <label className="text-[11px] font-semibold text-gray-300 block mb-1">
-              Short Summary / Excerpt *
+            <label className="text-[11px] font-semibold text-slate-300 block mb-1">
+              Ringkasan singkat *
             </label>
             <textarea
               required
               rows={2}
               value={excerpt}
               onChange={(e) => setExcerpt(e.target.value)}
-              placeholder="Concise 1-2 sentence overview for the cards..."
-              className="w-full bg-[#161822] border border-white/[0.08] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-white/40 leading-relaxed resize-none"
+              placeholder="Ringkasan 1–2 kalimat untuk kartu artikel…"
+              className="w-full bg-[#161822] border border-white/[0.08] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5a1f]/70 focus:border-white/40 leading-relaxed resize-none"
             />
           </div>
 
           <div>
-            <label className="text-[11px] font-semibold text-gray-300 block mb-1">
-              Full Article Story / Content (Optional)
+            <label className="text-[11px] font-semibold text-slate-300 block mb-1">
+              Isi artikel lengkap (opsional)
             </label>
             <textarea
               rows={5}
               value={content}
               onChange={(e) => setContent(e.target.value)}
-              placeholder="Write detailed guides, specifications, or drop details..."
-              className="w-full bg-[#161822] border border-white/[0.08] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-white/40 leading-relaxed resize-y"
+              placeholder="Tulis panduan, spesifikasi, atau detail rilis…"
+              className="w-full bg-[#161822] border border-white/[0.08] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5a1f]/70 focus:border-white/40 leading-relaxed resize-y"
             />
           </div>
 
@@ -204,15 +204,15 @@ export const ArticleFormModal: React.FC<ArticleFormModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 bg-white/[0.04] hover:bg-white/[0.08] text-gray-300 font-medium py-2.5 rounded-xl text-xs transition-colors border border-white/10"
+              className="flex-1 bg-white/[0.04] hover:bg-white/[0.08] text-slate-300 font-medium py-2.5 rounded-xl text-xs transition-colors border border-white/10"
             >
-              Cancel
+              Batal
             </button>
             <button
               type="submit"
               className="flex-1 bg-white hover:bg-neutral-200 active:scale-95 text-black font-semibold py-2.5 rounded-xl text-xs uppercase tracking-wider transition-all shadow-md"
             >
-              {isEditing ? 'Save Article' : 'Publish Article'}
+              {isEditing ? 'Simpan artikel' : 'Terbitkan artikel'}
             </button>
           </div>
         </form>

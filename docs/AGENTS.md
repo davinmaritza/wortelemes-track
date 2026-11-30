@@ -13,7 +13,7 @@ File ini ditujukan untuk setiap AI coding assistant (Antigravity, Claude Code, C
 ### 2.1. Strict Anti-Slop UI Standard
 - Terapkan visual DNA Hot Wheels Showcase:
   - Deep dark theme palette: Background canvas `#090a0d`, Card surface `#13141a`, Card border `#1f222e`.
-  - Accent colors: Hot Wheels Electric Blue `#0070f3` / `#1a73e8`, Collector Red badge `#e50914`, Metallic Gold `#f5a623`.
+  - Accent color: Hot Wheels Orange `#ff5a1f` (hover `#ff703d`) sebagai aksen tunggal untuk tab, CTA, badge, dan progress. Tidak ada biru/merah terpisah.
   - Typefaces: Gunakan sans-serif punchy bold untuk judul (*Plus Jakarta Sans* / *Outfit*) dan mono untuk kode seri / index.
 - Hindari desain template generic (dilarang background ungu gradien klise, dilarang 3-box symmetry kaku).
 - Setiap card diecast harus memiliki touch-feedback, subtle border glow, dan badge segment (contoh: `1/6`, `RLC`, `2026`).

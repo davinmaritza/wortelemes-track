@@ -27,10 +27,11 @@ export const DiscoverView: React.FC<DiscoverViewProps> = ({
   const [activeCategory, setActiveCategory] = useState<'all' | 'rlc' | 'sth' | 'forsale'>('all');
 
   const filteredCars = cars.filter((c) => {
-    const matchesSearch =
-      c.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      c.color.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      c.tier_badge.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesSearch = [c.name, c.color, c.tier_badge, c.casting_code, c.series?.name]
+      .filter(Boolean)
+      .join(' ')
+      .toLowerCase()
+      .includes(searchTerm.toLowerCase());
 
     if (!matchesSearch) return false;
 
@@ -109,7 +110,7 @@ export const DiscoverView: React.FC<DiscoverViewProps> = ({
           type="text"
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          placeholder="Cari nama model, seri, atau warna"
+          placeholder="Cari nama, seri, casting, atau warna"
           className="w-full bg-[#131822] border border-white/[0.08] focus:border-[#ff5a1f]/60 rounded-lg pl-10 pr-4 py-2.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none transition-colors"
         />
       </div>
@@ -218,6 +219,7 @@ export const DiscoverView: React.FC<DiscoverViewProps> = ({
                     isAdmin={isAdmin}
                     onUpdateQty={onUpdateQty}
                     onToggleFavorite={onToggleFavorite}
+                    onOpenDetail={onSelectCar}
                   />
                 </StaggerCard>
               ))}

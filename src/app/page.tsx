@@ -42,26 +42,68 @@ export default function Home() {
   const [selectedCar, setSelectedCar] = useState<CollectionItem | null>(null);
   const [collections, setCollections] = useState<CollectionItem[]>([]);
   const [seriesList] = useState<Series[]>(showcaseSeries);
+  const collectionsRef = React.useRef<CollectionItem[]>([]);
+  const openedFromGrid = React.useRef(false);
+
+  const syncDetailFromUrl = React.useCallback(() => {
+    const carId = new URLSearchParams(window.location.search).get('car');
+    setSelectedCar(carId ? collectionsRef.current.find((c) => c.id === carId) ?? null : null);
+  }, []);
 
   React.useEffect(() => {
     const initialData = getStoredCollections();
+    collectionsRef.current = initialData;
     setCollections(initialData);
+    syncDetailFromUrl();
 
     const handleUpdate = (e: Event) => {
       const customEvent = e as CustomEvent<CollectionItem[]>;
       if (customEvent.detail) {
+        collectionsRef.current = customEvent.detail;
         setCollections(customEvent.detail);
       }
     };
     window.addEventListener('diecast-inventory-updated', handleUpdate);
-    return () => window.removeEventListener('diecast-inventory-updated', handleUpdate);
-  }, []);
+    window.addEventListener('popstate', syncDetailFromUrl);
+    return () => {
+      window.removeEventListener('diecast-inventory-updated', handleUpdate);
+      window.removeEventListener('popstate', syncDetailFromUrl);
+    };
+  }, [syncDetailFromUrl]);
+
+  React.useEffect(() => {
+    collectionsRef.current = collections;
+  }, [collections]);
+
+  const openCar = (item: CollectionItem) => {
+    const url = new URL(window.location.href);
+    url.searchParams.set('car', item.id);
+    window.history.pushState({ wortelemesCarId: item.id }, '', url.toString());
+    openedFromGrid.current = true;
+    setSelectedCar(item);
+  };
+
+  const closeCar = () => {
+    const historyState = window.history.state as { wortelemesCarId?: string } | null;
+    if (openedFromGrid.current && historyState?.wortelemesCarId) {
+      openedFromGrid.current = false;
+      window.history.back();
+      return;
+    }
+    const url = new URL(window.location.href);
+    url.searchParams.delete('car');
+    window.history.replaceState({}, '', url.toString());
+    setSelectedCar(null);
+  };
 
   const filteredItems = collections.filter((item) => {
-    const matchesSearch =
-      item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      item.color.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      item.tier_badge.toLowerCase().includes(searchQuery.toLowerCase());
+    const seriesName =
+      item.series?.name ?? seriesList.find((s) => s.id === item.series_id)?.name ?? '';
+    const matchesSearch = [item.name, item.color, item.tier_badge, item.casting_code, seriesName]
+      .filter(Boolean)
+      .join(' ')
+      .toLowerCase()
+      .includes(searchQuery.toLowerCase());
 
     const matchesTier =
       selectedTier === 'all' ||
@@ -117,7 +159,7 @@ export default function Home() {
       <CarDetailView
         car={selectedCar}
         isAdmin={false}
-        onBack={() => setSelectedCar(null)}
+        onBack={closeCar}
         onToggleFavorite={handleToggleFavorite}
         onUpdateQty={handleUpdateQty}
       />
@@ -184,13 +226,6 @@ export default function Home() {
             </nav>
           </div>
 
-          <Link
-            href="/admin"
-            className="flex items-center gap-1.5 text-xs text-slate-200 hover:text-white bg-[#131822] hover:bg-[#1a2130] border border-white/[0.1] px-3.5 py-2 rounded-lg transition-colors font-medium whitespace-nowrap"
-          >
-            <Shield className="w-3.5 h-3.5 text-[#ff5a1f]" strokeWidth={1.5} />
-            <span>Brankas Admin</span>
-          </Link>
         </div>
       </header>
 
@@ -281,7 +316,7 @@ export default function Home() {
           <DiscoverView
             cars={collections}
             isAdmin={false}
-            onSelectCar={(car) => setSelectedCar(car)}
+            onSelectCar={openCar}
             onUpdateQty={handleUpdateQty}
             onToggleFavorite={handleToggleFavorite}
           />
@@ -467,7 +502,7 @@ export default function Home() {
                         series={series}
                         items={seriesItems}
                         isAdmin={false}
-                        onSelectCar={(car) => setSelectedCar(car)}
+                        onSelectCar={openCar}
                         onUpdateQty={handleUpdateQty}
                         onToggleFavorite={handleToggleFavorite}
                       />
@@ -495,7 +530,7 @@ export default function Home() {
                         <StaggerCard
                           key={item.id}
                           index={idx}
-                          onClick={() => setSelectedCar(item)}
+                          onClick={() => openCar(item)}
                           className="cursor-pointer"
                         >
                           <DiecastCard
@@ -504,6 +539,7 @@ export default function Home() {
                             viewMode={viewMode}
                             onUpdateQty={handleUpdateQty}
                             onToggleFavorite={handleToggleFavorite}
+                            onOpenDetail={openCar}
                           />
                         </StaggerCard>
                       ))}

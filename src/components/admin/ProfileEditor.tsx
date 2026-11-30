@@ -105,7 +105,7 @@ export const ProfileEditor: React.FC = () => {
 
       const data = await res.json();
       if (!res.ok || !data.success) {
-        throw new Error(data.error || 'Failed to upload avatar image');
+        throw new Error(data.error || 'Gagal mengunggah foto profil');
       }
 
       setAvatarUrl(data.url);
@@ -143,7 +143,7 @@ export const ProfileEditor: React.FC = () => {
 
   // Reset to default
   const handleReset = () => {
-    if (confirm('Reset profile details and FAQs to initial curator defaults?')) {
+    if (confirm('Kembalikan profil dan FAQ ke pengaturan awal?')) {
       const def = resetStoredProfile();
       setGarageName(def.garageName);
       setCollectorBadge(def.collectorBadge);
@@ -185,8 +185,8 @@ export const ProfileEditor: React.FC = () => {
   const handleAddFaq = () => {
     const newFaq: ProfileFaqItem = {
       id: `faq-${Date.now()}`,
-      q: 'New Question Title?',
-      a: 'Answer description explaining your policy or collection details.',
+      q: 'Judul pertanyaan baru?',
+      a: 'Jelaskan kebijakan atau detail koleksi kamu di sini.',
     };
     setFaqs((prev) => [...prev, newFaq]);
   };
@@ -216,7 +216,7 @@ export const ProfileEditor: React.FC = () => {
         <div className="bg-emerald-950/80 border border-emerald-500/40 text-emerald-300 px-4 py-3 rounded-2xl flex items-center justify-between gap-3 shadow-lg animate-in fade-in">
           <div className="flex items-center gap-2 text-xs font-bold">
             <Check className="w-4 h-4 text-emerald-400 shrink-0" />
-            <span>Profile and trust parameters saved! Live showcase updated in real time.</span>
+            <span>Profil dan informasi kepercayaan tersimpan. Showroom langsung diperbarui.</span>
           </div>
           <span className="text-[10px] uppercase font-black bg-emerald-500/20 px-2 py-0.5 rounded-full">
             Active
@@ -235,10 +235,10 @@ export const ProfileEditor: React.FC = () => {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-white/[0.06]">
             <div>
               <h2 className="text-base sm:text-lg font-bold tracking-tight text-white flex items-center gap-2 font-sans uppercase">
-                <User className="w-4 h-4 text-gray-400" />
-                Curator Identity & Policies
+                <User className="w-4 h-4 text-slate-400" />
+                Identitas kurator & kebijakan
               </h2>
-              <p className="text-xs text-gray-400 mt-0.5">
+              <p className="text-xs text-slate-400 mt-0.5">
                 Configure garage display name, verification insignia, direct WhatsApp hotline, and grading standards.
               </p>
             </div>
@@ -247,8 +247,8 @@ export const ProfileEditor: React.FC = () => {
               <button
                 type="button"
                 onClick={handleReset}
-                className="flex items-center gap-1 text-xs text-gray-400 hover:text-white bg-white/[0.04] border border-white/[0.08] px-2.5 py-1.5 rounded-xl transition-colors font-medium"
-                title="Reset to default profile"
+                className="flex items-center gap-1 text-xs text-slate-400 hover:text-white bg-white/[0.04] border border-white/[0.08] px-2.5 py-1.5 rounded-xl transition-colors font-medium"
+                title="Kembalikan profil ke bawaan"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Reset</span>
@@ -256,10 +256,10 @@ export const ProfileEditor: React.FC = () => {
 
               <button
                 type="submit"
-                className="flex items-center gap-1.5 bg-white hover:bg-gray-100 text-black font-semibold text-xs px-4 py-1.5 rounded-xl active:scale-95 transition-all shadow-sm"
+                className="flex items-center gap-1.5 bg-white hover:bg-slate-100 text-black font-semibold text-xs px-4 py-1.5 rounded-xl active:scale-95 transition-all shadow-sm"
               >
                 <Save className="w-3.5 h-3.5" />
-                <span>Save Changes</span>
+                <span>Simpan Perubahan</span>
               </button>
             </div>
           </div>
@@ -295,50 +295,50 @@ export const ProfileEditor: React.FC = () => {
                 className="inline-flex items-center gap-1 text-[11px] font-bold text-blue-400 hover:text-blue-300 bg-blue-950/30 border border-blue-900/40 px-2.5 py-1 rounded-lg transition-all disabled:opacity-50"
               >
                 <Upload className="w-3 h-3" />
-                <span>{isUploading ? 'Uploading...' : 'Upload'}</span>
+                <span>{isUploading ? 'Mengunggah…' : 'Unggah'}</span>
               </button>
             </div>
 
             {/* Basic Info Fields */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 flex-1 w-full">
               <div>
-                <label className="block text-[11px] font-bold text-gray-300 uppercase mb-1">
+                <label className="block text-[11px] font-bold text-slate-300 uppercase mb-1">
                   Garage Display Name
                 </label>
                 <input
                   type="text"
                   value={garageName}
                   onChange={(e) => setGarageName(e.target.value)}
-                  placeholder="e.g. WORTELEMES GARAGE"
+                  placeholder="mis. WORTELEMES GARAGE"
                   required
-                  className="w-full bg-[#12141c] border border-white/[0.08] focus:border-white/40 rounded-xl px-3 py-2 text-xs text-white focus:outline-none transition-colors"
+                  className="w-full bg-[#12141c] border border-white/[0.08] focus:border-white/40 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5a1f]/70 transition-colors"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-gray-300 uppercase mb-1">
-                  Collector Badge Label
+                <label className="block text-[11px] font-bold text-slate-300 uppercase mb-1">
+                  Label badge kolektor
                 </label>
                 <input
                   type="text"
                   value={collectorBadge}
                   onChange={(e) => setCollectorBadge(e.target.value)}
-                  placeholder="e.g. Verified Collector"
+                  placeholder="mis. Verified Collector"
                   required
-                  className="w-full bg-[#12141c] border border-white/[0.08] focus:border-white/40 rounded-xl px-3 py-2 text-xs text-white focus:outline-none transition-colors"
+                  className="w-full bg-[#12141c] border border-white/[0.08] focus:border-white/40 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5a1f]/70 transition-colors"
                 />
               </div>
 
               <div className="sm:col-span-2">
-                <label className="block text-[11px] font-bold text-gray-300 uppercase mb-1">
-                  Avatar Image URL (or upload above)
+                <label className="block text-[11px] font-bold text-slate-300 uppercase mb-1">
+                  URL foto profil (atau unggah di atas)
                 </label>
                 <input
                   type="text"
                   value={avatarUrl}
                   onChange={(e) => setAvatarUrl(e.target.value)}
-                  placeholder="https://... or /logo.png"
-                  className="w-full bg-[#12141c] border border-white/[0.08] focus:border-white/40 rounded-xl px-3 py-2 text-xs text-gray-300 focus:outline-none font-mono transition-colors"
+                  placeholder="https://… atau /logo.png"
+                  className="w-full bg-[#12141c] border border-white/[0.08] focus:border-white/40 rounded-xl px-3 py-2 text-xs text-slate-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5a1f]/70 font-mono transition-colors"
                 />
                 {uploadError && <p className="text-[10px] text-red-400 mt-1">{uploadError}</p>}
               </div>
@@ -347,16 +347,16 @@ export const ProfileEditor: React.FC = () => {
 
           {/* 2. Bio */}
           <div>
-            <label className="block text-[11px] font-bold text-gray-300 uppercase mb-1">
-              Curator Bio / Garage Philosophy
+            <label className="block text-[11px] font-bold text-slate-300 uppercase mb-1">
+              Bio kurator / filosofi garasi
             </label>
             <textarea
               rows={3}
               value={bio}
               onChange={(e) => setBio(e.target.value)}
-              placeholder="Introduce your collection specialties, scale focus, and trading policies..."
+              placeholder="Ceritakan spesialisasi koleksi, fokus skala, dan kebijakan tukar…"
               required
-              className="w-full bg-[#12141c] border border-white/[0.08] focus:border-white/40 rounded-xl p-3 text-xs text-white focus:outline-none leading-relaxed transition-colors"
+              className="w-full bg-[#12141c] border border-white/[0.08] focus:border-white/40 rounded-xl p-3 text-xs text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5a1f]/70 leading-relaxed transition-colors"
             />
           </div>
 
@@ -387,7 +387,7 @@ export const ProfileEditor: React.FC = () => {
                     {isWhatsAppOrderEnabled ? 'Active / Enabled' : 'Disabled / Paused (Catalog Only)'}
                   </span>
                 </div>
-                <p className="text-[11px] text-gray-400 mt-1 leading-relaxed max-w-xl">
+                <p className="text-[11px] text-slate-400 mt-1 leading-relaxed max-w-xl">
                   {isWhatsAppOrderEnabled
                     ? 'Public visitors will see direct "Order via Direct WhatsApp" and "Inquire" buttons on all available cars and can initiate WhatsApp messages.'
                     : 'WhatsApp direct order and inquiry buttons are paused. The site runs in exhibition catalog showcase mode without opening WhatsApp.'}
@@ -399,8 +399,8 @@ export const ProfileEditor: React.FC = () => {
               type="button"
               onClick={() => setIsWhatsAppOrderEnabled(!isWhatsAppOrderEnabled)}
               aria-label="Toggle WhatsApp ordering"
-              className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                isWhatsAppOrderEnabled ? 'bg-emerald-500' : 'bg-gray-700'
+              className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5a1f]/70 ${
+                isWhatsAppOrderEnabled ? 'bg-emerald-500' : 'bg-slate-700'
               }`}
             >
               <span
@@ -414,7 +414,7 @@ export const ProfileEditor: React.FC = () => {
           {/* 4. Contact & Location Matrix */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label className="block text-[11px] font-bold text-gray-300 uppercase mb-1 flex items-center gap-1">
+              <label className="block text-[11px] font-bold text-slate-300 uppercase mb-1 flex items-center gap-1">
                 <MessageCircle className="w-3 h-3 text-emerald-400" />
                 WhatsApp Number
               </label>
@@ -422,14 +422,14 @@ export const ProfileEditor: React.FC = () => {
                 type="text"
                 value={whatsappNumber}
                 onChange={(e) => setWhatsappNumber(e.target.value)}
-                placeholder="628123456789 (leave blank if paused)"
-                className="w-full bg-[#12141c] border border-white/[0.08] focus:border-white/40 rounded-xl px-3 py-2 text-xs text-white focus:outline-none font-mono transition-colors"
+                placeholder="628123456789 (kosongkan jika dijeda)"
+                className="w-full bg-[#12141c] border border-white/[0.08] focus:border-white/40 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5a1f]/70 font-mono transition-colors"
               />
-              <span className="text-[10px] text-gray-500 mt-0.5 block">Format: 628xxx (no + or spaces)</span>
+              <span className="text-[10px] text-slate-400 mt-0.5 block">Format: 628xxx (tanpa + atau spasi)</span>
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold text-gray-300 uppercase mb-1 flex items-center gap-1">
+              <label className="block text-[11px] font-bold text-slate-300 uppercase mb-1 flex items-center gap-1">
                 <MapPin className="w-3 h-3 text-white/70" />
                 Base Location
               </label>
@@ -437,14 +437,14 @@ export const ProfileEditor: React.FC = () => {
                 type="text"
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
-                placeholder="Indonesia (Worldwide)"
+                placeholder="Indonesia (seluruh dunia)"
                 required
-                className="w-full bg-[#12141c] border border-white/[0.08] focus:border-white/40 rounded-xl px-3 py-2 text-xs text-white focus:outline-none transition-colors"
+                className="w-full bg-[#12141c] border border-white/[0.08] focus:border-white/40 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5a1f]/70 transition-colors"
               />
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold text-gray-300 uppercase mb-1 flex items-center gap-1">
+              <label className="block text-[11px] font-bold text-slate-300 uppercase mb-1 flex items-center gap-1">
                 <InstagramIcon className="w-3 h-3 text-pink-400" />
                 Instagram Handle
               </label>
@@ -453,7 +453,7 @@ export const ProfileEditor: React.FC = () => {
                 value={instagramHandle}
                 onChange={(e) => setInstagramHandle(e.target.value)}
                 placeholder="@wortelemes"
-                className="w-full bg-[#12141c] border border-white/[0.08] focus:border-white/40 rounded-xl px-3 py-2 text-xs text-white focus:outline-none transition-colors"
+                className="w-full bg-[#12141c] border border-white/[0.08] focus:border-white/40 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5a1f]/70 transition-colors"
               />
             </div>
           </div>
@@ -472,13 +472,13 @@ export const ProfileEditor: React.FC = () => {
                   className="bg-[#12141c] border border-white/[0.06] rounded-xl p-3 flex flex-col gap-2"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-mono text-gray-400">Pillar #{idx + 1}</span>
+                    <span className="text-[10px] font-mono text-slate-400">Pillar #{idx + 1}</span>
                     <select
                       value={pillar.icon}
                       onChange={(e) =>
                         handlePillarChange(idx, 'icon', e.target.value as any)
                       }
-                      className="bg-[#0b0c10] border border-white/[0.08] rounded-md px-1.5 py-0.5 text-[10px] text-gray-300 focus:outline-none"
+                      className="bg-[#0b0c10] border border-white/[0.08] rounded-md px-1.5 py-0.5 text-[10px] text-slate-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5a1f]/70"
                     >
                       <option value="award">Award</option>
                       <option value="package">Package</option>
@@ -491,16 +491,16 @@ export const ProfileEditor: React.FC = () => {
                     type="text"
                     value={pillar.title}
                     onChange={(e) => handlePillarChange(idx, 'title', e.target.value)}
-                    placeholder="Pillar title"
-                    className="w-full bg-[#0b0c10] border border-white/[0.08] rounded-lg px-2 py-1 text-xs font-semibold text-white focus:outline-none"
+                    placeholder="Judul pilar"
+                    className="w-full bg-[#0b0c10] border border-white/[0.08] rounded-lg px-2 py-1 text-xs font-semibold text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5a1f]/70"
                   />
 
                   <textarea
                     rows={2}
                     value={pillar.description}
                     onChange={(e) => handlePillarChange(idx, 'description', e.target.value)}
-                    placeholder="Brief guarantee explanation..."
-                    className="w-full bg-[#0b0c10] border border-white/[0.08] rounded-lg p-2 text-[11px] text-gray-300 focus:outline-none leading-snug resize-none"
+                    placeholder="Penjelasan singkat jaminan…"
+                    className="w-full bg-[#0b0c10] border border-white/[0.08] rounded-lg p-2 text-[11px] text-slate-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5a1f]/70 leading-snug resize-none"
                   />
                 </div>
               ))}
@@ -512,7 +512,7 @@ export const ProfileEditor: React.FC = () => {
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-xs font-semibold uppercase text-white/80 tracking-wider flex items-center gap-1.5">
                 <HelpCircle className="w-4 h-4 text-white/60" />
-                Collector FAQ Management ({faqs.length})
+                Kelola FAQ kolektor ({faqs.length})
               </h3>
 
               <button
@@ -521,7 +521,7 @@ export const ProfileEditor: React.FC = () => {
                 className="inline-flex items-center gap-1 text-[11px] font-medium text-white/90 hover:text-white bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 px-2.5 py-1 rounded-lg transition-all"
               >
                 <Plus className="w-3.5 h-3.5" />
-                <span>Add Question</span>
+                <span>Tambah Pertanyaan</span>
               </button>
             </div>
 
@@ -532,12 +532,12 @@ export const ProfileEditor: React.FC = () => {
                   className="bg-[#12141c] border border-white/[0.06] rounded-xl p-3 flex flex-col gap-2 group"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[10px] font-mono text-gray-400">Q{idx + 1}</span>
+                    <span className="text-[10px] font-mono text-slate-400">Q{idx + 1}</span>
                     <button
                       type="button"
                       onClick={() => handleDeleteFaq(idx)}
                       className="p-1 rounded text-red-400/80 hover:bg-red-950/40 hover:text-red-300 transition-colors"
-                      title="Delete Question"
+                      title="Hapus pertanyaan"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -547,16 +547,16 @@ export const ProfileEditor: React.FC = () => {
                     type="text"
                     value={faq.q}
                     onChange={(e) => handleFaqChange(idx, 'q', e.target.value)}
-                    placeholder="Question title..."
-                    className="w-full bg-[#0b0c10] border border-white/[0.08] rounded-lg px-2.5 py-1.5 text-xs font-semibold text-white focus:outline-none"
+                    placeholder="Judul pertanyaan…"
+                    className="w-full bg-[#0b0c10] border border-white/[0.08] rounded-lg px-2.5 py-1.5 text-xs font-semibold text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5a1f]/70"
                   />
 
                   <textarea
                     rows={2}
                     value={faq.a}
                     onChange={(e) => handleFaqChange(idx, 'a', e.target.value)}
-                    placeholder="Answer explanation..."
-                    className="w-full bg-[#0b0c10] border border-white/[0.08] rounded-lg p-2.5 text-xs text-gray-300 focus:outline-none leading-relaxed"
+                    placeholder="Jawaban lengkap…"
+                    className="w-full bg-[#0b0c10] border border-white/[0.08] rounded-lg p-2.5 text-xs text-slate-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5a1f]/70 leading-relaxed"
                   />
                 </div>
               ))}
@@ -570,7 +570,7 @@ export const ProfileEditor: React.FC = () => {
               className="flex items-center gap-1.5 bg-white hover:bg-neutral-200 text-black font-semibold text-xs px-5 py-2.5 rounded-xl active:scale-95 transition-all shadow-md"
             >
               <Save className="w-4 h-4" />
-              <span>Save All Profile Changes</span>
+              <span>Simpan Semua Perubahan Profil</span>
             </button>
           </div>
         </form>
@@ -581,7 +581,7 @@ export const ProfileEditor: React.FC = () => {
             <div className="flex items-center gap-2">
               <Eye className="w-4 h-4 text-white/60" />
               <h3 className="text-xs font-semibold uppercase text-white/80 tracking-wider">
-                Live Public Preview Mirror
+                Pratinjau tampilan publik
               </h3>
             </div>
             <span className="text-[10px] font-mono text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full">
@@ -619,14 +619,14 @@ export const ProfileEditor: React.FC = () => {
             </div>
 
             {/* Bio */}
-            <p className="text-[11px] text-gray-300 leading-relaxed line-clamp-3">
-              {bio || 'Collector bio will appear here...'}
+            <p className="text-[11px] text-slate-300 leading-relaxed line-clamp-3">
+              {bio || 'Bio kolektor tampil di sini…'}
             </p>
 
             {/* Contact Details */}
             <div className="flex flex-col gap-2 pt-2 border-t border-white/5">
               <div className="flex items-center justify-between text-[11px]">
-                <span className="text-gray-400 flex items-center gap-1">
+                <span className="text-slate-400 flex items-center gap-1">
                   <MessageCircle className="w-3 h-3 text-emerald-400" />
                   WhatsApp Orders
                 </span>
@@ -642,24 +642,24 @@ export const ProfileEditor: React.FC = () => {
               </div>
 
               <div className="flex items-center justify-between text-[11px]">
-                <span className="text-gray-400 flex items-center gap-1">
+                <span className="text-slate-400 flex items-center gap-1">
                   <span className="text-emerald-400 font-mono text-[10px]">#</span>
                   WhatsApp Contact
                 </span>
-                <span className="font-mono text-gray-200">{whatsappNumber || 'Unset'}</span>
+                <span className="font-mono text-slate-200">{whatsappNumber || 'Unset'}</span>
               </div>
 
               <div className="flex items-center justify-between text-[11px]">
-                <span className="text-gray-400 flex items-center gap-1">
+                <span className="text-slate-400 flex items-center gap-1">
                   <MapPin className="w-3 h-3 text-blue-400" />
                   Location
                 </span>
-                <span className="text-gray-200 line-clamp-1">{location || 'None'}</span>
+                <span className="text-slate-200 line-clamp-1">{location || 'None'}</span>
               </div>
 
               {instagramHandle && (
                 <div className="flex items-center justify-between text-[11px]">
-                  <span className="text-gray-400 flex items-center gap-1">
+                  <span className="text-slate-400 flex items-center gap-1">
                     <InstagramIcon className="w-3 h-3 text-pink-400" />
                     Instagram
                   </span>
@@ -670,7 +670,7 @@ export const ProfileEditor: React.FC = () => {
 
             {/* Trust Pillars Preview */}
             <div className="pt-2 border-t border-white/5 flex flex-col gap-2">
-              <span className="text-[10px] font-black uppercase text-gray-400 tracking-wider">
+              <span className="text-[10px] font-black uppercase text-slate-400 tracking-wider">
                 Active Trust Pillars
               </span>
               <div className="grid grid-cols-3 gap-2">

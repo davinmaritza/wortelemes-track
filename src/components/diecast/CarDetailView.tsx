@@ -4,8 +4,8 @@ import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { CollectionItem } from '@/types/diecast';
-import { ChevronLeft, Share2, MessageCircle, Star } from 'lucide-react';
-import { isWhatsAppOrderActive } from '@/lib/storage/profileStorage';
+import { ChevronLeft, Share2, MessageCircle, Star, AtSign } from 'lucide-react';
+import { isWhatsAppOrderActive, getInstagramUrl } from '@/lib/storage/profileStorage';
 import { formatRupiah, buildWhatsAppOrderUrl } from '@/lib/format';
 import { RevealBlock } from '@/components/ui/MotionPrimitives';
 
@@ -24,15 +24,20 @@ export const CarDetailView: React.FC<CarDetailViewProps> = ({
   onToggleFavorite,
 }) => {
   const [isOrderActive, setIsOrderActive] = useState(false);
+  const [igUrl, setIgUrl] = useState<string | null>(null);
   const [waNotice, setWaNotice] = useState(false);
   const [copiedNotice, setCopiedNotice] = useState(false);
 
-  useEffect(() => {
+  const syncContact = React.useCallback(() => {
     setIsOrderActive(isWhatsAppOrderActive());
-    const handleProfileUpdate = () => setIsOrderActive(isWhatsAppOrderActive());
-    window.addEventListener('collector-profile-updated', handleProfileUpdate);
-    return () => window.removeEventListener('collector-profile-updated', handleProfileUpdate);
+    setIgUrl(getInstagramUrl());
   }, []);
+
+  useEffect(() => {
+    syncContact();
+    window.addEventListener('collector-profile-updated', syncContact);
+    return () => window.removeEventListener('collector-profile-updated', syncContact);
+  }, [syncContact]);
 
   const handleWhatsAppOrder = () => {
     const text = `Halo Wortelemes, mau tanya unit diecast *${car.name}* (${car.release_year}, ${car.tier_badge || '1:64'}) harga *${formatRupiah(car.sell_price)}*. Apakah masih tersedia?`;
@@ -238,21 +243,38 @@ export const CarDetailView: React.FC<CarDetailViewProps> = ({
                 </button>
               )
             ) : (
-              <div className="w-full bg-[#131822] border border-white/[0.08] rounded-xl p-3.5 flex flex-col sm:flex-row items-center justify-between gap-3">
+              <div className="w-full bg-[#131822] border border-white/[0.08] rounded-xl p-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                 <div className="text-left w-full sm:w-auto">
-                  <p className="text-xs font-semibold text-slate-100">Pemesanan WhatsApp nonaktif</p>
-                  <p className="text-[11px] text-slate-400">
-                    Katalog saat ini hanya untuk display koleksi garasi
+                  <p className="text-xs font-semibold text-slate-100">
+                    {car.is_for_sale ? 'Order via WhatsApp belum aktif' : 'Unit koleksi pribadi'}
+                  </p>
+                  <p className="text-[11px] text-slate-400 mt-0.5">
+                    {car.is_for_sale
+                      ? 'Hubungi kami via Instagram untuk tanya ketersediaan dan cara order.'
+                      : 'Unit ini tidak dijual. Untuk info koleksi, hubungi kami via Instagram.'}
                   </p>
                 </div>
-                {isAdmin && (
-                  <Link
-                    href="/admin"
-                    className="text-xs font-semibold text-[#0b0e14] bg-[#ff5a1f] hover:bg-[#ff703d] px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors"
-                  >
-                    Buka Admin
-                  </Link>
-                )}
+                <div className="flex items-center gap-2 shrink-0">
+                  {igUrl && (
+                    <a
+                      href={igUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0b0e14] bg-[#ff5a1f] hover:bg-[#ff703d] px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors"
+                    >
+                      <AtSign className="w-3.5 h-3.5" strokeWidth={1.75} />
+                      <span>Tanya via Instagram</span>
+                    </a>
+                  )}
+                  {isAdmin && (
+                    <Link
+                      href="/admin"
+                      className="text-xs font-semibold text-slate-300 hover:text-white bg-[#1a2130] border border-white/[0.1] px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors"
+                    >
+                      Atur kontak
+                    </Link>
+                  )}
+                </div>
               </div>
             )}
           </div>

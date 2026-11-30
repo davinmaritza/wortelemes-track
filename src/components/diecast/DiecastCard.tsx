@@ -3,8 +3,8 @@
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { CollectionItem } from '@/types/diecast';
-import { Star, MessageCircle, ArrowUpRight } from 'lucide-react';
-import { isWhatsAppOrderActive } from '@/lib/storage/profileStorage';
+import { Star, MessageCircle, ArrowUpRight, AtSign } from 'lucide-react';
+import { isWhatsAppOrderActive, getInstagramUrl } from '@/lib/storage/profileStorage';
 import { formatRupiah, buildWhatsAppOrderUrl } from '@/lib/format';
 
 interface DiecastCardProps {
@@ -13,6 +13,7 @@ interface DiecastCardProps {
   viewMode?: 'grid' | 'list';
   onUpdateQty?: (id: string, delta: number) => void;
   onToggleFavorite?: (id: string) => void;
+  onOpenDetail?: (item: CollectionItem) => void;
 }
 
 export const DiecastCard: React.FC<DiecastCardProps> = ({
@@ -20,16 +21,22 @@ export const DiecastCard: React.FC<DiecastCardProps> = ({
   isAdmin,
   viewMode = 'grid',
   onToggleFavorite,
+  onOpenDetail,
 }) => {
   const [isOrderActive, setIsOrderActive] = useState(false);
+  const [igUrl, setIgUrl] = useState<string | null>(null);
   const [waNotice, setWaNotice] = useState(false);
 
-  useEffect(() => {
+  const syncContact = React.useCallback(() => {
     setIsOrderActive(isWhatsAppOrderActive());
-    const handleProfileUpdate = () => setIsOrderActive(isWhatsAppOrderActive());
-    window.addEventListener('collector-profile-updated', handleProfileUpdate);
-    return () => window.removeEventListener('collector-profile-updated', handleProfileUpdate);
+    setIgUrl(getInstagramUrl());
   }, []);
+
+  useEffect(() => {
+    syncContact();
+    window.addEventListener('collector-profile-updated', syncContact);
+    return () => window.removeEventListener('collector-profile-updated', syncContact);
+  }, [syncContact]);
 
   const isChaseTier =
     item.tier_badge?.toUpperCase().includes('RLC') ||
@@ -54,6 +61,11 @@ export const DiecastCard: React.FC<DiecastCardProps> = ({
       return;
     }
     window.open(url, '_blank');
+  };
+
+  const handleOpenDetail = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    onOpenDetail?.(item);
   };
 
   if (viewMode === 'list') {
@@ -118,6 +130,11 @@ export const DiecastCard: React.FC<DiecastCardProps> = ({
             <span className="text-sm font-mono font-semibold text-slate-100 tabular-nums block">
               {item.is_for_sale ? formatRupiah(item.sell_price) : 'Display'}
             </span>
+            {item.is_for_sale && !isOrderActive && (
+              <span className="text-[10px] font-mono text-slate-400 block">
+                {igUrl ? 'Order via Instagram' : 'Belum bisa order'}
+              </span>
+            )}
             {item.segment_number > 0 && (
               <span className="text-[11px] font-mono text-slate-500">#{item.segment_number}</span>
             )}
@@ -149,9 +166,28 @@ export const DiecastCard: React.FC<DiecastCardProps> = ({
               <span className="hidden md:inline">Tanya</span>
             </button>
           ) : (
-            <span className="w-8 h-8 rounded-lg bg-[#1a2130] border border-white/[0.08] flex items-center justify-center text-slate-400 group-hover:text-white transition-colors">
-              <ArrowUpRight className="w-4 h-4" strokeWidth={1.5} />
-            </span>
+            <div className="flex items-center gap-1.5 shrink-0">
+              {item.is_for_sale && igUrl && (
+                <a
+                  href={igUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => e.stopPropagation()}
+                  aria-label="Tanya via Instagram"
+                  className="w-8 h-8 rounded-lg bg-[#1a2130] border border-white/[0.08] flex items-center justify-center text-slate-400 hover:text-white transition-colors"
+                >
+                  <AtSign className="w-4 h-4" strokeWidth={1.5} />
+                </a>
+              )}
+              <button
+                type="button"
+                onClick={handleOpenDetail}
+                aria-label={`Lihat detail ${item.name}`}
+                className="w-8 h-8 rounded-lg bg-[#1a2130] border border-white/[0.08] flex items-center justify-center text-slate-400 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5a1f] active:scale-[0.98]"
+              >
+                <ArrowUpRight className="w-4 h-4" strokeWidth={1.5} />
+              </button>
+            </div>
           )}
         </div>
       </article>
@@ -236,12 +272,17 @@ export const DiecastCard: React.FC<DiecastCardProps> = ({
 
         <div className="pt-2 border-t border-white/[0.06] flex items-end justify-between gap-2">
           <div className="min-w-0">
-            <span className="text-[10px] font-mono text-slate-500 block leading-none mb-1">
-              Pasar
+            <span className="text-[10px] font-mono text-slate-400 block leading-none mb-1">
+              Estimasi
             </span>
             <span className="text-xs font-mono font-semibold text-slate-100 tabular-nums truncate block">
               {item.is_for_sale ? formatRupiah(item.sell_price) : 'Display'}
             </span>
+            {item.is_for_sale && !isOrderActive && (
+              <span className="text-[10px] font-mono text-slate-400 block mt-0.5">
+                {igUrl ? 'Order via Instagram' : 'Belum bisa order'}
+              </span>
+            )}
           </div>
 
           {item.is_for_sale ? (
@@ -255,10 +296,29 @@ export const DiecastCard: React.FC<DiecastCardProps> = ({
                 <span>Tanya</span>
               </button>
             ) : (
-              <span className="inline-flex items-center gap-0.5 text-[11px] text-slate-400 group-hover:text-white transition-colors shrink-0">
-                <span>Detail</span>
-                <ArrowUpRight className="w-3 h-3" strokeWidth={1.5} />
-              </span>
+              <div className="flex items-center gap-1 shrink-0">
+                {igUrl && (
+                  <a
+                    href={igUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) => e.stopPropagation()}
+                    aria-label="Tanya via Instagram"
+                    className="w-6 h-6 rounded-md bg-[#1a2130] border border-white/[0.08] flex items-center justify-center text-slate-400 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5a1f]"
+                  >
+                    <AtSign className="w-3.5 h-3.5" strokeWidth={1.5} />
+                  </a>
+                )}
+                <button
+                  type="button"
+                  onClick={handleOpenDetail}
+                  aria-label={`Lihat detail ${item.name}`}
+                  className="inline-flex items-center gap-0.5 text-[11px] text-slate-300 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5a1f] rounded active:scale-[0.98]"
+                >
+                  <span>Detail</span>
+                  <ArrowUpRight className="w-3 h-3" strokeWidth={1.5} />
+                </button>
+              </div>
             )
           ) : (
             <span className="text-[11px] text-slate-500 font-mono shrink-0">Arsip</span>

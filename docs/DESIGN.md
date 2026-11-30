@@ -23,8 +23,8 @@ Konsep visual:
 - Input & Pill Inactive: `#1f222e`
 
 ### Accents & Badges
-- Primary Blue (Tabs & Index Bulat): `#0066d6`
-- RLC Red (Badge Red Line Club): `#e50914` (Background: `rgba(229, 9, 20, 0.15)`, Border: `rgba(229, 9, 20, 0.4)`)
+- Primary Hot Wheels Orange (Tabs, CTA, Index Bulat, Progress): `#ff5a1f` (Hover: `#ff703d`). Ini aksen tunggal yang disengaja untuk seluruh identitas.
+- RLC / Chase Badge: memakai aksen yang sama `#ff5a1f` (Background: `rgba(255, 90, 31, 0.15)`, Border: `rgba(255, 90, 31, 0.3)`). Kelangkaan disampaikan oleh label `RLC`/`STH`, bukan warna terpisah.
 - Silver Series / Pantone Badge: `#2c303e` dengan teks `#e2e8f0`
 - Star / Favorite Gold: `#f5a623`
 - Text Primary: `#ffffff`
@@ -47,7 +47,7 @@ Konsep visual:
 - Logo Flame Hot Wheels di tengah atas.
 - Judul `MY GARAGE` di sebelah kiri.
 - Pill Tabs:
-  - `Vehicles` (aktif: background `#0066d6`, teks putih)
+  - `Vehicles` (aktif: background `#ff5a1f`, teks `#0b0e14`)
   - `Series` (tidak aktif: background transparan / `#1f222e`, teks abu-abu)
   - `Lists` (tidak aktif)
 - Filter dropdown baris kedua: `Date Added: New-Old`, `Segment`, `Assortment`.
@@ -60,9 +60,9 @@ Konsep visual:
 - Info Area:
   - Baris 1: Model name (contoh: `ERIKENSTEIN ROD`, `1991 BMW M3`).
   - Baris 2: Badge deret horizontal:
-    - Badge lingkaran biru berisi nomor index (`1`)
+    - Badge lingkaran oranye berisi nomor index (`1`)
     - Badge tahun (`2026`)
-    - Badge seri / tier (`RLC` warna merah, `Hot Wheels XL`, dll)
+    - Badge seri / tier (`RLC` warna oranye, `Hot Wheels XL`, dll)
     - Badge warna bodi (`Dark Red`, `Vibrant Blue`)
   - Baris 3: Label harga pasaran (terbuka untuk publik).
   - Baris 4 (Admin mode only): Harga modal pembelian asli (tersembunyi dari publik).
@@ -73,7 +73,7 @@ Konsep visual:
 
 ### 4.3. Series View & Progress Tracker
 - Header Seri: `SUNSET RACE (2026)` dengan badge `SILVER SERIES` dan `PANTONE`.
-- Progress Bar: Garis horizontal warna biru (`#0066d6`) dengan background track gelap, disertai angka kelengkapan (contoh: `3/6`).
+- Progress Bar: Garis horizontal warna oranye (`#ff5a1f`) dengan background track gelap, disertai angka kelengkapan (contoh: `3/6`).
 - Grid kartu mobil yang terdaftar di bawah seri tersebut.
 
 ---
