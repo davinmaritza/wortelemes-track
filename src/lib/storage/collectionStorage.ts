@@ -13,10 +13,13 @@ export async function syncCollectionsFromCloud(): Promise<CollectionItem[]> {
     const res = await fetch('/api/inventory', { cache: 'no-store' });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const json = await res.json();
-    if (json.success && Array.isArray(json.data) && json.data.length > 0) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(json.data));
-      window.dispatchEvent(new CustomEvent('diecast-inventory-updated', { detail: json.data }));
-      return json.data;
+    if (json.success && Array.isArray(json.data)) {
+      // Data kosong dari Supabase adalah kondisi sah: katalog memang sengaja dikosongkan.
+      if (json.source === 'supabase' || json.data.length > 0) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(json.data));
+        window.dispatchEvent(new CustomEvent('diecast-inventory-updated', { detail: json.data }));
+        return json.data;
+      }
     }
   } catch (err) {
     console.warn('Could not sync inventory from cloud, retaining local cache:', err);
@@ -38,11 +41,11 @@ export function getStoredCollections(): CollectionItem[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(showcaseCars));
-      return showcaseCars;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([]));
+      return [];
     }
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) && parsed.length > 0 ? parsed : showcaseCars;
+    return Array.isArray(parsed) ? parsed : [];
   } catch (err) {
     console.error('Error reading inventory from localStorage:', err);
     return showcaseCars;
