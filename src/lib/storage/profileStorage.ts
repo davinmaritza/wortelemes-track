@@ -3,56 +3,16 @@
 import { CollectorProfile } from '@/types/diecast';
 
 export const defaultProfile: CollectorProfile = {
-  garageName: 'Wortelemes Garage',
-  collectorBadge: 'Kolektor 1:64',
-  bio: 'Koleksi pribadi dan jual santai diecast skala 1:64. Fokus Hot Wheels (RLC, Super Treasure Hunt, Boulevard, Mainline) dan rilisan diecast pilihan. Semua unit original dan kondisi fisik sesuai deskripsi.',
+  garageName: '',
+  collectorBadge: '',
+  bio: '',
   whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '',
-  isWhatsAppOrderEnabled: false, // Default to disabled as requested
-  location: 'Indonesia',
-  avatarUrl: '/logo.png',
-  instagramHandle: '@wortelemes',
-  pillars: [
-    {
-      id: 'pillar-1',
-      icon: 'award',
-      title: '100% Original',
-      description: 'Semua unit dijamin original Hot Wheels / Mattel resmi. Bukan custom atau repro.',
-    },
-    {
-      id: 'pillar-2',
-      icon: 'package',
-      title: 'Packing Standar Kolektor',
-      description: 'Kardus tebal double-wall dan bubble wrap berlapis agar bubble tidak pecah & card aman.',
-    },
-    {
-      id: 'pillar-3',
-      icon: 'truck',
-      title: 'Kirim Seluruh Indonesia',
-      description: 'Melayani kirim ke seluruh Indonesia via ekspedisi terpercaya (JNE, SiCepat, J&T, Paxel).',
-    },
-  ],
-  faqs: [
-    {
-      id: 'faq-1',
-      q: 'Apakah semua diecast dijamin original?',
-      a: 'Ya, semua diecast kami dapatkan langsung dari distributor resmi atau sesama kolektor terpercaya. Tidak menjual barang tiruan, reseal, atau repro.',
-    },
-    {
-      id: 'faq-2',
-      q: 'Bagaimana standar penilaian kondisi card dan blister?',
-      a: 'Kondisi dicantumkan jelas: Carded Mint (karton tegak bubble mulus), Soft Corner (ujung karton agak melengkung wajar), atau Loose (unit tanpa kemasan dengan cat mulus).',
-    },
-    {
-      id: 'faq-3',
-      q: 'Bisa minta foto atau video detail sebelum beli?',
-      a: 'Bisa. Silakan kontak admin via WhatsApp atau DM Instagram untuk cek foto tampak depan, belakang, sudut bubble, dan rivet bawah.',
-    },
-    {
-      id: 'faq-4',
-      q: 'Bisa tukar tambah atau barter (WTT)?',
-      a: 'Bisa didiskusikan santai jika punya rilisan RLC, STH, atau casting retro yang sepadan.',
-    },
-  ],
+  isWhatsAppOrderEnabled: false,
+  location: '',
+  avatarUrl: '',
+  instagramHandle: '',
+  pillars: [],
+  faqs: [],
 };
 
 const STORAGE_KEY = 'wortelemes_collector_profile_v1';

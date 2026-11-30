@@ -1,13 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase/server';
-import { showcaseCars } from '@/lib/data/mockData';
 import { CollectionItem } from '@/types/diecast';
 
 // GET /api/inventory - Retrieve all diecast collections
 export async function GET() {
   try {
     if (!supabaseAdmin) {
-      return NextResponse.json({ success: true, data: showcaseCars, source: 'mock-fallback' });
+      return NextResponse.json({ success: true, data: [], source: 'unconfigured' });
     }
 
     const { data, error } = await supabaseAdmin
@@ -21,7 +20,7 @@ export async function GET() {
 
     if (error) {
       console.error('Supabase query error in GET /api/inventory:', error);
-      return NextResponse.json({ success: true, data: showcaseCars, error: error.message, source: 'fallback' });
+      return NextResponse.json({ success: true, data: [], error: error.message, source: 'error' });
     }
 
     // Format fields to match CollectionItem type
@@ -52,7 +51,7 @@ export async function GET() {
     return NextResponse.json({ success: true, data: items, source: 'supabase' });
   } catch (err: any) {
     console.error('Unexpected error in GET /api/inventory:', err);
-    return NextResponse.json({ success: true, data: showcaseCars, source: 'mock-error-fallback' });
+    return NextResponse.json({ success: true, data: [], source: 'error' });
   }
 }
 
@@ -66,6 +65,15 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const isArray = Array.isArray(body);
     const items: CollectionItem[] = isArray ? body : [body];
+
+    if (items.length === 0) {
+      const { error } = await supabaseAdmin.from('collections').delete().neq('id', '');
+      if (error) {
+        console.error('Supabase clear error in POST /api/inventory:', error);
+        return NextResponse.json({ error: error.message }, { status: 500 });
+      }
+      return NextResponse.json({ success: true, count: 0, data: [] });
+    }
 
     const records = items.map((item) => ({
       id: item.id || `car-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,

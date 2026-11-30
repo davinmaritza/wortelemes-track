@@ -1,25 +1,21 @@
 'use client';
 
 import { CollectionItem } from '@/types/diecast';
-import { showcaseCars } from '@/lib/data/mockData';
 
 const STORAGE_KEY = 'wortelemes_diecast_inventory_v1';
 let hasKickedOffInitialSync = false;
 
 // Async background cloud synchronization
 export async function syncCollectionsFromCloud(): Promise<CollectionItem[]> {
-  if (typeof window === 'undefined') return showcaseCars;
+  if (typeof window === 'undefined') return [];
   try {
     const res = await fetch('/api/inventory', { cache: 'no-store' });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const json = await res.json();
     if (json.success && Array.isArray(json.data)) {
-      // Data kosong dari Supabase adalah kondisi sah: katalog memang sengaja dikosongkan.
-      if (json.source === 'supabase' || json.data.length > 0) {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(json.data));
-        window.dispatchEvent(new CustomEvent('diecast-inventory-updated', { detail: json.data }));
-        return json.data;
-      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(json.data));
+      window.dispatchEvent(new CustomEvent('diecast-inventory-updated', { detail: json.data }));
+      return json.data;
     }
   } catch (err) {
     console.warn('Could not sync inventory from cloud, retaining local cache:', err);
@@ -28,7 +24,7 @@ export async function syncCollectionsFromCloud(): Promise<CollectionItem[]> {
 }
 
 export function getStoredCollections(): CollectionItem[] {
-  if (typeof window === 'undefined') return showcaseCars;
+  if (typeof window === 'undefined') return [];
 
   // Background non-blocking sync on first read
   if (!hasKickedOffInitialSync) {
@@ -48,7 +44,7 @@ export function getStoredCollections(): CollectionItem[] {
     return Array.isArray(parsed) ? parsed : [];
   } catch (err) {
     console.error('Error reading inventory from localStorage:', err);
-    return showcaseCars;
+    return [];
   }
 }
 
@@ -91,8 +87,8 @@ export function deleteStoredCollectionItem(id: string): void {
 }
 
 export function resetStoredCollections(): CollectionItem[] {
-  if (typeof window === 'undefined') return showcaseCars;
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(showcaseCars));
-  window.dispatchEvent(new CustomEvent('diecast-inventory-updated', { detail: showcaseCars }));
-  return showcaseCars;
+  if (typeof window === 'undefined') return [];
+  localStorage.setItem(STORAGE_KEY, JSON.stringify([]));
+  window.dispatchEvent(new CustomEvent('diecast-inventory-updated', { detail: [] }));
+  return [];
 }

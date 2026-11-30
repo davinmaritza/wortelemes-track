@@ -7,7 +7,7 @@ import { CollectorProfile } from '@/types/diecast';
 export async function GET() {
   try {
     if (!supabaseAdmin) {
-      return NextResponse.json({ success: true, profile: defaultProfile, source: 'mock-fallback' });
+      return NextResponse.json({ success: true, profile: defaultProfile, source: 'unconfigured' });
     }
 
     const { data, error } = await supabaseAdmin
@@ -17,13 +17,13 @@ export async function GET() {
       .single();
 
     if (error || !data?.data) {
-      return NextResponse.json({ success: true, profile: defaultProfile, source: 'fallback' });
+      return NextResponse.json({ success: true, profile: defaultProfile, source: 'empty' });
     }
 
     return NextResponse.json({ success: true, profile: data.data, source: 'supabase' });
   } catch (err: any) {
     console.error('Error in GET /api/profile:', err);
-    return NextResponse.json({ success: true, profile: defaultProfile, source: 'error-fallback' });
+    return NextResponse.json({ success: true, profile: defaultProfile, source: 'error' });
   }
 }
 

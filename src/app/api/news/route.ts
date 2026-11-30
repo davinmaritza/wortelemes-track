@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase/server';
-import { defaultArticles, defaultUpcomingDrops } from '@/lib/storage/newsStorage';
 import { ArticleItem, UpcomingDropItem } from '@/types/diecast';
 
 // GET /api/news - Retrieve articles and drops
@@ -9,9 +8,9 @@ export async function GET() {
     if (!supabaseAdmin) {
       return NextResponse.json({
         success: true,
-        articles: defaultArticles,
-        drops: defaultUpcomingDrops,
-        source: 'mock-fallback',
+        articles: [],
+        drops: [],
+        source: 'unconfigured',
       });
     }
 
@@ -20,8 +19,7 @@ export async function GET() {
       supabaseAdmin.from('upcoming_drops').select('*').order('created_at', { ascending: true }),
     ]);
 
-    const articles: ArticleItem[] = (articlesRes.data && articlesRes.data.length > 0)
-      ? articlesRes.data.map((r: any) => ({
+    const articles: ArticleItem[] = (articlesRes.data || []).map((r: any) => ({
           id: r.id,
           category: r.category,
           title: r.title,
@@ -30,19 +28,16 @@ export async function GET() {
           date: r.date || '',
           readTime: r.read_time || '3 min read',
           tag: r.tag || 'News',
-        }))
-      : defaultArticles;
+        }));
 
-    const drops: UpcomingDropItem[] = (dropsRes.data && dropsRes.data.length > 0)
-      ? dropsRes.data.map((r: any) => ({
+    const drops: UpcomingDropItem[] = (dropsRes.data || []).map((r: any) => ({
           id: r.id,
           month: r.month,
           date: r.date,
           model: r.model,
           series: r.series || '',
           status: r.status || 'Upcoming',
-        }))
-      : defaultUpcomingDrops;
+        }));
 
     return NextResponse.json({
       success: true,
@@ -54,9 +49,9 @@ export async function GET() {
     console.error('Error in GET /api/news:', err);
     return NextResponse.json({
       success: true,
-      articles: defaultArticles,
-      drops: defaultUpcomingDrops,
-      source: 'error-fallback',
+      articles: [],
+      drops: [],
+      source: 'error',
     });
   }
 }

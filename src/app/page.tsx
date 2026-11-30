@@ -2,7 +2,6 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { showcaseSeries } from '@/lib/data/mockData';
 import { CollectionItem, Series } from '@/types/diecast';
 import { getStoredCollections, saveStoredCollections } from '@/lib/storage/collectionStorage';
 import { DiecastCard } from '@/components/diecast/DiecastCard';
@@ -41,7 +40,13 @@ export default function Home() {
 
   const [selectedCar, setSelectedCar] = useState<CollectionItem | null>(null);
   const [collections, setCollections] = useState<CollectionItem[]>([]);
-  const [seriesList] = useState<Series[]>(showcaseSeries);
+  const seriesList: Series[] = React.useMemo(() => {
+    const map = new Map<string, Series>();
+    collections.forEach((item) => {
+      if (item.series) map.set(item.series.id, item.series);
+    });
+    return Array.from(map.values());
+  }, [collections]);
   const collectionsRef = React.useRef<CollectionItem[]>([]);
   const openedFromGrid = React.useRef(false);
 

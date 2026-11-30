@@ -3,7 +3,6 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { showcaseSeries } from '@/lib/data/mockData';
 import { CollectionItem, Series, ArticleItem, UpcomingDropItem } from '@/types/diecast';
 import { PortfolioSummary } from '@/components/admin/PortfolioSummary';
 import { DiecastFormModal } from '@/components/admin/DiecastFormModal';
@@ -67,7 +66,13 @@ export default function AdminPage() {
 
   // Data Collections with Local Persistence
   const [collections, setCollections] = useState<CollectionItem[]>([]);
-  const [seriesList] = useState<Series[]>(showcaseSeries);
+  const seriesList: Series[] = React.useMemo(() => {
+    const map = new Map<string, Series>();
+    collections.forEach((item) => {
+      if (item.series) map.set(item.series.id, item.series);
+    });
+    return Array.from(map.values());
+  }, [collections]);
   const [searchQuery, setSearchQuery] = useState('');
   const [tierFilter, setTierFilter] = useState<string>('all');
 
