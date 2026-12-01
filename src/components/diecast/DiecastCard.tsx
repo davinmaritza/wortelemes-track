@@ -6,6 +6,8 @@ import { CollectionItem } from '@/types/diecast';
 import { Star, MessageCircle, ArrowUpRight, AtSign } from 'lucide-react';
 import { isWhatsAppOrderActive, getInstagramUrl } from '@/lib/storage/profileStorage';
 import { formatRupiah, buildWhatsAppOrderUrl } from '@/lib/format';
+import { useMarketPrices } from './useMarketPrices';
+import { summarizeMarketPrices } from '@/lib/storage/marketPriceStorage';
 
 interface DiecastCardProps {
   item: CollectionItem;
@@ -26,6 +28,8 @@ export const DiecastCard: React.FC<DiecastCardProps> = ({
   const [isOrderActive, setIsOrderActive] = useState(false);
   const [igUrl, setIgUrl] = useState<string | null>(null);
   const [waNotice, setWaNotice] = useState(false);
+  const marketPrices = useMarketPrices();
+  const marketSummary = summarizeMarketPrices(marketPrices, item.casting_code);
 
   const syncContact = React.useCallback(() => {
     setIsOrderActive(isWhatsAppOrderActive());
@@ -150,6 +154,11 @@ export const DiecastCard: React.FC<DiecastCardProps> = ({
             {item.is_for_sale && !isOrderActive && (
               <span className="text-[10px] font-mono text-slate-400 block">
                 {igUrl ? 'Order via Instagram' : 'Belum bisa order'}
+              </span>
+            )}
+            {marketSummary && (
+              <span className="text-[10px] font-mono text-slate-400 block">
+                Pasar {formatRupiah(marketSummary.min)}–{formatRupiah(marketSummary.max)}
               </span>
             )}
             {item.segment_number > 0 && (
@@ -309,6 +318,11 @@ export const DiecastCard: React.FC<DiecastCardProps> = ({
             {item.is_for_sale && !isOrderActive && (
               <span className="text-[10px] font-mono text-slate-400 block mt-0.5">
                 {igUrl ? 'Order via Instagram' : 'Belum bisa order'}
+              </span>
+            )}
+            {marketSummary && (
+              <span className="text-[10px] font-mono text-slate-400 block mt-0.5">
+                Pasar {formatRupiah(marketSummary.min)}–{formatRupiah(marketSummary.max)}
               </span>
             )}
           </div>

@@ -8,6 +8,8 @@ import { ChevronLeft, Share2, MessageCircle, Star, AtSign } from 'lucide-react';
 import { isWhatsAppOrderActive, getInstagramUrl } from '@/lib/storage/profileStorage';
 import { formatRupiah, buildWhatsAppOrderUrl } from '@/lib/format';
 import { RevealBlock } from '@/components/ui/MotionPrimitives';
+import { useMarketPrices } from './useMarketPrices';
+import { summarizeMarketPrices } from '@/lib/storage/marketPriceStorage';
 
 interface CarDetailViewProps {
   car: CollectionItem;
@@ -27,6 +29,8 @@ export const CarDetailView: React.FC<CarDetailViewProps> = ({
   const [igUrl, setIgUrl] = useState<string | null>(null);
   const [waNotice, setWaNotice] = useState(false);
   const [copiedNotice, setCopiedNotice] = useState(false);
+  const marketPrices = useMarketPrices();
+  const marketSummary = summarizeMarketPrices(marketPrices, car.casting_code);
 
   const syncContact = React.useCallback(() => {
     setIsOrderActive(isWhatsAppOrderActive());
@@ -215,6 +219,49 @@ export const CarDetailView: React.FC<CarDetailViewProps> = ({
                 <span className="text-[10px] text-red-400 block font-mono">Modal privat</span>
                 <span className="text-xs font-semibold text-red-300 font-mono tabular-nums">
                   {formatRupiah(car.buy_price)}
+                </span>
+              </div>
+            )}
+          </div>
+
+          <div className="p-4 rounded-xl bg-[#131822] border border-white/[0.08]">
+            <div className="flex items-center justify-between gap-3 mb-3">
+              <div>
+                <span className="text-[11px] font-mono text-slate-400 block">
+                  Referensi harga pasar
+                </span>
+                <span className="text-xs text-slate-500">
+                  {car.casting_code ? `Kode casting ${car.casting_code}` : 'Tanpa kode casting'}
+                </span>
+              </div>
+              {marketSummary && (
+                <span className="font-mono text-sm text-slate-100 tabular-nums">
+                  {formatRupiah(marketSummary.min)}–{formatRupiah(marketSummary.max)}
+                </span>
+              )}
+            </div>
+
+            {!marketSummary ? (
+              <p className="text-xs text-slate-500">
+                Belum ada referensi harga untuk casting ini.
+              </p>
+            ) : (
+              <div className="flex flex-col gap-2">
+                {marketPrices
+                  .filter((item) => item.casting_code.toLowerCase() === car.casting_code?.toLowerCase())
+                  .map((item) => (
+                    <div
+                      key={item.id}
+                      className="flex items-center justify-between gap-3 text-xs border-t border-white/[0.06] pt-2"
+                    >
+                      <span className="text-slate-300 truncate">{item.source}</span>
+                      <span className="font-mono tabular-nums text-slate-100 shrink-0">
+                        {formatRupiah(item.price)}
+                      </span>
+                    </div>
+                  ))}
+                <span className="text-[10px] font-mono text-slate-500">
+                  {marketSummary.count} sumber · rata-rata {formatRupiah(marketSummary.average)}
                 </span>
               </div>
             )}

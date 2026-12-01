@@ -85,3 +85,18 @@ DROP POLICY IF EXISTS "Public read upcoming_drops" ON public.upcoming_drops;
 CREATE POLICY "Public read upcoming_drops" ON public.upcoming_drops FOR SELECT USING (true);
 DROP POLICY IF EXISTS "Public read collector_profile" ON public.collector_profile;
 CREATE POLICY "Public read collector_profile" ON public.collector_profile FOR SELECT USING (true);
+
+-- Market price reference snapshots (admin-entered, no external scraping)
+CREATE TABLE IF NOT EXISTS public.market_price_snapshots (
+    id TEXT PRIMARY KEY,
+    casting_code TEXT NOT NULL,
+    source TEXT NOT NULL,
+    price NUMERIC(12, 2) NOT NULL,
+    note TEXT,
+    captured_at TIMESTAMPTZ DEFAULT now(),
+    created_at TIMESTAMPTZ DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS market_price_snapshots_casting_code_idx ON public.market_price_snapshots (casting_code);
+ALTER TABLE public.market_price_snapshots ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Public read market prices" ON public.market_price_snapshots;
+CREATE POLICY "Public read market prices" ON public.market_price_snapshots FOR SELECT USING (true);

@@ -3,7 +3,9 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { CollectionItem, Series, ArticleItem, UpcomingDropItem } from '@/types/diecast';
+import { CollectionItem, Series, ArticleItem, UpcomingDropItem, MarketPriceSnapshot } from '@/types/diecast';
+import { formatRupiah } from '@/lib/format';
+import { syncMarketPricesFromCloud } from '@/lib/storage/marketPriceStorage';
 import { PortfolioSummary } from '@/components/admin/PortfolioSummary';
 import { DiecastFormModal } from '@/components/admin/DiecastFormModal';
 import { QuickPriceEditModal } from '@/components/admin/QuickPriceEditModal';
@@ -56,7 +58,7 @@ export default function AdminPage() {
   const [pinError, setPinError] = useState(false);
 
   // Tab State: 'inventory' | 'journal' | 'profile'
-  const [activeAdminTab, setActiveAdminTab] = useState<'inventory' | 'journal' | 'profile'>('inventory');
+  const [activeAdminTab, setActiveAdminTab] = useState<'inventory' | 'journal' | 'market' | 'profile'>('inventory');
 
   // Data Collections with Local Persistence
   const [collections, setCollections] = useState<CollectionItem[]>([]);
@@ -85,6 +87,11 @@ export default function AdminPage() {
   // News Journal & Drop Calendar State
   const [articles, setArticles] = useState<ArticleItem[]>([]);
   const [drops, setDrops] = useState<UpcomingDropItem[]>([]);
+  const [marketPrices, setMarketPrices] = useState<MarketPriceSnapshot[]>([]);
+  const [marketCasting, setMarketCasting] = useState('');
+  const [marketSource, setMarketSource] = useState('');
+  const [marketPrice, setMarketPrice] = useState('');
+  const [marketNote, setMarketNote] = useState('');
   const [showArticleModal, setShowArticleModal] = useState(false);
   const [editingArticle, setEditingArticle] = useState<ArticleItem | null>(null);
   const [showDropModal, setShowDropModal] = useState(false);
@@ -187,6 +194,51 @@ export default function AdminPage() {
     setWhatsAppOrderActive(nextState);
     setIsWaOrderActive(nextState);
   };
+
+  const refreshMarketPrices = async () => {
+    const data = await syncMarketPricesFromCloud();
+    setMarketPrices(data);
+  };
+
+  const handleAddMarketPrice = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const price = Number(marketPrice);
+    if (!marketCasting.trim() || !marketSource.trim() || !Number.isFinite(price) || price <= 0) return;
+
+    const res = await fetch('/api/market-prices', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        casting_code: marketCasting.trim(),
+        source: marketSource.trim(),
+        price,
+        note: marketNote.trim() || undefined,
+      }),
+    });
+    if (!res.ok) return;
+
+    setMarketCasting('');
+    setMarketSource('');
+    setMarketPrice('');
+    setMarketNote('');
+    await refreshMarketPrices();
+  };
+
+  const handleDeleteMarketPrice = async (id: string) => {
+    const res = await fetch(`/api/market-prices?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
+    if (!res.ok) return;
+    await refreshMarketPrices();
+  };
+
+  React.useEffect(() => {
+    let active = true;
+    void syncMarketPricesFromCloud().then((data) => {
+      if (active) setMarketPrices(data);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   React.useEffect(() => {
     let active = true;
@@ -558,6 +610,10 @@ export default function AdminPage() {
                 <span>Reset Berita</span>
               </button>
             </>
+          ) : activeAdminTab === 'market' ? (
+            <span className="text-xs text-slate-400 font-mono hidden sm:inline">
+              {marketPrices.length} referensi harga tersimpan
+            </span>
           ) : (
             <Link
               href="/#profile"
@@ -618,6 +674,21 @@ export default function AdminPage() {
               <span>Jurnal & Jadwal</span>
               <span className="text-[10px] bg-black/20 px-1.5 py-0.5 rounded font-mono">
                 {articles.length + drops.length}
+              </span>
+            </button>
+
+            <button
+              onClick={() => setActiveAdminTab('market')}
+              className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all ${
+                activeAdminTab === 'market'
+                  ? 'bg-[#ff5a1f] text-[#0b0e14] font-semibold'
+                  : 'bg-[#12131a] text-slate-400 hover:text-white border border-white/[0.06]'
+              }`}
+            >
+              <DollarSign className="w-3.5 h-3.5" />
+              <span>Harga Pasar</span>
+              <span className="text-[10px] bg-black/20 px-1.5 py-0.5 rounded font-mono">
+                {marketPrices.length}
               </span>
             </button>
 
@@ -1228,6 +1299,119 @@ export default function AdminPage() {
                       </div>
                     </div>
                   ))}
+                </div>
+              )}
+            </div>
+          </div>
+        ) : activeAdminTab === 'market' ? (
+          <div className="flex flex-col gap-6">
+            <div className="bg-[#14151b] border border-[#242735] rounded-2xl p-4 sm:p-6 flex flex-col gap-5 shadow-[0_18px_40px_rgba(11,14,20,0.45)]">
+              <div>
+                <div className="flex items-center gap-2">
+                  <DollarSign className="w-5 h-5 text-[#ff7a49]" />
+                  <h2 className="text-base sm:text-lg font-semibold uppercase text-white tracking-tight">
+                    Harga Pasar
+                  </h2>
+                  <span className="text-[11px] font-mono font-semibold bg-[#1e212b] text-slate-300 px-2 py-0.5 rounded">
+                    {marketPrices.length} referensi
+                  </span>
+                </div>
+                <p className="text-xs text-slate-400 mt-1">
+                  Catat harga referensi manual per kode casting. Data ini dipakai sebagai price check di katalog publik.
+                </p>
+              </div>
+
+              <form onSubmit={handleAddMarketPrice} className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label className="flex flex-col gap-1.5">
+                  <span className="text-[11px] font-medium text-slate-400">Kode casting</span>
+                  <input
+                    value={marketCasting}
+                    onChange={(e) => setMarketCasting(e.target.value)}
+                    placeholder="mis. RLC-01"
+                    className="bg-[#0b0e14] border border-white/[0.08] rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5a1f]"
+                  />
+                </label>
+                <label className="flex flex-col gap-1.5">
+                  <span className="text-[11px] font-medium text-slate-400">Sumber harga</span>
+                  <input
+                    value={marketSource}
+                    onChange={(e) => setMarketSource(e.target.value)}
+                    placeholder="mis. Tokopedia"
+                    className="bg-[#0b0e14] border border-white/[0.08] rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5a1f]"
+                  />
+                </label>
+                <label className="flex flex-col gap-1.5">
+                  <span className="text-[11px] font-medium text-slate-400">Harga (Rp)</span>
+                  <input
+                    type="number"
+                    min="0"
+                    value={marketPrice}
+                    onChange={(e) => setMarketPrice(e.target.value)}
+                    placeholder="0"
+                    className="bg-[#0b0e14] border border-white/[0.08] rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5a1f]"
+                  />
+                </label>
+                <label className="flex flex-col gap-1.5">
+                  <span className="text-[11px] font-medium text-slate-400">Catatan</span>
+                  <input
+                    value={marketNote}
+                    onChange={(e) => setMarketNote(e.target.value)}
+                    placeholder="opsional"
+                    className="bg-[#0b0e14] border border-white/[0.08] rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5a1f]"
+                  />
+                </label>
+                <button
+                  type="submit"
+                  className="sm:col-span-2 inline-flex items-center justify-center gap-1.5 bg-[#ff5a1f] hover:bg-[#ff703d] text-[#0b0e14] font-semibold text-xs px-4 py-2 rounded-lg active:scale-[0.98] transition-colors"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  Simpan Referensi
+                </button>
+              </form>
+            </div>
+
+            <div className="bg-[#14151b] border border-[#242735] rounded-2xl p-4 sm:p-6">
+              {marketPrices.length === 0 ? (
+                <div className="py-12 text-center flex flex-col items-center gap-1.5">
+                  <DollarSign className="w-6 h-6 text-slate-500" />
+                  <span className="text-sm text-slate-300">Belum ada referensi harga</span>
+                  <span className="text-xs text-slate-500">Tambahkan harga pertama lewat form di atas.</span>
+                </div>
+              ) : (
+                <div className="overflow-x-auto rounded-xl border border-white/[0.08]">
+                  <table className="w-full text-left text-xs">
+                    <thead className="bg-[#0b0e14] text-slate-400 uppercase text-[10px]">
+                      <tr>
+                        <th className="py-3 px-3">Casting</th>
+                        <th className="py-3 px-3">Sumber</th>
+                        <th className="py-3 px-3">Harga</th>
+                        <th className="py-3 px-3">Dicatat</th>
+                        <th className="py-3 px-3 text-right">Aksi</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-white/[0.04]">
+                      {marketPrices.map((item) => (
+                        <tr key={item.id} className="hover:bg-white/[0.02]">
+                          <td className="py-3 px-3 font-mono text-slate-200">{item.casting_code}</td>
+                          <td className="py-3 px-3 text-slate-300">{item.source}</td>
+                          <td className="py-3 px-3 font-mono tabular-nums text-slate-100">{formatRupiah(item.price)}</td>
+                          <td className="py-3 px-3 font-mono text-slate-400">
+                            {item.captured_at ? new Date(item.captured_at).toLocaleDateString('id-ID') : '-'}
+                          </td>
+                          <td className="py-3 px-3 text-right">
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteMarketPrice(item.id)}
+                              aria-label={`Hapus referensi ${item.casting_code}`}
+                              className="p-1.5 rounded-lg bg-red-950/30 text-red-400 hover:bg-red-900/50 transition-colors"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
               )}
             </div>

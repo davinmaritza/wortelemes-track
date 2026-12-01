@@ -75,6 +75,15 @@ export interface ProfilePillarItem {
   description: string;
 }
 
+export interface MarketPriceSnapshot {
+  id: string;
+  casting_code: string;
+  source: string;
+  price: number;
+  note?: string;
+  captured_at?: string;
+}
+
 export interface CollectorProfile {
   garageName: string;
   collectorBadge: string;
