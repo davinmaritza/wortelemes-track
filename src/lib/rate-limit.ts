@@ -64,7 +64,7 @@ export async function rejectIfWriteRateLimited(req: NextRequest): Promise<NextRe
 
   const retryAfter = Math.max(1, Math.ceil((new Date(limit.resetAt).getTime() - Date.now()) / 1000));
   return NextResponse.json(
-    { error: 'Terlalu banyak perubahan. Coba lagi nanti.' },
+    { error: 'Too many changes. Try again later.' },
     { status: 429, headers: { 'Retry-After': String(retryAfter) } }
   );
 }

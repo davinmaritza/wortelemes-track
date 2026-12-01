@@ -110,7 +110,7 @@ export const ProfileEditor: React.FC = () => {
 
       const data = await res.json();
       if (!res.ok || !data.success) {
-        throw new Error(data.error || 'Gagal mengunggah foto profil');
+        throw new Error(data.error || 'Failed to upload profile photo');
       }
 
       setAvatarUrl(data.url);
@@ -148,7 +148,7 @@ export const ProfileEditor: React.FC = () => {
 
   // Reset to default
   const handleReset = () => {
-    if (confirm('Kembalikan profil dan FAQ ke pengaturan awal?')) {
+    if (confirm('Restore profile and FAQs to defaults?')) {
       const def = resetStoredProfile();
       setGarageName(def.garageName);
       setCollectorBadge(def.collectorBadge);
@@ -190,8 +190,8 @@ export const ProfileEditor: React.FC = () => {
   const handleAddFaq = () => {
     const newFaq: ProfileFaqItem = {
       id: `faq-${Date.now()}`,
-      q: 'Judul pertanyaan baru?',
-      a: 'Jelaskan kebijakan atau detail koleksi kamu di sini.',
+      q: 'New question?',
+      a: 'Describe your policy or collection details here.',
     };
     setFaqs((prev) => [...prev, newFaq]);
   };
@@ -221,7 +221,7 @@ export const ProfileEditor: React.FC = () => {
         <div className="bg-emerald-950/80 border border-emerald-500/40 text-emerald-300 px-4 py-3 rounded-2xl flex items-center justify-between gap-3 shadow-lg animate-in fade-in">
           <div className="flex items-center gap-2 text-xs font-bold">
             <Check className="w-4 h-4 text-emerald-400 shrink-0" />
-            <span>Profil dan informasi kepercayaan tersimpan. Showroom langsung diperbarui.</span>
+            <span>Profile and trust details saved. Showroom updated instantly.</span>
           </div>
           <span className="text-[10px] uppercase font-black bg-emerald-500/20 px-2 py-0.5 rounded-full">
             Active
@@ -241,7 +241,7 @@ export const ProfileEditor: React.FC = () => {
             <div>
               <h2 className="text-base sm:text-lg font-bold tracking-tight text-white flex items-center gap-2 font-sans uppercase">
                 <User className="w-4 h-4 text-slate-400" />
-                Identitas kurator & kebijakan
+                Curator identity & policies
               </h2>
               <p className="text-xs text-slate-400 mt-0.5">
                 Configure garage display name, verification insignia, direct WhatsApp hotline, and grading standards.
@@ -253,7 +253,7 @@ export const ProfileEditor: React.FC = () => {
                 type="button"
                 onClick={handleReset}
                 className="flex items-center gap-1 text-xs text-slate-400 hover:text-white bg-white/[0.04] border border-white/[0.08] px-2.5 py-1.5 rounded-xl transition-colors font-medium"
-                title="Kembalikan profil ke bawaan"
+                title="Restore default profile"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Reset</span>
@@ -264,7 +264,7 @@ export const ProfileEditor: React.FC = () => {
                 className="flex items-center gap-1.5 bg-white hover:bg-slate-100 text-black font-semibold text-xs px-4 py-1.5 rounded-xl active:scale-95 transition-all shadow-sm"
               >
                 <Save className="w-3.5 h-3.5" />
-                <span>Simpan Perubahan</span>
+                <span>Save Changes</span>
               </button>
             </div>
           </div>
@@ -300,7 +300,7 @@ export const ProfileEditor: React.FC = () => {
                 className="inline-flex items-center gap-1 text-[11px] font-bold text-blue-400 hover:text-blue-300 bg-blue-950/30 border border-blue-900/40 px-2.5 py-1 rounded-lg transition-all disabled:opacity-50"
               >
                 <Upload className="w-3 h-3" />
-                <span>{isUploading ? 'Mengunggah…' : 'Unggah'}</span>
+                <span>{isUploading ? 'Uploading…' : 'Upload'}</span>
               </button>
             </div>
 
@@ -314,7 +314,7 @@ export const ProfileEditor: React.FC = () => {
                   type="text"
                   value={garageName}
                   onChange={(e) => setGarageName(e.target.value)}
-                  placeholder="mis. WORTELEMES GARAGE"
+                  placeholder="e.g. WORTELEMES GARAGE"
                   required
                   className="w-full bg-[#12141c] border border-white/[0.08] focus:border-white/40 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5a1f]/70 transition-colors"
                 />
@@ -322,13 +322,13 @@ export const ProfileEditor: React.FC = () => {
 
               <div>
                 <label className="block text-[11px] font-bold text-slate-300 uppercase mb-1">
-                  Label badge kolektor
+                  Collector badge label
                 </label>
                 <input
                   type="text"
                   value={collectorBadge}
                   onChange={(e) => setCollectorBadge(e.target.value)}
-                  placeholder="mis. Verified Collector"
+                  placeholder="e.g. Verified Collector"
                   required
                   className="w-full bg-[#12141c] border border-white/[0.08] focus:border-white/40 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5a1f]/70 transition-colors"
                 />
@@ -336,13 +336,13 @@ export const ProfileEditor: React.FC = () => {
 
               <div className="sm:col-span-2">
                 <label className="block text-[11px] font-bold text-slate-300 uppercase mb-1">
-                  URL foto profil (atau unggah di atas)
+                  Profile photo URL (or upload above)
                 </label>
                 <input
                   type="text"
                   value={avatarUrl}
                   onChange={(e) => setAvatarUrl(e.target.value)}
-                  placeholder="https://… atau /logo.png"
+                  placeholder="https://… or /logo.png"
                   className="w-full bg-[#12141c] border border-white/[0.08] focus:border-white/40 rounded-xl px-3 py-2 text-xs text-slate-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5a1f]/70 font-mono transition-colors"
                 />
                 {uploadError && <p className="text-[10px] text-red-400 mt-1">{uploadError}</p>}
@@ -353,13 +353,13 @@ export const ProfileEditor: React.FC = () => {
           {/* 2. Bio */}
           <div>
             <label className="block text-[11px] font-bold text-slate-300 uppercase mb-1">
-              Bio kurator / filosofi garasi
+              Curator bio / garage philosophy
             </label>
             <textarea
               rows={3}
               value={bio}
               onChange={(e) => setBio(e.target.value)}
-              placeholder="Ceritakan spesialisasi koleksi, fokus skala, dan kebijakan tukar…"
+              placeholder="Describe your collection focus, scale, and trade policy…"
               required
               className="w-full bg-[#12141c] border border-white/[0.08] focus:border-white/40 rounded-xl p-3 text-xs text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5a1f]/70 leading-relaxed transition-colors"
             />
@@ -427,10 +427,10 @@ export const ProfileEditor: React.FC = () => {
                 type="text"
                 value={whatsappNumber}
                 onChange={(e) => setWhatsappNumber(e.target.value)}
-                placeholder="628123456789 (kosongkan jika dijeda)"
+                placeholder="628123456789 (leave blank to pause)"
                 className="w-full bg-[#12141c] border border-white/[0.08] focus:border-white/40 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5a1f]/70 font-mono transition-colors"
               />
-              <span className="text-[10px] text-slate-400 mt-0.5 block">Format: 628xxx (tanpa + atau spasi)</span>
+              <span className="text-[10px] text-slate-400 mt-0.5 block">Format: 628xxx (no + or spaces)</span>
             </div>
 
             <div>
@@ -442,7 +442,7 @@ export const ProfileEditor: React.FC = () => {
                 type="text"
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
-                placeholder="Indonesia (seluruh dunia)"
+                placeholder="Indonesia (worldwide)"
                 required
                 className="w-full bg-[#12141c] border border-white/[0.08] focus:border-white/40 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5a1f]/70 transition-colors"
               />
@@ -496,7 +496,7 @@ export const ProfileEditor: React.FC = () => {
                     type="text"
                     value={pillar.title}
                     onChange={(e) => handlePillarChange(idx, 'title', e.target.value)}
-                    placeholder="Judul pilar"
+                    placeholder="Pillar title"
                     className="w-full bg-[#0b0c10] border border-white/[0.08] rounded-lg px-2 py-1 text-xs font-semibold text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5a1f]/70"
                   />
 
@@ -504,7 +504,7 @@ export const ProfileEditor: React.FC = () => {
                     rows={2}
                     value={pillar.description}
                     onChange={(e) => handlePillarChange(idx, 'description', e.target.value)}
-                    placeholder="Penjelasan singkat jaminan…"
+                    placeholder="Brief guarantee description…"
                     className="w-full bg-[#0b0c10] border border-white/[0.08] rounded-lg p-2 text-[11px] text-slate-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5a1f]/70 leading-snug resize-none"
                   />
                 </div>
@@ -517,7 +517,7 @@ export const ProfileEditor: React.FC = () => {
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-xs font-semibold uppercase text-white/80 tracking-wider flex items-center gap-1.5">
                 <HelpCircle className="w-4 h-4 text-white/60" />
-                Kelola FAQ kolektor ({faqs.length})
+                Manage collector FAQs ({faqs.length})
               </h3>
 
               <button
@@ -526,7 +526,7 @@ export const ProfileEditor: React.FC = () => {
                 className="inline-flex items-center gap-1 text-[11px] font-medium text-white/90 hover:text-white bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 px-2.5 py-1 rounded-lg transition-all"
               >
                 <Plus className="w-3.5 h-3.5" />
-                <span>Tambah Pertanyaan</span>
+                <span>Add Question</span>
               </button>
             </div>
 
@@ -542,7 +542,7 @@ export const ProfileEditor: React.FC = () => {
                       type="button"
                       onClick={() => handleDeleteFaq(idx)}
                       className="p-1 rounded text-red-400/80 hover:bg-red-950/40 hover:text-red-300 transition-colors"
-                      title="Hapus pertanyaan"
+                      title="Delete question"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -552,7 +552,7 @@ export const ProfileEditor: React.FC = () => {
                     type="text"
                     value={faq.q}
                     onChange={(e) => handleFaqChange(idx, 'q', e.target.value)}
-                    placeholder="Judul pertanyaan…"
+                    placeholder="Question title…"
                     className="w-full bg-[#0b0c10] border border-white/[0.08] rounded-lg px-2.5 py-1.5 text-xs font-semibold text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5a1f]/70"
                   />
 
@@ -560,7 +560,7 @@ export const ProfileEditor: React.FC = () => {
                     rows={2}
                     value={faq.a}
                     onChange={(e) => handleFaqChange(idx, 'a', e.target.value)}
-                    placeholder="Jawaban lengkap…"
+                    placeholder="Full answer…"
                     className="w-full bg-[#0b0c10] border border-white/[0.08] rounded-lg p-2.5 text-xs text-slate-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5a1f]/70 leading-relaxed"
                   />
                 </div>
@@ -575,7 +575,7 @@ export const ProfileEditor: React.FC = () => {
               className="flex items-center gap-1.5 bg-white hover:bg-neutral-200 text-black font-semibold text-xs px-5 py-2.5 rounded-xl active:scale-95 transition-all shadow-md"
             >
               <Save className="w-4 h-4" />
-              <span>Simpan Semua Perubahan Profil</span>
+              <span>Save All Profile Changes</span>
             </button>
           </div>
         </form>
@@ -586,7 +586,7 @@ export const ProfileEditor: React.FC = () => {
             <div className="flex items-center gap-2">
               <Eye className="w-4 h-4 text-white/60" />
               <h3 className="text-xs font-semibold uppercase text-white/80 tracking-wider">
-                Pratinjau tampilan publik
+                Public preview
               </h3>
             </div>
             <span className="text-[10px] font-mono text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full">
@@ -625,7 +625,7 @@ export const ProfileEditor: React.FC = () => {
 
             {/* Bio */}
             <p className="text-[11px] text-slate-300 leading-relaxed line-clamp-3">
-              {bio || 'Bio kolektor tampil di sini…'}
+              {bio || 'Collector bio appears here…'}
             </p>
 
             {/* Contact Details */}

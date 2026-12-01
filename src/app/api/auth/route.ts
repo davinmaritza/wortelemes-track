@@ -12,7 +12,7 @@ export async function POST(req: NextRequest) {
     if (!limit.allowed) {
       const retryAfter = Math.max(1, Math.ceil((new Date(limit.resetAt).getTime() - Date.now()) / 1000));
       return NextResponse.json(
-        { error: 'Terlalu banyak percobaan login. Coba lagi nanti.' },
+        { error: 'Too many login attempts. Try again later.' },
         { status: 429, headers: { 'Retry-After': String(retryAfter) } }
       );
     }

@@ -57,7 +57,7 @@ export async function POST(req: NextRequest) {
     const price = Number(body.price);
 
     if (!castingCode || !source || !Number.isFinite(price) || price <= 0) {
-      return NextResponse.json({ error: 'Data harga tidak valid' }, { status: 422 });
+      return NextResponse.json({ error: 'Invalid price data' }, { status: 422 });
     }
 
     const record = {

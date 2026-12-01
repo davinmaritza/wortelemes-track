@@ -195,7 +195,7 @@ export const DiecastFormModal: React.FC<DiecastFormModalProps> = ({
               <PlusCircle className="w-4 h-4 text-white" />
             )}
             <h2 className="text-white font-semibold text-sm uppercase tracking-wider">
-              {isEditing ? 'Edit unit & harga' : 'Tambah unit baru'}
+              {isEditing ? 'Edit vehicle & prices' : 'Add new vehicle'}
             </h2>
           </div>
           <button
@@ -217,7 +217,7 @@ export const DiecastFormModal: React.FC<DiecastFormModalProps> = ({
               value={wikiQuery}
               onChange={(e) => setWikiQuery(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), handleSearchWiki())}
-              placeholder="Cari casting (mis. Nissan Skyline, Kool Kombi)…"
+              placeholder="Search casting (e.g. Nissan Skyline, Kool Kombi)…"
               className="flex-1 bg-[#161822] border border-white/[0.08] rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5a1f]/70 focus:border-white/40"
             />
             <button
@@ -227,7 +227,7 @@ export const DiecastFormModal: React.FC<DiecastFormModalProps> = ({
               className="bg-white hover:bg-neutral-200 px-3.5 py-1.5 rounded-lg text-xs font-semibold text-black flex items-center gap-1 shrink-0 transition-colors"
             >
               {isSearchingWiki ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Search className="w-3.5 h-3.5" />}
-              Cari
+              Search
             </button>
           </div>
 
@@ -242,7 +242,7 @@ export const DiecastFormModal: React.FC<DiecastFormModalProps> = ({
                   className="w-full text-left px-3 py-2 text-xs text-slate-200 hover:bg-white/[0.06] hover:text-white transition-colors flex items-center justify-between"
                 >
                   <span className="font-medium">{res.title}</span>
-                  <span className="text-[10px] text-slate-400 font-mono">Pilih & isi otomatis</span>
+                  <span className="text-[10px] text-slate-400 font-mono">Select & auto-fill</span>
                 </button>
               ))}
             </div>
@@ -262,7 +262,7 @@ export const DiecastFormModal: React.FC<DiecastFormModalProps> = ({
           <div className="bg-[#111217] p-3 rounded-xl border border-[#242735] flex flex-col gap-2.5">
             <div className="flex items-center justify-between">
               <label className="text-[10px] font-bold text-slate-400 uppercase">
-                Foto unit diecast
+                Diecast photo
               </label>
               {isUploading && (
                 <span className="text-[10px] text-blue-400 flex items-center gap-1 font-medium">
@@ -315,7 +315,7 @@ export const DiecastFormModal: React.FC<DiecastFormModalProps> = ({
                       if (sample !== null) setImageUrl(sample.trim());
                     }}
                     className="bg-[#16181f] hover:bg-[#1f222e] text-slate-300 border border-[#242735] px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors"
-                    title="Tempel tautan"
+                    title="Paste link"
                   >
                     URL
                   </button>
@@ -342,13 +342,13 @@ export const DiecastFormModal: React.FC<DiecastFormModalProps> = ({
               value={name}
               onChange={(e) => setName(e.target.value)}
               className="w-full bg-[#161822] border border-white/[0.08] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5a1f]/70 focus:border-white/40"
-              placeholder="mis. 1991 BMW M3"
+              placeholder="e.g. 1991 BMW M3"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label className="text-[11px] font-semibold text-slate-300 block mb-1">Seri</label>
+              <label className="text-[11px] font-semibold text-slate-300 block mb-1">Series</label>
               <select
                 value={seriesId}
                 onChange={(e) => setSeriesId(e.target.value)}
@@ -382,7 +382,7 @@ export const DiecastFormModal: React.FC<DiecastFormModalProps> = ({
 
           <div className="grid grid-cols-3 gap-2">
             <div>
-              <label className="text-[11px] font-semibold text-slate-300 block mb-1">Tahun rilis</label>
+              <label className="text-[11px] font-semibold text-slate-300 block mb-1">Release year</label>
               <input
                 type="number"
                 value={releaseYear}
@@ -391,7 +391,7 @@ export const DiecastFormModal: React.FC<DiecastFormModalProps> = ({
               />
             </div>
             <div>
-              <label className="text-[11px] font-semibold text-slate-300 block mb-1">Nomor segmen</label>
+              <label className="text-[11px] font-semibold text-slate-300 block mb-1">Segment number</label>
               <input
                 type="number"
                 value={segmentNumber}
@@ -413,31 +413,31 @@ export const DiecastFormModal: React.FC<DiecastFormModalProps> = ({
 
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label className="text-[11px] font-semibold text-slate-300 block mb-1">Warna bodi</label>
+              <label className="text-[11px] font-semibold text-slate-300 block mb-1">Body color</label>
               <input
                 type="text"
                 value={color}
                 onChange={(e) => setColor(e.target.value)}
-                placeholder="mis. Vibrant Blue"
+                placeholder="e.g. Vibrant Blue"
                 className="w-full bg-[#161822] border border-white/[0.08] rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5a1f]/70 focus:border-white/40"
               />
             </div>
             <div>
-              <label className="text-[11px] font-semibold text-slate-300 block mb-1">Kondisi</label>
+              <label className="text-[11px] font-semibold text-slate-300 block mb-1">Condition</label>
               <input
                 type="text"
                 value={condition}
                 onChange={(e) => setCondition(e.target.value)}
-                placeholder="mis. Carded / Mint"
+                placeholder="e.g. Carded / Mint"
                 className="w-full bg-[#161822] border border-white/[0.08] rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5a1f]/70 focus:border-white/40"
               />
             </div>
           </div>
 
-          {/* Finansial Inputs (Modal vs Pasaran) */}
+          {/* Financial inputs (cost vs market price) */}
           <div className="p-3 bg-[#0b0c10] rounded-xl border border-white/[0.06] flex flex-col gap-2">
             <div className="flex items-center justify-between text-[11px]">
-              <span className="font-semibold text-slate-300">Kalibrasi harga & margin</span>
+              <span className="font-semibold text-slate-300">Price & margin calibration</span>
               <span className="font-mono font-bold text-emerald-400">
                 Margin: Rp {((Number(sellPrice) || 0) - (Number(buyPrice) || 0)).toLocaleString('id-ID')}
               </span>
@@ -445,7 +445,7 @@ export const DiecastFormModal: React.FC<DiecastFormModalProps> = ({
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <label className="text-[10px] font-bold text-red-400 uppercase block mb-1">
-                  Harga modal (privat) *
+                  Cost (private) *
                 </label>
                 <div className="relative">
                   <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-500 text-xs font-mono">
@@ -462,7 +462,7 @@ export const DiecastFormModal: React.FC<DiecastFormModalProps> = ({
               </div>
               <div>
                 <label className="text-[10px] font-bold text-emerald-400 uppercase block mb-1">
-                  Harga pasar *
+                  Market price *
                 </label>
                 <div className="relative">
                   <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-500 text-xs font-mono">
@@ -480,14 +480,14 @@ export const DiecastFormModal: React.FC<DiecastFormModalProps> = ({
             </div>
           </div>
 
-          {/* Catatan Khusus */}
+          {/* Special notes */}
           <div>
             <label className="text-[11px] text-slate-400 block mb-1">Additional Notes (Optional)</label>
             <input
               type="text"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="mis. Flawless blister card, Real Riders rubber wheels"
+              placeholder="e.g. Flawless blister card, Real Riders rubber wheels"
               className="w-full bg-[#111217] border border-[#242735] rounded-lg px-3 py-1.5 text-xs text-white"
             />
           </div>
@@ -501,7 +501,7 @@ export const DiecastFormModal: React.FC<DiecastFormModalProps> = ({
               className="w-4 h-4 rounded accent-white"
             />
             <label htmlFor="is_for_sale_modal" className="text-xs text-slate-300 font-medium">
-              Tandai <span className="text-emerald-400 font-bold">Dijual</span> (tombol order WhatsApp tampil di halaman publik)
+              Mark <span className="text-emerald-400 font-bold">For Sale</span> (shows the WhatsApp order button on the public site)
             </label>
           </div>
 
@@ -509,7 +509,7 @@ export const DiecastFormModal: React.FC<DiecastFormModalProps> = ({
             type="submit"
             className="w-full mt-2 bg-white hover:bg-neutral-200 text-black font-semibold py-2.5 rounded-xl text-xs active:scale-95 transition-all shadow-md uppercase tracking-wider"
           >
-            {isEditing ? 'Simpan perubahan' : 'Tambah ke garasi'}
+            {isEditing ? 'Save changes' : 'Add to garage'}
           </button>
         </form>
       </div>

@@ -101,7 +101,7 @@ export default function AdminPage() {
   // WhatsApp Ordering Feature Toggle State
   const [isWaOrderActive, setIsWaOrderActive] = useState(false);
 
-  // Sumber data utama: API/Supabase. localStorage dipakai hanya sebagai cadangan.
+  // Primary data source: API/Supabase. localStorage is only a cache fallback.
   const [dataSource, setDataSource] = useState<'cloud' | 'local'>('local');
   const [isLoading, setIsLoading] = useState(true);
 
@@ -118,7 +118,7 @@ export default function AdminPage() {
           fetch('/api/inventory', { cache: 'no-store' }),
           fetch('/api/news', { cache: 'no-store' }),
         ]);
-        if (!inventoryRes.ok || !newsRes.ok) throw new Error('API tidak tersedia');
+        if (!inventoryRes.ok || !newsRes.ok) throw new Error('API unavailable');
 
         const inventory = await inventoryRes.json();
         const news = await newsRes.json();
@@ -131,7 +131,7 @@ export default function AdminPage() {
           return;
         }
       } catch {
-        // API belum terkonfigurasi — pakai data tersimpan di perangkat.
+        // API unavailable or unconfigured — use cached data on this device.
       }
 
       if (!active) return;
@@ -173,7 +173,7 @@ export default function AdminPage() {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
-    }).catch((e) => console.error('Gagal menyimpan ke server:', e));
+    }).catch((e) => console.error('Failed to save to server:', e));
 
   const persistInventory = (items: CollectionItem[], changed: CollectionItem[]) => {
     saveStoredCollections(items);
@@ -307,14 +307,14 @@ export default function AdminPage() {
   };
 
   const handleDeleteSingle = (id: string, name: string) => {
-    if (confirm(`Hapus unit "${name}" dari garasi?`)) {
+    if (confirm(`Delete vehicle "${name}" from the garage?`)) {
       const updated = collections.filter((item) => item.id !== id);
       setCollections(updated);
       setSelectedIds((prev) => prev.filter((item) => item !== id));
       persistInventory(updated, []);
       if (dataSource === 'cloud') {
         fetch(`/api/inventory?id=${encodeURIComponent(id)}`, { method: 'DELETE' }).catch((e) =>
-          console.error('Gagal menghapus unit dari server:', e)
+          console.error('Failed to delete vehicle from server:', e)
         );
       }
     }
@@ -339,7 +339,7 @@ export default function AdminPage() {
   };
 
   const handleResetToDefault = () => {
-    if (confirm('Kembalikan seluruh inventori ke katalog bawaan? Perubahan kamu akan hilang.')) {
+    if (confirm('Restore all inventory to the default catalog? Your changes will be lost.')) {
       const def = resetStoredCollections();
       setCollections(def);
       setSelectedIds([]);
@@ -359,13 +359,13 @@ export default function AdminPage() {
   };
 
   const handleDeleteArticle = (id: string, title: string) => {
-    if (confirm(`Hapus artikel "${title}"?`)) {
+    if (confirm(`Delete article "${title}"?`)) {
       const updated = articles.filter((a) => a.id !== id);
       setArticles(updated);
       saveStoredArticles(updated);
       if (dataSource === 'cloud') {
         fetch(`/api/news?type=article&id=${encodeURIComponent(id)}`, { method: 'DELETE' }).catch((e) =>
-          console.error('Gagal menghapus artikel dari server:', e)
+          console.error('Failed to delete article from server:', e)
         );
       }
     }
@@ -383,20 +383,20 @@ export default function AdminPage() {
   };
 
   const handleDeleteDrop = (id: string, model: string) => {
-    if (confirm(`Hapus jadwal rilis "${model}"?`)) {
+    if (confirm(`Delete release schedule "${model}"?`)) {
       const updated = drops.filter((d) => d.id !== id);
       setDrops(updated);
       saveStoredDrops(updated);
       if (dataSource === 'cloud') {
         fetch(`/api/news?type=drop&id=${encodeURIComponent(id)}`, { method: 'DELETE' }).catch((e) =>
-          console.error('Gagal menghapus jadwal dari server:', e)
+          console.error('Failed to delete drop from server:', e)
         );
       }
     }
   };
 
   const handleResetNewsToDefault = () => {
-    if (confirm('Kembalikan artikel dan jadwal rilis ke bawaan?')) {
+    if (confirm('Restore articles and release schedules to defaults?')) {
       const def = resetStoredNews();
       setArticles(def.articles);
       setDrops(def.drops);
@@ -444,7 +444,7 @@ export default function AdminPage() {
   // Bulk Delete Action
   const handleBulkDelete = () => {
     if (selectedIds.length === 0) return;
-    if (confirm(`Hapus ${selectedIds.length} unit yang dipilih?`)) {
+    if (confirm(`Delete ${selectedIds.length} selected vehicles?`)) {
       const removed = collections.filter((item) => selectedIds.includes(item.id));
       const updated = collections.filter((item) => !selectedIds.includes(item.id));
       setCollections(updated);
@@ -453,7 +453,7 @@ export default function AdminPage() {
       if (dataSource === 'cloud') {
         removed.forEach((item) =>
           fetch(`/api/inventory?id=${encodeURIComponent(item.id)}`, { method: 'DELETE' }).catch((e) =>
-            console.error('Gagal menghapus unit dari server:', e)
+            console.error('Failed to delete vehicle from server:', e)
           )
         );
       }
@@ -476,12 +476,12 @@ export default function AdminPage() {
   if (!authChecked) {
     return (
       <main className="min-h-[100dvh] bg-[#0b0e14] text-slate-400 flex items-center justify-center font-mono text-xs">
-        Memeriksa sesi…
+        Checking session…
       </main>
     );
   }
 
-  // RENDER: LOGIN PIN FORM JIKA BELUM TERVERIFIKASI
+  // Render the PIN form when the session is not authenticated.
   if (!isAuthenticated) {
     return (
       <main className="min-h-[100dvh] bg-[#0b0e14] text-[#f1f5f9] flex flex-col items-center justify-center p-4">
@@ -498,16 +498,16 @@ export default function AdminPage() {
           </div>
 
           <h1 className="font-display text-xl font-semibold tracking-tight text-slate-100 text-center">
-            Brankas Admin Garasi
+            Garage Admin Vault
           </h1>
           <p className="text-xs text-slate-400 text-center mt-1 mb-6 leading-relaxed">
-            Akses privat kurator untuk mengelola catatan modal, valuasi pasar, dan inventori garasi
+            Private curator access to manage cost notes, market valuations, and garage inventory
           </p>
 
           <form onSubmit={handleVerifyPin} className="w-full flex flex-col gap-3">
             <div>
               <label className="text-xs font-medium text-slate-400 block mb-1.5">
-                PIN akses kurator
+                Curator access PIN
               </label>
               <input
                 type="password"
@@ -525,7 +525,7 @@ export default function AdminPage() {
               />
               {pinError && (
                 <span className="text-red-400 text-xs text-center block mt-1.5 font-medium">
-                  PIN tidak valid. Coba lagi.
+                  Invalid PIN. Try again.
                 </span>
               )}
             </div>
@@ -534,7 +534,7 @@ export default function AdminPage() {
               type="submit"
               className="w-full mt-2 bg-[#ff5a1f] hover:bg-[#ff703d] active:scale-[0.98] text-[#0b0e14] font-semibold py-2.5 rounded-lg text-xs transition-colors"
             >
-              Masuk ke Brankas Admin
+              Enter Admin Vault
             </button>
 
             <Link
@@ -542,7 +542,7 @@ export default function AdminPage() {
               className="text-xs text-slate-500 hover:text-slate-300 text-center mt-2 flex items-center justify-center gap-1 transition-colors"
             >
               <ChevronLeft className="w-3.5 h-3.5" strokeWidth={1.5} />
-              Kembali ke Showroom Publik
+              Back to Public Showroom
             </Link>
           </form>
         </div>
@@ -550,7 +550,7 @@ export default function AdminPage() {
     );
   }
 
-  // RENDER: DASHBOARD ADMIN LENGKAP (SUDAH LOGIN)
+  // Render the full admin dashboard after authentication.
   return (
     <main className="min-h-[100dvh] bg-[#0b0e14] text-[#f1f5f9] flex flex-col items-center pb-24">
       {/* Top Admin Header */}
@@ -561,7 +561,7 @@ export default function AdminPage() {
             WORTELEMES
           </span>
           <span className="text-[10px] font-mono uppercase bg-white/[0.04] text-slate-400 border border-white/[0.08] px-2.5 py-1 rounded-md">
-            RUANG KURATOR
+            CURATOR SPACE
           </span>
         </div>
 
@@ -576,16 +576,16 @@ export default function AdminPage() {
                 className="flex items-center gap-1.5 bg-[#ff5a1f] hover:bg-[#ff703d] text-[#0b0e14] font-semibold text-xs px-3.5 py-2 rounded-lg active:scale-[0.98] transition-colors"
               >
                 <Plus className="w-3.5 h-3.5" />
-                <span>Tambah Unit</span>
+                <span>Add Vehicle</span>
               </button>
 
               <button
                 onClick={handleResetToDefault}
                 className="hidden md:flex items-center gap-1 text-xs text-slate-400 hover:text-white bg-white/[0.04] border border-white/[0.08] px-2.5 py-2 rounded-xl transition-colors font-medium"
-                title="Kembalikan ke katalog bawaan"
+                title="Restore default catalog"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
-                <span>Reset Katalog</span>
+                <span>Reset Catalog</span>
               </button>
             </>
           ) : activeAdminTab === 'journal' ? (
@@ -598,7 +598,7 @@ export default function AdminPage() {
                 className="flex items-center gap-1.5 bg-[#ff5a1f] hover:bg-[#ff703d] text-[#0b0e14] font-semibold text-xs px-3.5 py-2 rounded-lg active:scale-[0.98] transition-colors"
               >
                 <Plus className="w-3.5 h-3.5" />
-                <span>Artikel Baru</span>
+                <span>New Article</span>
               </button>
 
               <button
@@ -609,21 +609,21 @@ export default function AdminPage() {
                 className="flex items-center gap-1.5 bg-white/[0.06] hover:bg-white/[0.1] text-slate-200 border border-white/10 font-semibold text-xs px-3 py-2 rounded-xl active:scale-95 transition-all"
               >
                 <Calendar className="w-3.5 h-3.5" />
-                <span>Tambah Jadwal</span>
+                <span>Add Schedule</span>
               </button>
 
               <button
                 onClick={handleResetNewsToDefault}
                 className="hidden md:flex items-center gap-1 text-xs text-slate-400 hover:text-white bg-white/[0.04] border border-white/[0.08] px-2.5 py-2 rounded-xl transition-colors font-medium"
-                title="Kembalikan berita ke bawaan"
+                title="Restore default news"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
-                <span>Reset Berita</span>
+                <span>Reset News</span>
               </button>
             </>
           ) : activeAdminTab === 'market' ? (
             <span className="text-xs text-slate-400 font-mono hidden sm:inline">
-              {marketPrices.length} referensi harga tersimpan
+              {marketPrices.length} saved price references
             </span>
           ) : (
             <Link
@@ -631,7 +631,7 @@ export default function AdminPage() {
               className="flex items-center gap-1 text-xs text-slate-300 hover:text-white bg-white/[0.06] border border-white/10 px-3 py-2 rounded-xl transition-colors font-semibold"
             >
               <User className="w-3.5 h-3.5" />
-              <span>Lihat Profil</span>
+              <span>View Profile</span>
             </Link>
           )}
 
@@ -648,7 +648,7 @@ export default function AdminPage() {
             className="flex items-center gap-1 text-xs text-slate-400 hover:text-red-400 bg-white/[0.02] hover:bg-red-950/20 border border-white/[0.06] hover:border-red-900/30 px-3 py-2 rounded-xl transition-colors font-medium"
           >
             <Unlock className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Keluar</span>
+            <span className="hidden sm:inline">Sign Out</span>
           </button>
         </div>
       </header>
@@ -667,7 +667,7 @@ export default function AdminPage() {
               }`}
             >
               <Package className="w-3.5 h-3.5" />
-              <span>Koleksi & Stok</span>
+              <span>Collection & Stock</span>
               <span className="text-[10px] bg-black/20 px-1.5 py-0.5 rounded font-mono">
                 {collections.length}
               </span>
@@ -682,7 +682,7 @@ export default function AdminPage() {
               }`}
             >
               <Newspaper className="w-3.5 h-3.5" />
-              <span>Jurnal & Jadwal</span>
+              <span>Journal & Schedule</span>
               <span className="text-[10px] bg-black/20 px-1.5 py-0.5 rounded font-mono">
                 {articles.length + drops.length}
               </span>
@@ -697,7 +697,7 @@ export default function AdminPage() {
               }`}
             >
               <DollarSign className="w-3.5 h-3.5" />
-              <span>Harga Pasar</span>
+              <span>Market Prices</span>
               <span className="text-[10px] bg-black/20 px-1.5 py-0.5 rounded font-mono">
                 {marketPrices.length}
               </span>
@@ -712,7 +712,7 @@ export default function AdminPage() {
               }`}
             >
               <User className="w-3.5 h-3.5" />
-              <span>Profil & FAQ</span>
+              <span>Profile & FAQ</span>
             </button>
           </div>
 
@@ -726,15 +726,15 @@ export default function AdminPage() {
                   ? 'bg-emerald-950/60 border-emerald-500/40 text-emerald-300 hover:bg-emerald-900/60'
                   : 'bg-amber-950/50 border-amber-500/40 text-amber-300 hover:bg-amber-900/50'
               }`}
-              title="Klik untuk mengaktifkan / pause order WhatsApp di halaman publik"
+              title="Click to enable or pause WhatsApp orders on the public site"
             >
               <span className={`w-2 h-2 rounded-full ${isWaOrderActive ? 'bg-emerald-400' : 'bg-amber-400'}`} />
-              <span>Order WhatsApp: {isWaOrderActive ? 'Aktif' : 'Nonaktif (Display)'}</span>
+              <span>WhatsApp Orders: {isWaOrderActive ? 'Active' : 'Paused (Display)'}</span>
             </button>
 
             <div className="text-xs text-slate-400 hidden lg:flex items-center gap-2 font-mono text-[11px]">
               <span className={`w-1.5 h-1.5 rounded-full ${dataSource === 'cloud' ? 'bg-emerald-400' : 'bg-amber-400'}`} />
-              <span>{dataSource === 'cloud' ? 'Tersinkronisasi' : 'Tersimpan di perangkat'}</span>
+              <span>{dataSource === 'cloud' ? 'Synced' : 'Saved on device'}</span>
             </div>
           </div>
         </div>
@@ -751,14 +751,14 @@ export default function AdminPage() {
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-base sm:text-lg font-bold uppercase text-white tracking-tight">
-                  Kelola Stok & Harga Diecast
+                  Manage Diecast Stock & Prices
                 </h2>
                 <span className="text-[11px] font-mono font-semibold bg-[#1e212b] text-slate-300 px-2 py-0.5 rounded-md border border-[#2d3142]">
-                  {collections.length} Unit
+                  {collections.length} Vehicles
                 </span>
               </div>
               <p className="text-xs text-slate-400 mt-0.5">
-                Atur koleksi diecast, harga modal & jual, status ketersediaan, serta upload foto ke Cloudflare R2.
+                Manage your diecast collection, cost and sale prices, availability, and photo uploads to Cloudflare R2.
               </p>
             </div>
 
@@ -770,7 +770,7 @@ export default function AdminPage() {
                 onChange={(e) => setTierFilter(e.target.value)}
                 className="bg-[#12141c] border border-white/[0.08] rounded-xl px-2.5 py-2 text-xs text-slate-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5a1f]/70 focus:border-white/40"
               >
-                <option value="all">Semua tier</option>
+                <option value="all">All tiers</option>
                 <option value="Mainline">Mainline</option>
                 <option value="Silver Series">Silver Series</option>
                 <option value="RLC">RLC</option>
@@ -786,7 +786,7 @@ export default function AdminPage() {
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Cari unit atau seri…"
+                  placeholder="Search vehicles or series…"
                   className="w-full bg-[#12141c] border border-white/[0.08] rounded-xl pl-9 pr-4 py-2 text-xs text-white placeholder-gray-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5a1f]/70 focus:border-white/40"
                 />
               </div>
@@ -799,7 +799,7 @@ export default function AdminPage() {
               <div className="flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-red-500" />
                 <span className="text-xs font-bold text-red-300">
-                  {selectedIds.length} unit dipilih
+                  {selectedIds.length} vehicles selected
                 </span>
               </div>
               <div className="flex items-center gap-2">
@@ -807,26 +807,26 @@ export default function AdminPage() {
                   onClick={() => handleBulkToggleSale(true)}
                   className="bg-emerald-950/60 hover:bg-emerald-900 text-emerald-300 border border-emerald-800/40 text-[11px] font-bold px-3 py-1.5 rounded-lg transition-colors"
                 >
-                  Tandai Dijual
+                  Mark For Sale
                 </button>
                 <button
                   onClick={() => handleBulkToggleSale(false)}
                   className="bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600 text-[11px] font-bold px-3 py-1.5 rounded-lg transition-colors"
                 >
-                  Tandai Arsip
+                  Mark Archived
                 </button>
                 <button
                   onClick={handleBulkDelete}
                   className="bg-red-600 hover:bg-red-700 active:scale-95 text-white text-[11px] font-black px-3.5 py-1.5 rounded-lg flex items-center gap-1.5 transition-all shadow"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
-                  <span>Hapus ({selectedIds.length})</span>
+                  <span>Delete ({selectedIds.length})</span>
                 </button>
                 <button
                   onClick={() => setSelectedIds([])}
                   className="text-xs text-slate-400 hover:text-white px-2 py-1"
                 >
-                  Batal
+                  Cancel
                 </button>
               </div>
             </div>
@@ -852,21 +852,21 @@ export default function AdminPage() {
                       )}
                     </button>
                   </th>
-                  <th className="py-3 px-3">Unit</th>
-                  <th className="py-3 px-3">Seri / Tier</th>
-                  <th className="py-3 px-3">Kondisi</th>
-                  <th className="py-3 px-3">Modal (privat)</th>
-                  <th className="py-3 px-3">Nilai pasar</th>
+                  <th className="py-3 px-3">Vehicle</th>
+                  <th className="py-3 px-3">Series / Tier</th>
+                  <th className="py-3 px-3">Condition</th>
+                  <th className="py-3 px-3">Cost (private)</th>
+                  <th className="py-3 px-3">Market value</th>
                   <th className="py-3 px-3">Margin</th>
-                  <th className="py-3 px-3">Status jual</th>
-                  <th className="py-3 px-3 text-right">Aksi</th>
+                  <th className="py-3 px-3">Sale status</th>
+                  <th className="py-3 px-3 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/[0.04] bg-[#12141c]">
                 {isLoading ? (
                   <tr>
                     <td colSpan={9} className="py-12 text-center text-slate-400 font-mono text-xs">
-                      Memuat inventori…
+                      Loading inventory…
                     </td>
                   </tr>
                 ) : filteredItems.length === 0 ? (
@@ -874,8 +874,8 @@ export default function AdminPage() {
                     <td colSpan={9} className="py-12 text-center">
                       <div className="flex flex-col items-center gap-1.5">
                         <Search className="w-6 h-6 text-slate-500" strokeWidth={1.5} />
-                        <span className="text-sm text-slate-300">Tidak ada unit yang cocok</span>
-                        <span className="text-xs text-slate-500">Coba kata kunci lain atau ganti filter tier.</span>
+                        <span className="text-sm text-slate-300">No matching vehicles</span>
+                        <span className="text-xs text-slate-500">Try another keyword or change the tier filter.</span>
                       </div>
                     </td>
                   </tr>
@@ -974,7 +974,7 @@ export default function AdminPage() {
                                 : 'bg-slate-800/60 text-slate-400 border-slate-700/40 hover:bg-slate-700'
                             }`}
                           >
-                            {item.is_for_sale ? 'Dijual' : 'Arsip'}
+                            {item.is_for_sale ? 'For Sale' : 'Archived'}
                           </button>
                         </td>
 
@@ -985,7 +985,7 @@ export default function AdminPage() {
                             <button
                               onClick={() => setPriceEditingItem(item)}
                               className="p-1.5 rounded-lg bg-emerald-950/40 text-emerald-400 hover:bg-emerald-900/60 transition-colors border border-emerald-800/30"
-                              title="Ubah harga cepat"
+                              title="Quick price edit"
                             >
                               <DollarSign className="w-3.5 h-3.5" />
                             </button>
@@ -997,7 +997,7 @@ export default function AdminPage() {
                                 setShowFormModal(true);
                               }}
                               className="p-1.5 rounded-lg bg-white/[0.06] text-slate-200 hover:bg-white/20 hover:text-white transition-colors"
-                              title="Edit unit"
+                              title="Edit vehicle"
                             >
                               <Edit3 className="w-3.5 h-3.5" />
                             </button>
@@ -1006,7 +1006,7 @@ export default function AdminPage() {
                             <button
                               onClick={() => handleDeleteSingle(item.id, item.name)}
                               className="p-1.5 rounded-lg bg-red-950/30 text-red-400 hover:bg-red-900/50 hover:text-red-200 transition-colors border border-red-900/20"
-                              title="Hapus unit"
+                              title="Delete vehicle"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -1025,10 +1025,10 @@ export default function AdminPage() {
             <div className="p-4 bg-[#14151b] border-t border-[#242735] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
               <div className="flex items-center gap-3">
                 <span className="text-slate-400 font-mono tabular-nums">
-                  Menampilkan {startIndex + 1}-{Math.min(startIndex + itemsPerPage, filteredItems.length)} dari {filteredItems.length} unit
+                  Showing {startIndex + 1}-{Math.min(startIndex + itemsPerPage, filteredItems.length)} of {filteredItems.length} vehicles
                 </span>
                 <div className="flex items-center gap-1.5 bg-[#12141c] px-2.5 py-1 rounded-lg border border-[#242735]">
-                  <span className="text-[10px] text-slate-400 font-mono uppercase">Per hal:</span>
+                  <span className="text-[10px] text-slate-400 font-mono uppercase">Per page:</span>
                   <select
                     value={itemsPerPage}
                     onChange={(e) => setItemsPerPage(Number(e.target.value))}
@@ -1050,7 +1050,7 @@ export default function AdminPage() {
                     className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#1e212b] hover:bg-[#2d3142] text-slate-300 hover:text-white border border-[#2d3142] disabled:opacity-30 disabled:pointer-events-none transition-colors"
                   >
                     <ChevronLeft className="w-3.5 h-3.5" />
-                    <span>Sebelumnya</span>
+                    <span>Previous</span>
                   </button>
 
                   <div className="flex items-center gap-1">
@@ -1091,7 +1091,7 @@ export default function AdminPage() {
                     disabled={validCurrentPage === totalPages}
                     className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#1e212b] hover:bg-[#2d3142] text-slate-300 hover:text-white border border-[#2d3142] disabled:opacity-30 disabled:pointer-events-none transition-colors"
                   >
-                    <span>Berikutnya</span>
+                    <span>Next</span>
                     <ChevronRight className="w-3.5 h-3.5" />
                   </button>
                 </div>
@@ -1321,38 +1321,38 @@ export default function AdminPage() {
                 <div className="flex items-center gap-2">
                   <DollarSign className="w-5 h-5 text-[#ff7a49]" />
                   <h2 className="text-base sm:text-lg font-semibold uppercase text-white tracking-tight">
-                    Harga Pasar
+                    Market Prices
                   </h2>
                   <span className="text-[11px] font-mono font-semibold bg-[#1e212b] text-slate-300 px-2 py-0.5 rounded">
-                    {marketPrices.length} referensi
+                    {marketPrices.length} references
                   </span>
                 </div>
                 <p className="text-xs text-slate-400 mt-1">
-                  Catat harga referensi manual per kode casting. Data ini dipakai sebagai price check di katalog publik.
+                  Log manual reference prices per casting code. These are used for price checks in the public catalog.
                 </p>
               </div>
 
               <form onSubmit={handleAddMarketPrice} className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <label className="flex flex-col gap-1.5">
-                  <span className="text-[11px] font-medium text-slate-400">Kode casting</span>
+                  <span className="text-[11px] font-medium text-slate-400">Casting code</span>
                   <input
                     value={marketCasting}
                     onChange={(e) => setMarketCasting(e.target.value)}
-                    placeholder="mis. RLC-01"
+                    placeholder="e.g. RLC-01"
                     className="bg-[#0b0e14] border border-white/[0.08] rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5a1f]"
                   />
                 </label>
                 <label className="flex flex-col gap-1.5">
-                  <span className="text-[11px] font-medium text-slate-400">Sumber harga</span>
+                  <span className="text-[11px] font-medium text-slate-400">Price source</span>
                   <input
                     value={marketSource}
                     onChange={(e) => setMarketSource(e.target.value)}
-                    placeholder="mis. Tokopedia"
+                    placeholder="e.g. Tokopedia"
                     className="bg-[#0b0e14] border border-white/[0.08] rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5a1f]"
                   />
                 </label>
                 <label className="flex flex-col gap-1.5">
-                  <span className="text-[11px] font-medium text-slate-400">Harga (Rp)</span>
+                  <span className="text-[11px] font-medium text-slate-400">Price (Rp)</span>
                   <input
                     type="number"
                     min="0"
@@ -1363,11 +1363,11 @@ export default function AdminPage() {
                   />
                 </label>
                 <label className="flex flex-col gap-1.5">
-                  <span className="text-[11px] font-medium text-slate-400">Catatan</span>
+                  <span className="text-[11px] font-medium text-slate-400">Note</span>
                   <input
                     value={marketNote}
                     onChange={(e) => setMarketNote(e.target.value)}
-                    placeholder="opsional"
+                    placeholder="optional"
                     className="bg-[#0b0e14] border border-white/[0.08] rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5a1f]"
                   />
                 </label>
@@ -1376,7 +1376,7 @@ export default function AdminPage() {
                   className="sm:col-span-2 inline-flex items-center justify-center gap-1.5 bg-[#ff5a1f] hover:bg-[#ff703d] text-[#0b0e14] font-semibold text-xs px-4 py-2 rounded-lg active:scale-[0.98] transition-colors"
                 >
                   <Plus className="w-3.5 h-3.5" />
-                  Simpan Referensi
+                  Save Reference
                 </button>
               </form>
             </div>
@@ -1385,8 +1385,8 @@ export default function AdminPage() {
               {marketPrices.length === 0 ? (
                 <div className="py-12 text-center flex flex-col items-center gap-1.5">
                   <DollarSign className="w-6 h-6 text-slate-500" />
-                  <span className="text-sm text-slate-300">Belum ada referensi harga</span>
-                  <span className="text-xs text-slate-500">Tambahkan harga pertama lewat form di atas.</span>
+                  <span className="text-sm text-slate-300">No price references yet</span>
+                  <span className="text-xs text-slate-500">Add the first price using the form above.</span>
                 </div>
               ) : (
                 <div className="overflow-x-auto rounded-xl border border-white/[0.08]">
@@ -1394,10 +1394,10 @@ export default function AdminPage() {
                     <thead className="bg-[#0b0e14] text-slate-400 uppercase text-[10px]">
                       <tr>
                         <th className="py-3 px-3">Casting</th>
-                        <th className="py-3 px-3">Sumber</th>
-                        <th className="py-3 px-3">Harga</th>
-                        <th className="py-3 px-3">Dicatat</th>
-                        <th className="py-3 px-3 text-right">Aksi</th>
+                        <th className="py-3 px-3">Source</th>
+                        <th className="py-3 px-3">Price</th>
+                        <th className="py-3 px-3">Recorded</th>
+                        <th className="py-3 px-3 text-right">Actions</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-white/[0.04]">
@@ -1413,7 +1413,7 @@ export default function AdminPage() {
                             <button
                               type="button"
                               onClick={() => handleDeleteMarketPrice(item.id)}
-                              aria-label={`Hapus referensi ${item.casting_code}`}
+                              aria-label={`Delete reference ${item.casting_code}`}
                               className="p-1.5 rounded-lg bg-red-950/30 text-red-400 hover:bg-red-900/50 transition-colors"
                             >
                               <Trash2 className="w-3.5 h-3.5" />

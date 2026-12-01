@@ -61,7 +61,7 @@ export const CollectorProfileView: React.FC = () => {
   }, []);
 
   const handleWhatsAppChat = () => {
-    const url = buildWhatsAppOrderUrl(`Halo ${profile.garageName}, mau tanya seputar koleksi diecast garasi.`);
+    const url = buildWhatsAppOrderUrl(`Hi ${profile.garageName}, I have a question about your diecast collection.`);
     if (!url) {
       setWaNotice(true);
       setTimeout(() => setWaNotice(false), 3000);
@@ -122,11 +122,11 @@ export const CollectorProfileView: React.FC = () => {
                 className="inline-flex items-center gap-2 bg-[#ff5a1f] hover:bg-[#ff703d] text-[#0b0e14] font-semibold text-xs px-3.5 py-2 rounded-lg transition-colors active:scale-[0.98]"
               >
                 <MessageCircle className="w-3.5 h-3.5" strokeWidth={1.75} />
-                <span>Tanya via WhatsApp</span>
+                <span>Ask via WhatsApp</span>
               </button>
             ) : (
               <div className="inline-flex items-center gap-2 bg-white/[0.04] text-slate-400 font-medium text-xs px-3 py-1.5 rounded-lg border border-white/[0.08]">
-                <span>Pemesanan nonaktif (display koleksi)</span>
+                <span>Ordering paused (collection display)</span>
               </div>
             )}
 
@@ -152,13 +152,13 @@ export const CollectorProfileView: React.FC = () => {
               className="inline-flex items-center gap-1.5 text-xs text-[#ff7a49] hover:text-white bg-[#ff5a1f]/10 hover:bg-[#ff5a1f]/20 border border-[#ff5a1f]/25 px-3 py-1.5 rounded-lg transition-colors font-medium"
             >
               <Settings className="w-3.5 h-3.5" strokeWidth={1.5} />
-              <span>Brankas Admin</span>
+              <span>Admin Vault</span>
             </Link>
           </div>
 
           {waNotice && (
             <p className="text-xs text-[#ff7a49] font-mono mt-1">
-              Nomor kontak WhatsApp belum diatur di menu Admin
+              WhatsApp contact number not set in Admin
             </p>
           )}
         </div>
@@ -192,7 +192,7 @@ export const CollectorProfileView: React.FC = () => {
           <div className="flex items-center gap-2">
             <HelpCircle className="w-4 h-4 text-[#ff5a1f]" strokeWidth={1.5} />
             <h2 className="text-sm text-slate-100 font-semibold">
-              Pertanyaan umum & info koleksi
+              FAQs & collection info
             </h2>
           </div>
 
@@ -201,7 +201,7 @@ export const CollectorProfileView: React.FC = () => {
             className="text-xs text-slate-400 hover:text-white font-medium transition-colors flex items-center gap-1"
           >
             <Settings className="w-3.5 h-3.5 text-slate-400" strokeWidth={1.5} />
-            <span className="hidden sm:inline">Edit di Admin</span>
+            <span className="hidden sm:inline">Edit in Admin</span>
           </Link>
         </div>
 

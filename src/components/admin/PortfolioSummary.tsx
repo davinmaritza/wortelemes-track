@@ -22,11 +22,11 @@ export const PortfolioSummary: React.FC<PortfolioSummaryProps> = ({ items }) => 
         <div className="flex items-center gap-2">
           <ShieldCheck className="w-4 h-4 text-[#ff5a1f]" strokeWidth={1.5} />
           <h2 className="font-display text-slate-100 text-sm font-semibold">
-            Ringkasan koleksi garasi
+            Garage collection summary
           </h2>
         </div>
         <span className="text-[11px] bg-white/[0.04] text-slate-400 border border-white/[0.08] px-2 py-0.5 rounded font-mono">
-          Privat
+          Private
         </span>
       </div>
 
@@ -34,17 +34,17 @@ export const PortfolioSummary: React.FC<PortfolioSummaryProps> = ({ items }) => 
         <div className="bg-[#0b0e14] p-3 rounded-lg border border-white/[0.06]">
           <div className="flex items-center gap-1.5 text-slate-400 text-xs mb-1">
             <Package className="w-3.5 h-3.5 text-slate-400" strokeWidth={1.5} />
-            <span>Total koleksi</span>
+            <span>Total collection</span>
           </div>
           <div className="font-display text-slate-100 font-semibold text-lg font-mono tabular-nums">
-            {totalItems} <span className="text-xs font-normal text-slate-400">unit</span>
+            {totalItems} <span className="text-xs font-normal text-slate-400">vehicles</span>
           </div>
         </div>
 
         <div className="bg-[#0b0e14] p-3 rounded-lg border border-white/[0.06]">
           <div className="flex items-center gap-1.5 text-slate-400 text-xs mb-1">
             <DollarSign className="w-3.5 h-3.5 text-slate-400" strokeWidth={1.5} />
-            <span>Total modal</span>
+            <span>Total cost</span>
           </div>
           <div className="font-display text-slate-100 font-semibold text-base sm:text-lg font-mono tabular-nums truncate">
             {formatRupiah(totalModal)}
@@ -54,7 +54,7 @@ export const PortfolioSummary: React.FC<PortfolioSummaryProps> = ({ items }) => 
         <div className="bg-[#0b0e14] p-3 rounded-lg border border-white/[0.06]">
           <div className="flex items-center gap-1.5 text-slate-400 text-xs mb-1">
             <TrendingUp className="w-3.5 h-3.5 text-slate-400" strokeWidth={1.5} />
-            <span>Estimasi nilai jual</span>
+            <span>Estimated sale value</span>
           </div>
           <div className="font-display text-slate-100 font-semibold text-base sm:text-lg font-mono tabular-nums truncate">
             {formatRupiah(totalValuasi)}
@@ -64,7 +64,7 @@ export const PortfolioSummary: React.FC<PortfolioSummaryProps> = ({ items }) => 
         <div className="bg-[#0b0e14] p-3 rounded-lg border border-white/[0.06]">
           <div className="flex items-center gap-1.5 text-slate-400 text-xs mb-1">
             <TrendingUp className="w-3.5 h-3.5 text-emerald-400" strokeWidth={1.5} />
-            <span>Potensi selisih</span>
+            <span>Potential gain</span>
           </div>
           <div className="font-display text-emerald-400 font-semibold text-base sm:text-lg font-mono tabular-nums truncate">
             +{formatRupiah(totalPotentialProfit)}

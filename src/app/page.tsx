@@ -180,10 +180,10 @@ export default function Home() {
     label: string;
     icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
   }[] = [
-    { key: 'garage', label: 'Garasi', icon: Flame },
-    { key: 'discover', label: 'Eksplorasi', icon: Compass },
-    { key: 'news', label: 'Jadwal & Jurnal', icon: Newspaper },
-    { key: 'profile', label: 'Kurator', icon: User },
+    { key: 'garage', label: 'Garage', icon: Flame },
+    { key: 'discover', label: 'Discover', icon: Compass },
+    { key: 'news', label: 'Schedule & Journal', icon: Newspaper },
+    { key: 'profile', label: 'Curator', icon: User },
   ];
 
   const totalUnits = collections.reduce((sum, item) => sum + (item.qty || 1), 0);
@@ -211,7 +211,7 @@ export default function Home() {
               </span>
             </div>
 
-            <nav aria-label="Navigasi utama" className="flex items-center gap-1">
+            <nav aria-label="Main navigation" className="flex items-center gap-1">
               {navItems.map((nav) => {
                 const Icon = nav.icon;
                 const active = currentNav === nav.key;
@@ -266,14 +266,14 @@ export default function Home() {
                     Wortelemes Collections
                   </h1>
                   <p className="text-xs sm:text-sm text-[#0b0e14]/85 font-medium mt-1 max-w-md">
-                    Koleksi diecast 1:64, nilai pasar unit tersedia, dan progres seri dalam satu rak.
+                    1:64 diecasts, market values for available vehicles, and series progress on one shelf.
                   </p>
                 </div>
 
                 <div className="flex flex-wrap items-end gap-6 sm:gap-8">
                   <div>
                     <span className="text-[11px] font-mono uppercase tracking-wider text-[#0b0e14]/75 block">
-                      Unit
+                      Vehicles
                     </span>
                     <span className="font-display text-xl sm:text-2xl font-bold text-[#0b0e14] tabular-nums">
                       {totalUnits}
@@ -297,7 +297,7 @@ export default function Home() {
                   </div>
                   <div>
                     <span className="text-[11px] font-mono uppercase tracking-wider text-[#0b0e14]/75 block">
-                      Siap Order
+                      Ready to Order
                     </span>
                     <span className="font-display text-xl sm:text-2xl font-bold text-[#0b0e14] tabular-nums">
                       {forSaleCount}
@@ -305,7 +305,7 @@ export default function Home() {
                   </div>
                   <div>
                     <span className="text-[11px] font-mono uppercase tracking-wider text-[#0b0e14]/75 block">
-                      Nilai Siap Jual
+                      For-Sale Value
                     </span>
                     <span className="font-display text-xl sm:text-2xl font-bold text-[#0b0e14] tabular-nums">
                       {formatRupiah(totalCatalogValue)}
@@ -344,7 +344,7 @@ export default function Home() {
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Cari nama, seri, casting, atau warna"
+                  placeholder="Search name, series, casting, or color"
                   className="w-full bg-[#131822] border border-white/[0.08] focus:border-[#ff5a1f]/60 rounded-lg pl-10 pr-4 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none transition-colors"
                 />
               </div>
@@ -354,10 +354,10 @@ export default function Home() {
                   <select
                     value={selectedTier}
                     onChange={(e) => setSelectedTier(e.target.value)}
-                    aria-label="Filter kategori"
+                    aria-label="Filter by category"
                     className="appearance-none bg-[#131822] border border-white/[0.08] hover:border-white/[0.18] rounded-lg pl-3 pr-8 py-2 text-xs text-slate-200 focus:outline-none cursor-pointer font-medium"
                   >
-                    <option value="all">Semua jenis</option>
+                    <option value="all">All types</option>
                     <option value="RLC">Red Line Club (RLC)</option>
                     <option value="Silver Series">Silver Series</option>
                     <option value="Mainline">Mainline</option>
@@ -371,13 +371,13 @@ export default function Home() {
                   <select
                     value={selectedSort}
                     onChange={(e) => setSelectedSort(e.target.value as typeof selectedSort)}
-                    aria-label="Urutkan koleksi"
+                    aria-label="Sort collection"
                     className="appearance-none bg-[#131822] border border-white/[0.08] hover:border-white/[0.18] rounded-lg pl-3 pr-8 py-2 text-xs text-slate-200 focus:outline-none cursor-pointer font-medium"
                   >
-                    <option value="newest">Terbaru</option>
-                    <option value="price-asc">Harga terendah</option>
-                    <option value="price-desc">Harga tertinggi</option>
-                    <option value="name-asc">Nama (A-Z)</option>
+                    <option value="newest">Newest</option>
+                    <option value="price-asc">Lowest price</option>
+                    <option value="price-desc">Highest price</option>
+                    <option value="name-asc">Name (A-Z)</option>
                   </select>
                   <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" strokeWidth={1.5} />
                 </div>
@@ -391,7 +391,7 @@ export default function Home() {
                       : 'bg-[#131822] text-slate-300 hover:text-white border-white/[0.08]'
                   }`}
                 >
-                  {filterForSaleOnly ? 'Siap dijual saja' : 'Siap dijual'}
+                  {filterForSaleOnly ? 'For sale only' : 'For sale'}
                 </button>
 
                 <Link
@@ -399,7 +399,7 @@ export default function Home() {
                   className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#ff5a1f] hover:bg-[#ff703d] active:scale-[0.98] text-[#0b0e14] font-semibold text-xs transition-colors whitespace-nowrap"
                 >
                   <Plus className="w-3.5 h-3.5" strokeWidth={2} />
-                  <span>Kelola unit</span>
+                  <span>Manage vehicles</span>
                 </Link>
               </div>
             </div>
@@ -409,9 +409,9 @@ export default function Home() {
               <div className="flex items-center gap-1.5">
                 {(
                   [
-                    { key: 'Vehicles', label: 'Koleksi' },
-                    { key: 'Series', label: 'Progres seri' },
-                    { key: 'Lists', label: 'Favorit' },
+                    { key: 'Vehicles', label: 'Collection' },
+                    { key: 'Series', label: 'Series progress' },
+                    { key: 'Lists', label: 'Favorites' },
                   ] as const
                 ).map((tab) => (
                   <button
@@ -436,23 +436,23 @@ export default function Home() {
                     onClick={() => setSearchQuery('')}
                     className="text-xs text-[#ff7a49] hover:underline"
                   >
-                    Reset pencarian
+                    Reset search
                   </button>
                 )}
 
                 <span className="text-xs font-mono text-slate-400 tabular-nums">
-                  {sortedItems.length} unit
+                  {sortedItems.length} vehicles
                 </span>
 
                 {garageSubTab !== 'Series' && (
                   <div className="flex items-center gap-2">
                     {sortedItems.length > 0 && (
                       <div className="flex items-center gap-1.5 bg-[#131822] px-2.5 py-1 rounded-lg border border-white/[0.08]">
-                        <span className="text-[11px] font-mono text-slate-500">Per hal</span>
+                        <span className="text-[11px] font-mono text-slate-500">Per page</span>
                         <select
                           value={itemsPerPage}
                           onChange={(e) => setItemsPerPage(Number(e.target.value))}
-                          aria-label="Jumlah unit per halaman"
+                          aria-label="Vehicles per page"
                           className="bg-transparent text-slate-100 font-mono text-xs focus:outline-none cursor-pointer"
                         >
                           <option value={10} className="bg-[#131822] text-white">10</option>
@@ -467,7 +467,7 @@ export default function Home() {
                       <button
                         type="button"
                         onClick={() => setViewMode('grid')}
-                        aria-label="Tampilan Grid"
+                        aria-label="Grid view"
                         className={`p-1.5 rounded-md transition-colors ${
                           viewMode === 'grid'
                             ? 'bg-[#1a2130] text-white'
@@ -479,7 +479,7 @@ export default function Home() {
                       <button
                         type="button"
                         onClick={() => setViewMode('list')}
-                        aria-label="Tampilan List"
+                        aria-label="List view"
                         className={`p-1.5 rounded-md transition-colors ${
                           viewMode === 'list'
                             ? 'bg-[#1a2130] text-white'
@@ -524,7 +524,7 @@ export default function Home() {
                 {sortedItems.length === 0 ? (
                   <div className="py-20 text-center text-slate-500 flex flex-col items-center gap-2.5 bg-[#131822] rounded-xl border border-white/[0.08]">
                     <LayoutGrid className="w-8 h-8 text-slate-600" strokeWidth={1.5} />
-                    <p className="text-xs text-slate-400">Tidak ada unit yang sesuai dengan filter</p>
+                    <p className="text-xs text-slate-400">No vehicles match the filters</p>
                   </div>
                 ) : (
                   <>
@@ -555,7 +555,7 @@ export default function Home() {
                     {totalPages > 1 && (
                       <div className="mt-8 pt-4 border-t border-white/[0.06] flex flex-col sm:flex-row items-center justify-between gap-3">
                         <span className="text-xs font-mono text-slate-400 tabular-nums">
-                          Menampilkan {startIndex + 1}-{Math.min(startIndex + itemsPerPage, sortedItems.length)} dari {sortedItems.length} unit
+                          Showing {startIndex + 1}-{Math.min(startIndex + itemsPerPage, sortedItems.length)} of {sortedItems.length} vehicles
                         </span>
 
                         <div className="flex items-center gap-1.5">
@@ -566,7 +566,7 @@ export default function Home() {
                             className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-[#131822] hover:bg-[#1a2130] text-slate-300 hover:text-white border border-white/[0.08] disabled:opacity-30 disabled:pointer-events-none transition-colors"
                           >
                             <ChevronLeft className="w-3.5 h-3.5" strokeWidth={1.5} />
-                            <span>Sebelumnya</span>
+                            <span>Previous</span>
                           </button>
 
                           <div className="flex items-center gap-1">
@@ -606,7 +606,7 @@ export default function Home() {
                             disabled={validCurrentPage === totalPages}
                             className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-[#131822] hover:bg-[#1a2130] text-slate-300 hover:text-white border border-white/[0.08] disabled:opacity-30 disabled:pointer-events-none transition-colors"
                           >
-                            <span>Berikutnya</span>
+                            <span>Next</span>
                             <ChevronRight className="w-3.5 h-3.5" strokeWidth={1.5} />
                           </button>
                         </div>

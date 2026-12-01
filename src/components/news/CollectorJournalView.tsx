@@ -38,10 +38,10 @@ export const CollectorJournalView: React.FC = () => {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-slate-100">
-              Jadwal Rilis & Catatan Garasi
+              Release Schedule & Garage Notes
             </h1>
             <p className="text-xs sm:text-sm text-slate-400 mt-1 max-w-xl">
-              Jadwal drop Hot Wheels, referensi casting, dan panduan perawatan diecast.
+              Hot Wheels drop dates, casting references, and diecast care guides.
             </p>
           </div>
 
@@ -50,7 +50,7 @@ export const CollectorJournalView: React.FC = () => {
             className="self-start sm:self-auto inline-flex items-center gap-1.5 text-xs text-slate-200 hover:text-white bg-[#131822] hover:bg-[#1a2130] border border-white/[0.08] px-3 py-2 rounded-lg transition-colors font-medium whitespace-nowrap"
           >
             <Settings className="w-3.5 h-3.5 text-[#ff5a1f]" strokeWidth={1.5} />
-            <span>Kelola artikel</span>
+            <span>Manage articles</span>
           </Link>
         </div>
       </div>
@@ -61,17 +61,17 @@ export const CollectorJournalView: React.FC = () => {
           <div className="flex items-center gap-2">
             <Calendar className="w-4 h-4 text-[#ff5a1f]" strokeWidth={1.5} />
             <h2 className="text-sm text-slate-100 font-semibold">
-              Jadwal drop & restock mendatang
+              Upcoming drops & restocks
             </h2>
           </div>
           <span className="text-xs font-mono text-slate-400 tabular-nums">
-            {upcomingDrops.length} terjadwal
+            {upcomingDrops.length} scheduled
           </span>
         </div>
 
         {upcomingDrops.length === 0 ? (
           <div className="py-8 text-center text-slate-500 text-xs">
-            Belum ada jadwal drop yang diinput
+            No drops scheduled yet
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -120,16 +120,16 @@ export const CollectorJournalView: React.FC = () => {
         <div className="flex items-center justify-between">
           <h2 className="text-sm text-slate-100 font-semibold flex items-center gap-2">
             <Newspaper className="w-4 h-4 text-[#ff5a1f]" strokeWidth={1.5} />
-            Catatan & artikel kolektor
+            Collector notes & articles
           </h2>
           <span className="text-xs text-slate-400 font-mono tabular-nums">
-            {articles.length} artikel
+            {articles.length} articles
           </span>
         </div>
 
         {articles.length === 0 ? (
           <div className="py-10 text-center text-slate-500 bg-[#131822] rounded-xl border border-white/[0.08] text-xs">
-            Belum ada artikel yang dipublikasikan
+            No articles published yet
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -159,7 +159,7 @@ export const CollectorJournalView: React.FC = () => {
                 <div className="pt-3 border-t border-white/[0.06] flex items-center justify-between text-xs text-slate-400">
                   <span className="font-mono text-[11px] text-slate-500">{art.date}</span>
                   <span className="text-slate-200 font-medium flex items-center gap-1 text-xs group-hover:text-[#ff7a49] transition-colors">
-                    <span>Baca catatan</span>
+                    <span>Read note</span>
                     <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={1.5} />
                   </span>
                 </div>
@@ -185,7 +185,7 @@ export const CollectorJournalView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setSelectedArticle(null)}
-                aria-label="Tutup artikel"
+                aria-label="Close article"
                 className="w-8 h-8 rounded-lg bg-[#1a2130] hover:bg-[#232d40] flex items-center justify-center text-slate-300 hover:text-white transition-colors"
               >
                 <X className="w-4 h-4" strokeWidth={1.5} />
@@ -198,7 +198,7 @@ export const CollectorJournalView: React.FC = () => {
               </h1>
 
               <div className="flex items-center gap-2 text-xs text-slate-500 font-mono pb-2 border-b border-white/[0.06]">
-                <span>Terbit: {selectedArticle.date}</span>
+                <span>Published: {selectedArticle.date}</span>
                 <span>·</span>
                 <span>#{selectedArticle.tag}</span>
               </div>
@@ -214,14 +214,14 @@ export const CollectorJournalView: React.FC = () => {
 
             <div className="mt-8 pt-4 border-t border-white/[0.08] flex items-center justify-between">
               <span className="text-[11px] text-slate-500 font-mono">
-                Arsip Jurnal Wortelemes
+                Wortelemes Journal Archive
               </span>
               <button
                 type="button"
                 onClick={() => setSelectedArticle(null)}
                 className="text-xs font-semibold px-4 py-2 rounded-lg bg-[#ff5a1f] hover:bg-[#ff703d] text-[#0b0e14] transition-colors"
               >
-                Tutup
+                Close
               </button>
             </div>
           </div>

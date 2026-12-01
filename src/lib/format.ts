@@ -12,7 +12,7 @@ export function formatRupiah(val: number): string {
 }
 
 /**
- * Bangun URL WhatsApp dengan pesan terformat; kembalikan null jika nomor belum diatur.
+ * Build a WhatsApp URL with a formatted message; return null when no number is configured.
  */
 export function buildWhatsAppOrderUrl(message: string): string | null {
   const phone = getStoredWhatsAppNumber().replace(/[^0-9]/g, '');

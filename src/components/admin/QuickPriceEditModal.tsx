@@ -71,10 +71,10 @@ const QuickPriceEditModalContent: React.FC<{
         </div>
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-          {/* Input Modal Beli */}
+          {/* Cost input */}
           <div>
             <label className="text-[10px] font-semibold uppercase text-slate-300 block mb-1">
-              Harga modal (privat)
+              Cost (private)
             </label>
             <div className="relative">
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs font-mono">
@@ -92,10 +92,10 @@ const QuickPriceEditModalContent: React.FC<{
             </div>
           </div>
 
-          {/* Input Harga Jual Pasaran */}
+          {/* Market sell price input */}
           <div>
             <label className="text-[10px] font-semibold uppercase text-emerald-400 block mb-1">
-              Harga pasar (publik)
+              Market price (public)
             </label>
             <div className="relative">
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs font-mono">
@@ -135,13 +135,13 @@ const QuickPriceEditModalContent: React.FC<{
               onClick={onClose}
               className="flex-1 bg-white/[0.04] hover:bg-white/[0.08] text-slate-300 font-medium py-2 rounded-xl text-xs transition-colors border border-white/10"
             >
-              Batal
+              Cancel
             </button>
             <button
               type="submit"
               className="flex-1 bg-white hover:bg-neutral-200 active:scale-95 text-black font-semibold py-2 rounded-xl text-xs uppercase tracking-wider transition-all shadow-md"
             >
-              Simpan harga
+              Save price
             </button>
           </div>
         </form>

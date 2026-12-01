@@ -64,10 +64,10 @@ export const DiscoverView: React.FC<DiscoverViewProps> = ({
   const paginatedCars = filteredCars.slice(startIndex, startIndex + itemsPerPage);
 
   const categoryTabs = [
-    { key: 'all' as const, label: `Semua arsip (${cars.length})` },
-    { key: 'rlc' as const, label: `Brankas RLC (${rlcCars.length})` },
+    { key: 'all' as const, label: `All archive (${cars.length})` },
+    { key: 'rlc' as const, label: `RLC Vault (${rlcCars.length})` },
     { key: 'sth' as const, label: `STH / Chase (${sthCars.length})` },
-    { key: 'forsale' as const, label: `Tersedia (${forSaleCars.length})` },
+    { key: 'forsale' as const, label: `Available (${forSaleCars.length})` },
   ];
 
   return (
@@ -75,10 +75,10 @@ export const DiscoverView: React.FC<DiscoverViewProps> = ({
       <div className="flex flex-col gap-4 pt-1">
         <div>
           <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-slate-100">
-            Arsip Eksplorasi
+            Discovery Archive
           </h1>
           <p className="text-xs sm:text-sm text-slate-400 mt-1 max-w-xl">
-            Koleksi eksklusif Red Line Club, Super Treasure Hunt, dan unit siap order dari garasi Wortelemes.
+            Exclusive Red Line Club, Super Treasure Hunt, and ready-to-order vehicles from the Wortelemes garage.
           </p>
         </div>
 
@@ -106,7 +106,7 @@ export const DiscoverView: React.FC<DiscoverViewProps> = ({
           type="text"
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          placeholder="Cari nama, seri, casting, atau warna"
+          placeholder="Search name, series, casting, or color"
           className="w-full bg-[#131822] border border-white/[0.08] focus:border-[#ff5a1f]/60 rounded-lg pl-10 pr-4 py-2.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none transition-colors"
         />
       </div>
@@ -121,10 +121,10 @@ export const DiscoverView: React.FC<DiscoverViewProps> = ({
             <div className="flex flex-col gap-2.5 max-w-lg z-10">
               <div className="flex items-center gap-2.5">
                 <span className="text-[11px] font-mono text-[#ff7a49] bg-[#ff5a1f]/15 border border-[#ff5a1f]/30 px-2 py-0.5 rounded">
-                  Unit sorotan
+                  Spotlight vehicle
                 </span>
                 <span className="text-slate-400 text-xs font-mono tabular-nums">
-                  Seri {spotlightCar.release_year} · #{spotlightCar.segment_number || 1}
+                  Series {spotlightCar.release_year} · #{spotlightCar.segment_number || 1}
                 </span>
               </div>
 
@@ -133,7 +133,7 @@ export const DiscoverView: React.FC<DiscoverViewProps> = ({
               </h2>
 
               <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
-                Kemasan tersegel pabrik dengan blister utuh, detail tampo presisi, dan status kurasi garasi Wortelemes.
+                Factory-sealed packaging with an intact blister, precise tampo details, and Wortelemes garage-curated status.
               </p>
 
               <div className="pt-2 flex items-center gap-3">
@@ -141,7 +141,7 @@ export const DiscoverView: React.FC<DiscoverViewProps> = ({
                   {formatRupiah(spotlightCar.sell_price)}
                 </span>
                 <span className="inline-flex items-center gap-1.5 text-xs text-[#0b0e14] bg-[#ff5a1f] group-hover:bg-[#ff703d] px-3.5 py-1.5 rounded-lg font-semibold transition-colors">
-                  <span>Lihat spesifikasi</span>
+                  <span>View specs</span>
                   <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={1.75} />
                 </span>
               </div>
@@ -165,23 +165,23 @@ export const DiscoverView: React.FC<DiscoverViewProps> = ({
         <div className="flex items-center justify-between pb-2 border-b border-white/[0.06]">
           <h2 className="text-xs font-mono text-slate-300 font-medium">
             {searchTerm
-              ? `Hasil pencarian (${filteredCars.length})`
+              ? `Search results (${filteredCars.length})`
               : activeCategory === 'rlc'
-              ? 'Brankas Red Line Club'
+              ? 'Red Line Club Vault'
               : activeCategory === 'sth'
               ? 'Super Treasure Hunt & Chase'
               : activeCategory === 'forsale'
-              ? 'Unit siap order'
-              : 'Katalog lengkap'}
+              ? 'Ready-to-order vehicles'
+              : 'Full catalog'}
           </h2>
           <div className="flex items-center gap-3">
             {filteredCars.length > 0 && (
               <div className="flex items-center gap-1.5 bg-[#131822] px-2.5 py-1 rounded-lg border border-white/[0.08]">
-                <span className="text-[11px] font-mono text-slate-500">Per hal</span>
+                <span className="text-[11px] font-mono text-slate-500">Per page</span>
                 <select
                   value={itemsPerPage}
                   onChange={(e) => setItemsPerPage(Number(e.target.value))}
-                  aria-label="Jumlah model per halaman"
+                  aria-label="Models per page"
                   className="bg-transparent text-slate-100 font-mono text-xs focus:outline-none cursor-pointer"
                 >
                   <option value={10} className="bg-[#131822] text-white">10</option>
@@ -191,14 +191,14 @@ export const DiscoverView: React.FC<DiscoverViewProps> = ({
               </div>
             )}
             <span className="text-xs text-slate-500 font-mono tabular-nums">
-              {filteredCars.length} model
+              {filteredCars.length} models
             </span>
           </div>
         </div>
 
         {filteredCars.length === 0 ? (
           <div className="py-20 text-center text-slate-500 flex flex-col items-center gap-2 bg-[#131822] rounded-xl border border-white/[0.08]">
-            <p className="text-xs font-mono">Tidak ada unit yang cocok di arsip</p>
+            <p className="text-xs font-mono">No matching vehicles in the archive</p>
           </div>
         ) : (
           <>
@@ -222,7 +222,7 @@ export const DiscoverView: React.FC<DiscoverViewProps> = ({
             {totalPages > 1 && (
               <div className="mt-8 pt-4 border-t border-white/[0.06] flex flex-col sm:flex-row items-center justify-between gap-3">
                 <span className="text-xs font-mono text-slate-400 tabular-nums">
-                  Menampilkan {startIndex + 1}-{Math.min(startIndex + itemsPerPage, filteredCars.length)} dari {filteredCars.length} model
+                  Showing {startIndex + 1}-{Math.min(startIndex + itemsPerPage, filteredCars.length)} of {filteredCars.length} models
                 </span>
 
                 <div className="flex items-center gap-1.5">
@@ -233,7 +233,7 @@ export const DiscoverView: React.FC<DiscoverViewProps> = ({
                     className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-[#131822] hover:bg-[#1a2130] text-slate-300 hover:text-white border border-white/[0.08] disabled:opacity-30 disabled:pointer-events-none transition-colors"
                   >
                     <ChevronLeft className="w-3.5 h-3.5" strokeWidth={1.5} />
-                    <span>Sebelumnya</span>
+                    <span>Previous</span>
                   </button>
 
                   <div className="flex items-center gap-1">
@@ -273,7 +273,7 @@ export const DiscoverView: React.FC<DiscoverViewProps> = ({
                     disabled={validCurrentPage === totalPages}
                     className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-[#131822] hover:bg-[#1a2130] text-slate-300 hover:text-white border border-white/[0.08] disabled:opacity-30 disabled:pointer-events-none transition-colors"
                   >
-                    <span>Berikutnya</span>
+                    <span>Next</span>
                     <ChevronRight className="w-3.5 h-3.5" strokeWidth={1.5} />
                   </button>
                 </div>

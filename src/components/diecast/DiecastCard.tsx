@@ -63,7 +63,7 @@ export const DiecastCard: React.FC<DiecastCardProps> = ({
 
   const handleWhatsAppClick = (e: React.MouseEvent) => {
     e.stopPropagation();
-    const text = `Halo Wortelemes, saya tertarik dengan unit *${item.name}* (${item.release_year}) harga *${formatRupiah(item.sell_price)}*. Apakah masih tersedia?`;
+    const text = `Hi Wortelemes, I'm interested in *${item.name}* (${item.release_year}) at *${formatRupiah(item.sell_price)}*. Is it still available?`;
     const url = buildWhatsAppOrderUrl(text);
     if (!url) {
       setWaNotice(true);
@@ -84,7 +84,7 @@ export const DiecastCard: React.FC<DiecastCardProps> = ({
         <button
           type="button"
           onClick={handleOpenDetail}
-          aria-label={`Lihat detail ${item.name}`}
+          aria-label={`View details for ${item.name}`}
           className="relative w-24 sm:w-28 aspect-[16/10] rounded-lg diecast-studio-bay shrink-0 overflow-hidden flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5a1f]"
         >
           {item.image_url ? (
@@ -97,7 +97,7 @@ export const DiecastCard: React.FC<DiecastCardProps> = ({
               unoptimized
             />
           ) : (
-            <span className="text-[11px] text-slate-500 font-mono">Tanpa foto</span>
+            <span className="text-[11px] text-slate-500 font-mono">No photo</span>
           )}
         </button>
 
@@ -110,7 +110,7 @@ export const DiecastCard: React.FC<DiecastCardProps> = ({
                   : 'bg-white/[0.04] text-slate-400 border-white/[0.08]'
               }`}
             >
-              {item.is_for_sale ? 'Tersedia' : 'Koleksi'}
+              {item.is_for_sale ? 'Available' : 'Collection'}
             </span>
             <span
               className={`text-[11px] font-mono px-1.5 py-0.5 rounded border ${
@@ -153,12 +153,12 @@ export const DiecastCard: React.FC<DiecastCardProps> = ({
             </span>
             {item.is_for_sale && !isOrderActive && (
               <span className="text-[10px] font-mono text-slate-400 block">
-                {igUrl ? 'Order via Instagram' : 'Belum bisa order'}
+                {igUrl ? 'Order via Instagram' : 'Order unavailable'}
               </span>
             )}
             {marketSummary && (
               <span className="text-[10px] font-mono text-slate-400 block">
-                Pasar {formatRupiah(marketSummary.min)}–{formatRupiah(marketSummary.max)}
+                Market {formatRupiah(marketSummary.min)}–{formatRupiah(marketSummary.max)}
               </span>
             )}
             {item.segment_number > 0 && (
@@ -172,7 +172,7 @@ export const DiecastCard: React.FC<DiecastCardProps> = ({
               e.stopPropagation();
               onToggleFavorite?.(item.id);
             }}
-            aria-label={item.is_favorite ? 'Hapus dari favorit' : 'Tambah ke favorit'}
+            aria-label={item.is_favorite ? 'Remove from favorites' : 'Add to favorites'}
             className={`w-8 h-8 rounded-lg flex items-center justify-center border transition-colors active:scale-[0.98] ${
               item.is_favorite
                 ? 'bg-[#ff5a1f]/15 text-[#ff5a1f] border-[#ff5a1f]/35'
@@ -189,7 +189,7 @@ export const DiecastCard: React.FC<DiecastCardProps> = ({
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-950/90 hover:bg-emerald-900 text-emerald-300 border border-emerald-700/40 text-xs font-medium transition-colors active:scale-[0.98]"
             >
               <MessageCircle className="w-3.5 h-3.5" strokeWidth={1.5} />
-              <span className="hidden md:inline">Tanya</span>
+              <span className="hidden md:inline">Ask</span>
             </button>
           ) : (
             <div className="flex items-center gap-1.5 shrink-0">
@@ -199,7 +199,7 @@ export const DiecastCard: React.FC<DiecastCardProps> = ({
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={(e) => e.stopPropagation()}
-                  aria-label="Tanya via Instagram"
+                  aria-label="Ask via Instagram"
                   className="w-8 h-8 rounded-lg bg-[#1a2130] border border-white/[0.08] flex items-center justify-center text-slate-400 hover:text-white transition-colors"
                 >
                   <AtSign className="w-4 h-4" strokeWidth={1.5} />
@@ -208,7 +208,7 @@ export const DiecastCard: React.FC<DiecastCardProps> = ({
               <button
                 type="button"
                 onClick={handleOpenDetail}
-                aria-label={`Lihat detail ${item.name}`}
+                aria-label={`View details for ${item.name}`}
                 className="w-8 h-8 rounded-lg bg-[#1a2130] border border-white/[0.08] flex items-center justify-center text-slate-400 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5a1f] active:scale-[0.98]"
               >
                 <ArrowUpRight className="w-4 h-4" strokeWidth={1.5} />
@@ -241,7 +241,7 @@ export const DiecastCard: React.FC<DiecastCardProps> = ({
                 : 'bg-white/[0.03] text-slate-400 border-white/[0.07]'
             }`}
           >
-            {item.is_for_sale ? 'Tersedia' : 'Koleksi'}
+            {item.is_for_sale ? 'Available' : 'Collection'}
           </span>
         </div>
 
@@ -251,13 +251,13 @@ export const DiecastCard: React.FC<DiecastCardProps> = ({
             e.stopPropagation();
             onToggleFavorite?.(item.id);
           }}
-          aria-label={item.is_favorite ? 'Hapus dari favorit' : 'Tambah ke favorit'}
+          aria-label={item.is_favorite ? 'Remove from favorites' : 'Add to favorites'}
           className={`w-6 h-6 rounded-md flex items-center justify-center border transition-colors shrink-0 ${
             item.is_favorite
               ? 'bg-[#ff5a1f]/15 text-[#ff5a1f] border-[#ff5a1f]/35'
               : 'bg-white/[0.03] text-slate-500 border-white/[0.08] hover:text-white'
           }`}
-          title="Favorit"
+          title="Favorite"
         >
           <Star className={`w-3.5 h-3.5 ${item.is_favorite ? 'fill-[#ff5a1f]' : ''}`} strokeWidth={1.5} />
         </button>
@@ -267,7 +267,7 @@ export const DiecastCard: React.FC<DiecastCardProps> = ({
       <button
         type="button"
         onClick={handleOpenDetail}
-        aria-label={`Lihat detail ${item.name}`}
+        aria-label={`View details for ${item.name}`}
         className="relative w-full aspect-[16/10] rounded-lg flex items-center justify-center overflow-hidden diecast-studio-bay focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5a1f]"
       >
         {item.image_url ? (
@@ -280,7 +280,7 @@ export const DiecastCard: React.FC<DiecastCardProps> = ({
             unoptimized
           />
         ) : (
-          <span className="text-[11px] text-slate-500 font-mono">Tanpa foto</span>
+          <span className="text-[11px] text-slate-500 font-mono">No photo</span>
         )}
       </button>
 
@@ -310,19 +310,19 @@ export const DiecastCard: React.FC<DiecastCardProps> = ({
         <div className="pt-2 border-t border-white/[0.06] flex items-end justify-between gap-2">
           <div className="min-w-0">
             <span className="text-[10px] font-mono text-slate-400 block leading-none mb-1">
-              Estimasi
+              Estimate
             </span>
             <span className="text-xs font-mono font-semibold text-slate-100 tabular-nums truncate block">
               {item.is_for_sale ? formatRupiah(item.sell_price) : 'Display'}
             </span>
             {item.is_for_sale && !isOrderActive && (
               <span className="text-[10px] font-mono text-slate-400 block mt-0.5">
-                {igUrl ? 'Order via Instagram' : 'Belum bisa order'}
+                {igUrl ? 'Order via Instagram' : 'Order unavailable'}
               </span>
             )}
             {marketSummary && (
               <span className="text-[10px] font-mono text-slate-400 block mt-0.5">
-                Pasar {formatRupiah(marketSummary.min)}–{formatRupiah(marketSummary.max)}
+                Market {formatRupiah(marketSummary.min)}–{formatRupiah(marketSummary.max)}
               </span>
             )}
           </div>
@@ -335,7 +335,7 @@ export const DiecastCard: React.FC<DiecastCardProps> = ({
                 className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-emerald-950/90 hover:bg-emerald-900 text-emerald-300 border border-emerald-700/40 text-[11px] font-medium transition-colors active:scale-[0.98] shrink-0"
               >
                 <MessageCircle className="w-3 h-3" strokeWidth={1.5} />
-                <span>Tanya</span>
+                <span>Ask</span>
               </button>
             ) : (
               <div className="flex items-center gap-1 shrink-0">
@@ -345,7 +345,7 @@ export const DiecastCard: React.FC<DiecastCardProps> = ({
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={(e) => e.stopPropagation()}
-                    aria-label="Tanya via Instagram"
+                    aria-label="Ask via Instagram"
                     className="w-6 h-6 rounded-md bg-[#1a2130] border border-white/[0.08] flex items-center justify-center text-slate-400 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5a1f]"
                   >
                     <AtSign className="w-3.5 h-3.5" strokeWidth={1.5} />
@@ -354,28 +354,28 @@ export const DiecastCard: React.FC<DiecastCardProps> = ({
                 <button
                   type="button"
                   onClick={handleOpenDetail}
-                  aria-label={`Lihat detail ${item.name}`}
+                  aria-label={`View details for ${item.name}`}
                   className="inline-flex items-center gap-0.5 text-[11px] text-slate-300 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5a1f] rounded active:scale-[0.98]"
                 >
-                  <span>Detail</span>
+                  <span>Details</span>
                   <ArrowUpRight className="w-3 h-3" strokeWidth={1.5} />
                 </button>
               </div>
             )
           ) : (
-            <span className="text-[11px] text-slate-500 font-mono shrink-0">Arsip</span>
+            <span className="text-[11px] text-slate-500 font-mono shrink-0">Archived</span>
           )}
         </div>
 
         {waNotice && (
           <p className="text-[11px] text-[#ff7a49] font-mono">
-            Nomor WA belum diatur di Admin
+            WhatsApp number not set in Admin
           </p>
         )}
 
         {isAdmin && item.buy_price !== undefined && (
           <div className="flex items-center justify-between text-[11px] bg-red-950/30 px-2 py-0.5 rounded text-red-300 border border-red-900/30">
-            <span className="font-mono text-red-400">Modal</span>
+            <span className="font-mono text-red-400">Cost</span>
             <span className="font-mono font-medium tabular-nums">{formatRupiah(item.buy_price)}</span>
           </div>
         )}

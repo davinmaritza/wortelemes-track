@@ -50,7 +50,7 @@ export const CarDetailView: React.FC<CarDetailViewProps> = ({
   }, [syncContact]);
 
   const handleWhatsAppOrder = () => {
-    const text = `Halo Wortelemes, mau tanya unit diecast *${car.name}* (${car.release_year}, ${car.tier_badge || '1:64'}) harga *${formatRupiah(car.sell_price)}*. Apakah masih tersedia?`;
+    const text = `Hi Wortelemes, I'd like to ask about *${car.name}* (${car.release_year}, ${car.tier_badge || '1:64'}) at *${formatRupiah(car.sell_price)}*. Is it still available?`;
     const url = buildWhatsAppOrderUrl(text);
     if (!url) {
       setWaNotice(true);
@@ -71,15 +71,15 @@ export const CarDetailView: React.FC<CarDetailViewProps> = ({
   };
 
   const specTiles = [
-    { label: 'Tahun rilis', value: String(car.release_year), mono: true },
-    { label: 'Seri / kategori', value: car.tier_badge || 'Mainline', mono: false },
-    { label: 'Kondisi kemasan', value: car.condition || 'Carded / Mint', mono: false },
-    { label: 'Warna casting', value: car.color || '-', mono: false },
+    { label: 'Release year', value: String(car.release_year), mono: true },
+    { label: 'Series / category', value: car.tier_badge || 'Mainline', mono: false },
+    { label: 'Package condition', value: car.condition || 'Carded / Mint', mono: false },
+    { label: 'Casting color', value: car.color || '-', mono: false },
     ...(car.segment_number > 0
-      ? [{ label: 'Nomor seri', value: `#${car.segment_number}`, mono: true }]
+      ? [{ label: 'Serial number', value: `#${car.segment_number}`, mono: true }]
       : []),
     ...(car.casting_code
-      ? [{ label: 'Kode SKU', value: car.casting_code, mono: true }]
+      ? [{ label: 'SKU code', value: car.casting_code, mono: true }]
       : []),
   ];
 
@@ -93,7 +93,7 @@ export const CarDetailView: React.FC<CarDetailViewProps> = ({
           className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#131822] hover:bg-[#1a2130] border border-white/[0.08] text-slate-300 hover:text-white transition-colors text-xs font-medium active:scale-[0.98]"
         >
           <ChevronLeft className="w-4 h-4" strokeWidth={1.5} />
-          <span>Kembali</span>
+          <span>Back</span>
         </button>
 
         <h2 className="font-display text-xs sm:text-sm font-medium max-w-[200px] sm:max-w-md truncate text-center text-slate-300">
@@ -104,13 +104,13 @@ export const CarDetailView: React.FC<CarDetailViewProps> = ({
           <button
             type="button"
             onClick={() => onToggleFavorite?.(car.id)}
-            aria-label={car.is_favorite ? 'Hapus dari favorit' : 'Tambah ke favorit'}
+            aria-label={car.is_favorite ? 'Remove from favorites' : 'Add to favorites'}
             className={`w-8 h-8 rounded-lg flex items-center justify-center border transition-colors ${
               car.is_favorite
                 ? 'bg-[#ff5a1f]/15 text-[#ff5a1f] border-[#ff5a1f]/35'
                 : 'bg-[#131822] border-white/[0.08] text-slate-400 hover:text-white'
             }`}
-            title="Favorit"
+            title="Favorite"
           >
             <Star className={`w-4 h-4 ${car.is_favorite ? 'fill-[#ff5a1f]' : ''}`} strokeWidth={1.5} />
           </button>
@@ -118,9 +118,9 @@ export const CarDetailView: React.FC<CarDetailViewProps> = ({
           <button
             type="button"
             onClick={handleShare}
-            aria-label="Bagikan unit"
+            aria-label="Share vehicle"
             className="w-8 h-8 rounded-lg bg-[#131822] border border-white/[0.08] flex items-center justify-center text-slate-400 hover:text-white transition-colors"
-            title={copiedNotice ? 'Tautan disalin' : 'Bagikan'}
+            title={copiedNotice ? 'Link copied' : 'Share'}
           >
             <Share2 className="w-4 h-4" strokeWidth={1.5} />
           </button>
@@ -142,12 +142,12 @@ export const CarDetailView: React.FC<CarDetailViewProps> = ({
                 unoptimized
               />
             ) : (
-              <span className="text-slate-500 font-mono text-xs">Belum ada foto</span>
+              <span className="text-slate-500 font-mono text-xs">No photo yet</span>
             )}
           </div>
 
           <p className="mt-2.5 text-xs font-mono text-slate-400">
-            Dokumentasi unit garasi Wortelemes ({car.scale || '1:64'})
+            Wortelemes garage vehicle documentation ({car.scale || '1:64'})
           </p>
         </div>
 
@@ -162,7 +162,7 @@ export const CarDetailView: React.FC<CarDetailViewProps> = ({
                     : 'bg-white/[0.04] text-slate-300 border-white/[0.08]'
                 }`}
               >
-                {car.is_for_sale ? 'Tersedia' : 'Koleksi pribadi'}
+                {car.is_for_sale ? 'Available' : 'Private collection'}
               </span>
               {car.tier_badge && (
                 <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-[#ff5a1f]/15 text-[#ff7a49] border border-[#ff5a1f]/30">
@@ -170,7 +170,7 @@ export const CarDetailView: React.FC<CarDetailViewProps> = ({
                 </span>
               )}
               <span className="text-xs font-mono text-slate-400">
-                Skala {car.scale || '1:64'}
+                Scale {car.scale || '1:64'}
               </span>
             </div>
 
@@ -202,21 +202,21 @@ export const CarDetailView: React.FC<CarDetailViewProps> = ({
           <div className="p-4 rounded-xl bg-[#131822] border border-white/[0.08] flex items-center justify-between gap-4">
             <div>
               <span className="text-[11px] font-mono text-slate-400 block mb-0.5">
-                Estimasi harga pasar
+                Estimated market price
               </span>
               <span className="font-display text-2xl font-semibold text-white tabular-nums">
                 {formatRupiah(car.sell_price)}
               </span>
               <span className="block text-xs text-slate-400 mt-0.5">
                 {car.is_for_sale
-                  ? `Stok ${car.qty || 1} unit, siap kirim packing aman`
-                  : 'Koleksi pribadi (tidak dijual)'}
+                  ? `${car.qty || 1} in stock, ships in secure packaging`
+                  : 'Private collection (not for sale)'}
               </span>
             </div>
 
             {isAdmin && car.buy_price !== undefined && (
               <div className="text-right bg-red-950/30 px-3 py-1.5 rounded-lg border border-red-900/30">
-                <span className="text-[10px] text-red-400 block font-mono">Modal privat</span>
+                <span className="text-[10px] text-red-400 block font-mono">Private cost</span>
                 <span className="text-xs font-semibold text-red-300 font-mono tabular-nums">
                   {formatRupiah(car.buy_price)}
                 </span>
@@ -228,10 +228,10 @@ export const CarDetailView: React.FC<CarDetailViewProps> = ({
             <div className="flex items-center justify-between gap-3 mb-3">
               <div>
                 <span className="text-[11px] font-mono text-slate-400 block">
-                  Referensi harga pasar
+                  Market price references
                 </span>
                 <span className="text-xs text-slate-500">
-                  {car.casting_code ? `Kode casting ${car.casting_code}` : 'Tanpa kode casting'}
+                  {car.casting_code ? `Casting code ${car.casting_code}` : 'No casting code'}
                 </span>
               </div>
               {marketSummary && (
@@ -243,7 +243,7 @@ export const CarDetailView: React.FC<CarDetailViewProps> = ({
 
             {!marketSummary ? (
               <p className="text-xs text-slate-500">
-                Belum ada referensi harga untuk casting ini.
+                No price references for this casting yet.
               </p>
             ) : (
               <div className="flex flex-col gap-2">
@@ -261,7 +261,7 @@ export const CarDetailView: React.FC<CarDetailViewProps> = ({
                     </div>
                   ))}
                 <span className="text-[10px] font-mono text-slate-500">
-                  {marketSummary.count} sumber · rata-rata {formatRupiah(marketSummary.average)}
+                  {marketSummary.count} sources · average {formatRupiah(marketSummary.average)}
                 </span>
               </div>
             )}
@@ -269,7 +269,7 @@ export const CarDetailView: React.FC<CarDetailViewProps> = ({
 
           {waNotice && (
             <p className="text-xs text-[#ff7a49] font-mono">
-              Nomor kontak WhatsApp belum diatur di menu Admin
+              WhatsApp contact number not set in Admin
             </p>
           )}
 
@@ -283,7 +283,7 @@ export const CarDetailView: React.FC<CarDetailViewProps> = ({
                   className="w-full bg-[#ff5a1f] hover:bg-[#ff703d] active:scale-[0.98] text-[#0b0e14] rounded-lg py-3 px-6 font-semibold text-sm flex items-center justify-center gap-2 transition-colors"
                 >
                   <MessageCircle className="w-4 h-4" strokeWidth={1.75} />
-                  <span>Tanya / Order via WhatsApp</span>
+                  <span>Ask / Order via WhatsApp</span>
                 </button>
               ) : (
                 <button
@@ -292,19 +292,19 @@ export const CarDetailView: React.FC<CarDetailViewProps> = ({
                   className="w-full bg-[#131822] hover:bg-[#1a2130] text-slate-200 rounded-lg py-3 px-6 font-medium text-xs flex items-center justify-center gap-2 border border-white/[0.1] transition-colors"
                 >
                   <MessageCircle className="w-4 h-4 text-slate-400" strokeWidth={1.5} />
-                  <span>Tanya Info Koleksi</span>
+                  <span>Ask About Collection</span>
                 </button>
               )
             ) : (
               <div className="w-full bg-[#131822] border border-white/[0.08] rounded-xl p-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                 <div className="text-left w-full sm:w-auto">
                   <p className="text-xs font-semibold text-slate-100">
-                    {car.is_for_sale ? 'Order via WhatsApp belum aktif' : 'Unit koleksi pribadi'}
+                    {car.is_for_sale ? 'WhatsApp ordering unavailable' : 'Private collection vehicle'}
                   </p>
                   <p className="text-[11px] text-slate-400 mt-0.5">
                     {car.is_for_sale
-                      ? 'Hubungi kami via Instagram untuk tanya ketersediaan dan cara order.'
-                      : 'Unit ini tidak dijual. Untuk info koleksi, hubungi kami via Instagram.'}
+                      ? 'Contact us on Instagram to ask about availability and ordering.'
+                      : 'This vehicle is not for sale. For collection details, contact us on Instagram.'}
                   </p>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
@@ -316,7 +316,7 @@ export const CarDetailView: React.FC<CarDetailViewProps> = ({
                       className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0b0e14] bg-[#ff5a1f] hover:bg-[#ff703d] px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors"
                     >
                       <AtSign className="w-3.5 h-3.5" strokeWidth={1.75} />
-                      <span>Tanya via Instagram</span>
+                      <span>Ask via Instagram</span>
                     </a>
                   )}
                   {isAdmin && (
@@ -324,7 +324,7 @@ export const CarDetailView: React.FC<CarDetailViewProps> = ({
                       href="/admin"
                       className="text-xs font-semibold text-slate-300 hover:text-white bg-[#1a2130] border border-white/[0.1] px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors"
                     >
-                      Atur kontak
+                      Manage contacts
                     </Link>
                   )}
                 </div>

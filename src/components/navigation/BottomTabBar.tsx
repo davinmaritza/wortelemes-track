@@ -12,15 +12,15 @@ interface BottomTabBarProps {
 
 export const BottomTabBar: React.FC<BottomTabBarProps> = ({ activeTab, onChangeTab }) => {
   const tabs: { key: AppNavTab; label: string; icon: React.ComponentType<{ className?: string; strokeWidth?: number }> }[] = [
-    { key: 'garage', label: 'Garasi', icon: Flame },
-    { key: 'discover', label: 'Eksplor', icon: Compass },
-    { key: 'news', label: 'Rilis', icon: Newspaper },
-    { key: 'profile', label: 'Kurator', icon: User },
+    { key: 'garage', label: 'Garage', icon: Flame },
+    { key: 'discover', label: 'Discover', icon: Compass },
+    { key: 'news', label: 'Releases', icon: Newspaper },
+    { key: 'profile', label: 'Curator', icon: User },
   ];
 
   return (
     <nav
-      aria-label="Navigasi utama mobile"
+      aria-label="Mobile main navigation"
       className="md:hidden fixed bottom-3 left-4 right-4 z-40 max-w-sm mx-auto bg-[#131822]/95 backdrop-blur-xl border border-white/10 shadow-[0_20px_40px_rgba(0,0,0,0.75)] flex items-center justify-between p-1.5 rounded-xl"
     >
       {tabs.map((tab) => {

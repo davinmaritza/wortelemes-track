@@ -28,8 +28,8 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Wortelemes Collections - Garasi & Katalog Diecast 1:64",
-  description: "Koleksi diecast, nilai pasar, progres seri, dan katalog garasi Wortelemes dalam satu rak.",
+  title: "Wortelemes Collections - Garage & 1:64 Diecast Catalog",
+  description: "1:64 diecasts, market values, series progress, and the Wortelemes garage catalog on one shelf.",
   icons: {
     icon: "/icon.png",
     shortcut: "/favicon.ico",
@@ -40,7 +40,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
-      lang="id"
+      lang="en"
       className={`${spaceGrotesk.variable} ${barlowCondensed.variable} ${plusJakarta.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-[#0b0e14] text-[#f1f5f9]">{children}</body>

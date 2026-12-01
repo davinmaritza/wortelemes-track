@@ -79,7 +79,7 @@ export const DropFormModal: React.FC<DropFormModalProps> = ({
               <PlusCircle className="w-4 h-4 text-white" />
             )}
             <h2 className="text-white font-semibold text-sm uppercase tracking-wider">
-              {isEditing ? 'Edit jadwal rilis' : 'Tambah jadwal rilis'}
+              {isEditing ? 'Edit release schedule' : 'Add release schedule'}
             </h2>
           </div>
           <button
@@ -94,14 +94,14 @@ export const DropFormModal: React.FC<DropFormModalProps> = ({
         <form onSubmit={handleSubmit} className="mt-4 flex flex-col gap-3">
           <div>
             <label className="text-[11px] font-semibold text-slate-300 block mb-1">
-              Model unit / nama rilis *
+              Vehicle model / release name *
             </label>
             <input
               type="text"
               required
               value={model}
               onChange={(e) => setModel(e.target.value)}
-              placeholder="mis. 1993 McLaren F1 (RLC Exclusive)"
+              placeholder="e.g. 1993 McLaren F1 (RLC Exclusive)"
               className="w-full bg-[#161822] border border-white/[0.08] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5a1f]/70 focus:border-white/40"
               autoFocus
             />
@@ -109,14 +109,14 @@ export const DropFormModal: React.FC<DropFormModalProps> = ({
 
           <div>
             <label className="text-[11px] font-semibold text-slate-300 block mb-1">
-              Seri / lini *
+              Series / line *
             </label>
             <input
               type="text"
               required
               value={series}
               onChange={(e) => setSeries(e.target.value)}
-              placeholder="mis. Red Line Club, Silver Series"
+              placeholder="e.g. Red Line Club, Silver Series"
               className="w-full bg-[#161822] border border-white/[0.08] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5a1f]/70 focus:border-white/40"
             />
           </div>
@@ -124,26 +124,26 @@ export const DropFormModal: React.FC<DropFormModalProps> = ({
           <div className="grid grid-cols-2 gap-2">
             <div>
               <label className="text-[11px] font-semibold text-slate-300 block mb-1">
-                Label tanggal rilis
+                Release date label
               </label>
               <input
                 type="text"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                placeholder="mis. Nov 18"
+                placeholder="e.g. Nov 18"
                 className="w-full bg-[#161822] border border-white/[0.08] rounded-xl px-3 py-2 text-xs text-white font-mono"
               />
             </div>
 
             <div>
               <label className="text-[11px] font-semibold text-slate-300 block mb-1">
-                Tag bulan
+                Month tag
               </label>
               <input
                 type="text"
                 value={month}
                 onChange={(e) => setMonth(e.target.value)}
-                placeholder="mis. NOV 2026"
+                placeholder="e.g. NOV 2026"
                 className="w-full bg-[#161822] border border-white/[0.08] rounded-xl px-3 py-2 text-xs text-white font-mono uppercase"
               />
             </div>
@@ -151,17 +151,17 @@ export const DropFormModal: React.FC<DropFormModalProps> = ({
 
           <div>
             <label className="text-[11px] font-semibold text-slate-300 block mb-1">
-              Status rilis
+              Release status
             </label>
             <select
               value={status}
               onChange={(e) => setStatus(e.target.value)}
               className="w-full bg-[#161822] border border-white/[0.08] rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5a1f]/70 focus:border-white/40"
             >
-              <option value="Upcoming">Akan datang</option>
-              <option value="Confirmed">Terkonfirmasi</option>
-              <option value="Live">Berlangsung</option>
-              <option value="Sold Out">Habis</option>
+              <option value="Upcoming">Upcoming</option>
+              <option value="Confirmed">Confirmed</option>
+              <option value="Live">Live</option>
+              <option value="Sold Out">Sold Out</option>
             </select>
           </div>
 
@@ -171,13 +171,13 @@ export const DropFormModal: React.FC<DropFormModalProps> = ({
               onClick={onClose}
               className="flex-1 bg-white/[0.04] hover:bg-white/[0.08] text-slate-300 font-medium py-2.5 rounded-xl text-xs transition-colors border border-white/10"
             >
-              Batal
+              Cancel
             </button>
             <button
               type="submit"
               className="flex-1 bg-white hover:bg-neutral-200 active:scale-95 text-black font-semibold py-2.5 rounded-xl text-xs uppercase tracking-wider transition-all shadow-md"
             >
-              {isEditing ? 'Simpan jadwal' : 'Tambah jadwal'}
+              {isEditing ? 'Save schedule' : 'Add schedule'}
             </button>
           </div>
         </form>

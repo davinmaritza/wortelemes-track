@@ -90,7 +90,7 @@ export const SeriesSection: React.FC<SeriesSectionProps> = ({
                   <span className="text-[10px] font-mono text-slate-600">#{slotNumber}</span>
                 </div>
                 <span className="text-[10px] font-mono text-slate-600 truncate">
-                  {slotNumber}. Kosong
+                  {slotNumber}. Empty
                 </span>
               </div>
             );
@@ -131,11 +131,11 @@ export const SeriesSection: React.FC<SeriesSectionProps> = ({
         {isComplete ? (
           <span className="inline-flex items-center gap-1 text-emerald-400 font-medium">
             <Check className="w-3.5 h-3.5" strokeWidth={1.5} />
-            <span>Seri lengkap</span>
+            <span>Series complete</span>
           </span>
         ) : (
           <span className="text-slate-400">
-            Kurang {missingCount} unit untuk melengkapi set
+            {missingCount} more vehicles to complete the set
           </span>
         )}
         {series.pantone_code && (
