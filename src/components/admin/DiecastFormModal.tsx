@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { CollectionItem, Series } from '@/types/diecast';
-import { Search, Loader2, X, PlusCircle, Check, Edit2, Upload, Camera, Image as ImageIcon } from 'lucide-react';
+import { Search, Loader2, X, PlusCircle, Edit2, Upload, Image as ImageIcon } from 'lucide-react';
 import Image from 'next/image';
 
 interface DiecastFormModalProps {
@@ -69,9 +69,9 @@ export const DiecastFormModal: React.FC<DiecastFormModalProps> = ({
       }
 
       setImageUrl(data.url);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Upload error:', err);
-      setUploadError(err.message || 'Image upload failed');
+      setUploadError(err instanceof Error ? err.message || 'Image upload failed' : 'Image upload failed');
     } finally {
       setIsUploading(false);
       if (fileInputRef.current) {
@@ -82,7 +82,10 @@ export const DiecastFormModal: React.FC<DiecastFormModalProps> = ({
 
   // Populate form when itemToEdit changes
   useEffect(() => {
-    if (itemToEdit) {
+    let active = true;
+    queueMicrotask(() => {
+      if (!active) return;
+      if (itemToEdit) {
       setName(itemToEdit.name);
       setSeriesId(itemToEdit.series_id || seriesList[0]?.id || '');
       setReleaseYear(itemToEdit.release_year);
@@ -90,7 +93,7 @@ export const DiecastFormModal: React.FC<DiecastFormModalProps> = ({
       setColor(itemToEdit.color);
       setTierBadge(itemToEdit.tier_badge);
       setCondition(itemToEdit.condition);
-      setBuyPrice(itemToEdit.buy_price ?? 45000);
+      setBuyPrice(itemToEdit.buy_price ?? 0);
       setSellPrice(itemToEdit.sell_price);
       setQty(itemToEdit.qty);
       setImageUrl(itemToEdit.image_url);
@@ -104,15 +107,19 @@ export const DiecastFormModal: React.FC<DiecastFormModalProps> = ({
       setColor('');
       setTierBadge('Mainline');
       setCondition('Carded / Mint');
-      setBuyPrice(45000);
-      setSellPrice(75000);
+      setBuyPrice(0);
+      setSellPrice(0);
       setQty(1);
-      setImageUrl('/cars/erikenstein_rod.png');
-      setIsForSale(true);
+      setImageUrl('');
+      setIsForSale(false);
       setNotes('');
-    }
-    setWikiResults([]);
-    setWikiQuery('');
+      }
+      setWikiResults([]);
+      setWikiQuery('');
+    });
+    return () => {
+      active = false;
+    };
   }, [itemToEdit, isOpen, seriesList]);
 
   if (!isOpen) return null;

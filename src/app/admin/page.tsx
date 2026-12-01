@@ -37,20 +37,13 @@ import {
   ChevronLeft,
   ChevronRight,
   DollarSign,
-  TrendingUp,
   Package,
-  Eye,
-  EyeOff,
-  Star,
   ExternalLink,
   CheckSquare,
   Square,
   RotateCcw,
-  SlidersHorizontal,
   Newspaper,
   Calendar,
-  Sparkles,
-  BookOpen,
   Clock,
   FileText,
   User,
@@ -58,6 +51,7 @@ import {
 
 export default function AdminPage() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [authChecked, setAuthChecked] = useState(false);
   const [pinInput, setPinInput] = useState('');
   const [pinError, setPinError] = useState(false);
 
@@ -105,7 +99,10 @@ export default function AdminPage() {
 
   useEffect(() => {
     let active = true;
-    setIsWaOrderActive(isWhatsAppOrderActive());
+    // Read the external store after the effect body to avoid a cascading render.
+    queueMicrotask(() => {
+      if (active) setIsWaOrderActive(isWhatsAppOrderActive());
+    });
 
     const load = async () => {
       try {
@@ -191,14 +188,48 @@ export default function AdminPage() {
     setIsWaOrderActive(nextState);
   };
 
-  const handleVerifyPin = (e: React.FormEvent) => {
+  React.useEffect(() => {
+    let active = true;
+    fetch('/api/auth', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : { authenticated: false }))
+      .then((data) => {
+        if (!active) return;
+        setIsAuthenticated(Boolean(data.authenticated));
+        setAuthChecked(true);
+      })
+      .catch(() => {
+        if (active) setAuthChecked(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleVerifyPin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (pinInput === '1234' || pinInput === '0000') {
+    try {
+      const res = await fetch('/api/auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pin: pinInput }),
+      });
+      if (!res.ok) {
+        setPinError(true);
+        return;
+      }
       setIsAuthenticated(true);
       setPinError(false);
       setPinInput('');
-    } else {
+    } catch {
       setPinError(true);
+    }
+  };
+
+  const handleSignOut = async () => {
+    try {
+      await fetch('/api/auth', { method: 'DELETE' });
+    } finally {
+      setIsAuthenticated(false);
     }
   };
 
@@ -319,10 +350,6 @@ export default function AdminPage() {
     return matchesSearch && matchesTier;
   });
 
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [searchQuery, tierFilter, itemsPerPage]);
-
   const totalPages = Math.max(1, Math.ceil(filteredItems.length / itemsPerPage));
   const validCurrentPage = Math.min(currentPage, totalPages);
   const startIndex = (validCurrentPage - 1) * itemsPerPage;
@@ -382,6 +409,14 @@ export default function AdminPage() {
     setCollections(updated);
     persistInventory(updated, changed);
   };
+
+  if (!authChecked) {
+    return (
+      <main className="min-h-[100dvh] bg-[#0b0e14] text-slate-400 flex items-center justify-center font-mono text-xs">
+        Memeriksa sesi…
+      </main>
+    );
+  }
 
   // RENDER: LOGIN PIN FORM JIKA BELUM TERVERIFIKASI
   if (!isAuthenticated) {
@@ -542,7 +577,7 @@ export default function AdminPage() {
           </Link>
 
           <button
-            onClick={() => setIsAuthenticated(false)}
+            onClick={handleSignOut}
             className="flex items-center gap-1 text-xs text-slate-400 hover:text-red-400 bg-white/[0.02] hover:bg-red-950/20 border border-white/[0.06] hover:border-red-900/30 px-3 py-2 rounded-xl transition-colors font-medium"
           >
             <Unlock className="w-3.5 h-3.5" />

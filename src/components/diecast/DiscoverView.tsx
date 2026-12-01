@@ -58,10 +58,6 @@ export const DiscoverView: React.FC<DiscoverViewProps> = ({
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [itemsPerPage, setItemsPerPage] = useState<number>(10);
 
-  React.useEffect(() => {
-    setCurrentPage(1);
-  }, [searchTerm, activeCategory, itemsPerPage]);
-
   const totalPages = Math.max(1, Math.ceil(filteredCars.length / itemsPerPage));
   const validCurrentPage = Math.min(currentPage, totalPages);
   const startIndex = (validCurrentPage - 1) * itemsPerPage;
@@ -211,8 +207,6 @@ export const DiscoverView: React.FC<DiscoverViewProps> = ({
                 <StaggerCard
                   key={item.id}
                   index={idx}
-                  onClick={() => onSelectCar(item)}
-                  className="cursor-pointer"
                 >
                   <DiecastCard
                     item={item}

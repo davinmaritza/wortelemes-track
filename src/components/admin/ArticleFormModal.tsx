@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { ArticleItem } from '@/types/diecast';
-import { X, Newspaper, Edit3, PlusCircle } from 'lucide-react';
+import { X, Edit3, PlusCircle } from 'lucide-react';
 
 interface ArticleFormModalProps {
   isOpen: boolean;
@@ -28,7 +28,10 @@ export const ArticleFormModal: React.FC<ArticleFormModalProps> = ({
   const [content, setContent] = useState('');
 
   useEffect(() => {
-    if (articleToEdit) {
+    let active = true;
+    queueMicrotask(() => {
+      if (!active) return;
+      if (articleToEdit) {
       setTitle(articleToEdit.title);
       setCategory(articleToEdit.category);
       setTag(articleToEdit.tag);
@@ -49,7 +52,11 @@ export const ArticleFormModal: React.FC<ArticleFormModalProps> = ({
       setReadTime('3 min read');
       setExcerpt('');
       setContent('');
-    }
+      }
+    });
+    return () => {
+      active = false;
+    };
   }, [articleToEdit, isOpen]);
 
   if (!isOpen) return null;

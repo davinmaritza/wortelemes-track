@@ -1,10 +1,36 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase/server';
-import { CollectionItem } from '@/types/diecast';
+import { isAdminRequest } from '@/lib/auth';
+import { CollectionItem, Series } from '@/types/diecast';
+
+type CollectionRow = {
+  id: string;
+  series_id: string | null;
+  series: Series | null;
+  name: string;
+  casting_code: string | null;
+  release_year: number;
+  segment_number: number;
+  color: string;
+  scale: string;
+  condition: string;
+  tier_badge: string;
+  sell_price: number | string;
+  buy_price: number | string | null;
+  qty: number;
+  is_for_sale: boolean;
+  is_favorite: boolean;
+  image_url: string;
+  wiki_url: string | null;
+  notes: string | null;
+  created_at?: string;
+  updated_at?: string;
+};
 
 // GET /api/inventory - Retrieve all diecast collections
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
+    const isAdmin = isAdminRequest(req);
     if (!supabaseAdmin) {
       return NextResponse.json({ success: true, data: [], source: 'unconfigured' });
     }
@@ -23,10 +49,10 @@ export async function GET() {
       return NextResponse.json({ success: true, data: [], error: error.message, source: 'error' });
     }
 
-    // Format fields to match CollectionItem type
-    const items: CollectionItem[] = (data || []).map((row: any) => ({
+    // Private fields are included only for an authenticated admin request.
+    const items: CollectionItem[] = ((data || []) as CollectionRow[]).map((row) => ({
       id: row.id,
-      series_id: row.series_id,
+      series_id: row.series_id || undefined,
       series: row.series || undefined,
       name: row.name,
       casting_code: row.casting_code || undefined,
@@ -37,19 +63,23 @@ export async function GET() {
       condition: row.condition,
       tier_badge: row.tier_badge,
       sell_price: Number(row.sell_price) || 0,
-      buy_price: row.buy_price !== null ? Number(row.buy_price) : undefined,
       qty: Number(row.qty) || 1,
       is_for_sale: Boolean(row.is_for_sale),
       is_favorite: Boolean(row.is_favorite),
       image_url: row.image_url,
-      wiki_url: row.wiki_url || undefined,
-      notes: row.notes || undefined,
-      created_at: row.created_at,
-      updated_at: row.updated_at,
+      ...(isAdmin
+        ? {
+            buy_price: row.buy_price !== null ? Number(row.buy_price) : undefined,
+            wiki_url: row.wiki_url || undefined,
+            notes: row.notes || undefined,
+            created_at: row.created_at,
+            updated_at: row.updated_at,
+          }
+        : {}),
     }));
 
     return NextResponse.json({ success: true, data: items, source: 'supabase' });
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('Unexpected error in GET /api/inventory:', err);
     return NextResponse.json({ success: true, data: [], source: 'error' });
   }
@@ -58,6 +88,9 @@ export async function GET() {
 // POST /api/inventory - Upsert one or multiple diecast items
 export async function POST(req: NextRequest) {
   try {
+    if (!isAdminRequest(req)) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
     if (!supabaseAdmin) {
       return NextResponse.json({ error: 'Database client not configured' }, { status: 503 });
     }
@@ -108,15 +141,18 @@ export async function POST(req: NextRequest) {
     }
 
     return NextResponse.json({ success: true, count: data?.length || 0, data });
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('Error handling POST /api/inventory:', err);
-    return NextResponse.json({ error: err?.message || 'Failed to upsert item' }, { status: 500 });
+    return NextResponse.json({ error: err instanceof Error ? err.message || 'Failed to upsert item' : 'Failed to upsert item' }, { status: 500 });
   }
 }
 
 // DELETE /api/inventory?id=xyz - Remove an item
 export async function DELETE(req: NextRequest) {
   try {
+    if (!isAdminRequest(req)) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
     if (!supabaseAdmin) {
       return NextResponse.json({ error: 'Database client not configured' }, { status: 503 });
     }
@@ -139,8 +175,8 @@ export async function DELETE(req: NextRequest) {
     }
 
     return NextResponse.json({ success: true, deletedId: id });
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('Error handling DELETE /api/inventory:', err);
-    return NextResponse.json({ error: err?.message || 'Failed to delete item' }, { status: 500 });
+    return NextResponse.json({ error: err instanceof Error ? err.message || 'Failed to delete item' : 'Failed to delete item' }, { status: 500 });
   }
 }

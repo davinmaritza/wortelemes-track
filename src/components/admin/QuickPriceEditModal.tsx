@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { CollectionItem } from '@/types/diecast';
-import { Check, X, DollarSign } from 'lucide-react';
+import { X, DollarSign } from 'lucide-react';
 
 interface QuickPriceEditModalProps {
   isOpen: boolean;

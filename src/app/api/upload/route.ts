@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import path from 'path';
 import fs from 'fs';
 import { r2Client, uploadToR2 } from '@/lib/r2';
+import { isAdminRequest } from '@/lib/auth';
 
 // Strict security invariants for image uploads
 const ALLOWED_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg', '.webp', '.gif']);
@@ -15,6 +16,10 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB
 
 export async function POST(req: NextRequest) {
   try {
+    if (!isAdminRequest(req)) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
     const formData = await req.formData();
     const file = formData.get('file') as File | null;
 
@@ -86,8 +91,8 @@ export async function POST(req: NextRequest) {
           filename: uniqueFilename,
           storage: 'cloudflare-r2',
         });
-      } catch (r2Error: any) {
-        console.error('Cloudflare R2 upload error, falling back:', r2Error?.message);
+      } catch (r2Error: unknown) {
+        console.error('Cloudflare R2 upload error, falling back:', r2Error instanceof Error ? r2Error.message : r2Error);
       }
     }
 
@@ -107,8 +112,8 @@ export async function POST(req: NextRequest) {
         filename: uniqueFilename,
         storage: 'local-filesystem',
       });
-    } catch (fsError: any) {
-      console.warn('Filesystem write unavailable, using base64 data URI fallback:', fsError?.message);
+    } catch (fsError: unknown) {
+      console.warn('Filesystem write unavailable, using base64 data URI fallback:', fsError instanceof Error ? fsError.message : fsError);
       const base64Data = buffer.toString('base64');
       const dataUri = `data:${mimeType};base64,${base64Data}`;
 
@@ -119,10 +124,10 @@ export async function POST(req: NextRequest) {
         storage: 'inline-data-uri',
       });
     }
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Error handling upload:', error);
     return NextResponse.json(
-      { error: error?.message || 'Failed to process image' },
+      { error: error instanceof Error ? error.message || 'Failed to process image' : 'Failed to process image' },
       { status: 500 }
     );
   }

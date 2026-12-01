@@ -39,7 +39,10 @@ export const CollectorProfileView: React.FC = () => {
   const [waNotice, setWaNotice] = useState(false);
 
   useEffect(() => {
-    setProfile(getStoredProfile());
+    let active = true;
+    queueMicrotask(() => {
+      if (active) setProfile(getStoredProfile());
+    });
 
     const handleProfileUpdate = (e: Event) => {
       const customEvent = e as CustomEvent<CollectorProfile>;
@@ -51,7 +54,10 @@ export const CollectorProfileView: React.FC = () => {
     };
 
     window.addEventListener('collector-profile-updated', handleProfileUpdate);
-    return () => window.removeEventListener('collector-profile-updated', handleProfileUpdate);
+    return () => {
+      active = false;
+      window.removeEventListener('collector-profile-updated', handleProfileUpdate);
+    };
   }, []);
 
   const handleWhatsAppChat = () => {

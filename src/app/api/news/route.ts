@@ -1,6 +1,27 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase/server';
+import { isAdminRequest } from '@/lib/auth';
 import { ArticleItem, UpcomingDropItem } from '@/types/diecast';
+
+type ArticleRow = {
+  id: string;
+  category: string;
+  title: string;
+  excerpt: string | null;
+  content: string | null;
+  date: string | null;
+  read_time: string | null;
+  tag: string | null;
+};
+
+type DropRow = {
+  id: string;
+  month: string;
+  date: string;
+  model: string;
+  series: string | null;
+  status: string | null;
+};
 
 // GET /api/news - Retrieve articles and drops
 export async function GET() {
@@ -19,7 +40,7 @@ export async function GET() {
       supabaseAdmin.from('upcoming_drops').select('*').order('created_at', { ascending: true }),
     ]);
 
-    const articles: ArticleItem[] = (articlesRes.data || []).map((r: any) => ({
+    const articles: ArticleItem[] = ((articlesRes.data || []) as ArticleRow[]).map((r) => ({
           id: r.id,
           category: r.category,
           title: r.title,
@@ -30,7 +51,7 @@ export async function GET() {
           tag: r.tag || 'News',
         }));
 
-    const drops: UpcomingDropItem[] = (dropsRes.data || []).map((r: any) => ({
+    const drops: UpcomingDropItem[] = ((dropsRes.data || []) as DropRow[]).map((r) => ({
           id: r.id,
           month: r.month,
           date: r.date,
@@ -45,7 +66,7 @@ export async function GET() {
       drops,
       source: 'supabase',
     });
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('Error in GET /api/news:', err);
     return NextResponse.json({
       success: true,
@@ -59,6 +80,9 @@ export async function GET() {
 // POST /api/news - Upsert article or drop
 export async function POST(req: NextRequest) {
   try {
+    if (!isAdminRequest(req)) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
     if (!supabaseAdmin) {
       return NextResponse.json({ error: 'Database client not configured' }, { status: 503 });
     }
@@ -107,15 +131,18 @@ export async function POST(req: NextRequest) {
     }
 
     return NextResponse.json({ error: 'Invalid type parameter (expected article or drop)' }, { status: 400 });
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('Error handling POST /api/news:', err);
-    return NextResponse.json({ error: err?.message || 'Failed to update news' }, { status: 500 });
+    return NextResponse.json({ error: err instanceof Error ? err.message || 'Failed to update news' : 'Failed to update news' }, { status: 500 });
   }
 }
 
 // DELETE /api/news?type=article&id=xyz
 export async function DELETE(req: NextRequest) {
   try {
+    if (!isAdminRequest(req)) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
     if (!supabaseAdmin) {
       return NextResponse.json({ error: 'Database client not configured' }, { status: 503 });
     }
@@ -134,8 +161,8 @@ export async function DELETE(req: NextRequest) {
     if (error) throw error;
 
     return NextResponse.json({ success: true, deletedId: id, type });
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('Error handling DELETE /api/news:', err);
-    return NextResponse.json({ error: err?.message || 'Failed to delete' }, { status: 500 });
+    return NextResponse.json({ error: err instanceof Error ? err.message || 'Failed to delete' : 'Failed to delete' }, { status: 500 });
   }
 }

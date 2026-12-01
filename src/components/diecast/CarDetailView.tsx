@@ -34,9 +34,15 @@ export const CarDetailView: React.FC<CarDetailViewProps> = ({
   }, []);
 
   useEffect(() => {
-    syncContact();
+    let active = true;
+    queueMicrotask(() => {
+      if (active) syncContact();
+    });
     window.addEventListener('collector-profile-updated', syncContact);
-    return () => window.removeEventListener('collector-profile-updated', syncContact);
+    return () => {
+      active = false;
+      window.removeEventListener('collector-profile-updated', syncContact);
+    };
   }, [syncContact]);
 
   const handleWhatsAppOrder = () => {

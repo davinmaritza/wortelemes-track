@@ -13,8 +13,12 @@ export const CollectorJournalView: React.FC = () => {
   const [selectedArticle, setSelectedArticle] = useState<ArticleItem | null>(null);
 
   useEffect(() => {
-    setArticles(getStoredArticles());
-    setUpcomingDrops(getStoredDrops());
+    let active = true;
+    queueMicrotask(() => {
+      if (!active) return;
+      setArticles(getStoredArticles());
+      setUpcomingDrops(getStoredDrops());
+    });
 
     const handleUpdate = () => {
       setArticles(getStoredArticles());
@@ -22,7 +26,10 @@ export const CollectorJournalView: React.FC = () => {
     };
 
     window.addEventListener('journal-data-updated', handleUpdate);
-    return () => window.removeEventListener('journal-data-updated', handleUpdate);
+    return () => {
+      active = false;
+      window.removeEventListener('journal-data-updated', handleUpdate);
+    };
   }, []);
 
   return (

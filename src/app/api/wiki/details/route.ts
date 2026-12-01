@@ -58,8 +58,8 @@ export async function GET(request: Request) {
       image_url,
       wiki_url: fullurl,
     });
-  } catch (error: any) {
-    if (error?.name === 'AbortError') {
+  } catch (error: unknown) {
+    if (error instanceof Error && error.name === 'AbortError') {
       console.warn('Wiki details request timed out');
       return NextResponse.json({ error: 'Upstream request timed out' }, { status: 504 });
     }

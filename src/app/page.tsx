@@ -56,10 +56,14 @@ export default function Home() {
   }, []);
 
   React.useEffect(() => {
-    const initialData = getStoredCollections();
-    collectionsRef.current = initialData;
-    setCollections(initialData);
-    syncDetailFromUrl();
+    let active = true;
+    queueMicrotask(() => {
+      if (!active) return;
+      const initialData = getStoredCollections();
+      collectionsRef.current = initialData;
+      setCollections(initialData);
+      syncDetailFromUrl();
+    });
 
     const handleUpdate = (e: Event) => {
       const customEvent = e as CustomEvent<CollectionItem[]>;
@@ -71,6 +75,7 @@ export default function Home() {
     window.addEventListener('diecast-inventory-updated', handleUpdate);
     window.addEventListener('popstate', syncDetailFromUrl);
     return () => {
+      active = false;
       window.removeEventListener('diecast-inventory-updated', handleUpdate);
       window.removeEventListener('popstate', syncDetailFromUrl);
     };
@@ -129,10 +134,6 @@ export default function Home() {
 
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [itemsPerPage, setItemsPerPage] = useState<number>(15);
-
-  React.useEffect(() => {
-    setCurrentPage(1);
-  }, [searchQuery, selectedTier, filterForSaleOnly, garageSubTab, selectedSort, itemsPerPage]);
 
   const totalPages = Math.max(1, Math.ceil(sortedItems.length / itemsPerPage));
   const validCurrentPage = Math.min(currentPage, totalPages);
@@ -535,8 +536,6 @@ export default function Home() {
                         <StaggerCard
                           key={item.id}
                           index={idx}
-                          onClick={() => openCar(item)}
-                          className="cursor-pointer"
                         >
                           <DiecastCard
                             item={item}

@@ -33,9 +33,15 @@ export const DiecastCard: React.FC<DiecastCardProps> = ({
   }, []);
 
   useEffect(() => {
-    syncContact();
+    let active = true;
+    queueMicrotask(() => {
+      if (active) syncContact();
+    });
     window.addEventListener('collector-profile-updated', syncContact);
-    return () => window.removeEventListener('collector-profile-updated', syncContact);
+    return () => {
+      active = false;
+      window.removeEventListener('collector-profile-updated', syncContact);
+    };
   }, [syncContact]);
 
   const isChaseTier =
@@ -71,7 +77,12 @@ export const DiecastCard: React.FC<DiecastCardProps> = ({
   if (viewMode === 'list') {
     return (
       <article className="group flex items-center gap-4 rounded-xl p-3 bg-[#131822] hover:bg-[#19202e] border border-white/[0.08] hover:border-white/[0.18] transition-colors duration-150 select-none">
-        <div className="relative w-24 sm:w-28 aspect-[16/10] rounded-lg diecast-studio-bay shrink-0 overflow-hidden flex items-center justify-center">
+        <button
+          type="button"
+          onClick={handleOpenDetail}
+          aria-label={`Lihat detail ${item.name}`}
+          className="relative w-24 sm:w-28 aspect-[16/10] rounded-lg diecast-studio-bay shrink-0 overflow-hidden flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5a1f]"
+        >
           {item.image_url ? (
             <Image
               src={item.image_url}
@@ -84,7 +95,7 @@ export const DiecastCard: React.FC<DiecastCardProps> = ({
           ) : (
             <span className="text-[11px] text-slate-500 font-mono">Tanpa foto</span>
           )}
-        </div>
+        </button>
 
         <div className="flex-1 min-w-0 flex flex-col gap-1">
           <div className="flex items-center gap-2 flex-wrap">
@@ -109,7 +120,13 @@ export const DiecastCard: React.FC<DiecastCardProps> = ({
           </div>
 
           <h3 className="font-display text-sm font-semibold text-slate-100 truncate">
-            {item.name}
+            <button
+              type="button"
+              onClick={handleOpenDetail}
+              className="text-left rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5a1f]"
+            >
+              {item.name}
+            </button>
           </h3>
 
           <div className="flex items-center gap-1.5 text-xs text-slate-400 font-mono tabular-nums truncate">
@@ -238,7 +255,12 @@ export const DiecastCard: React.FC<DiecastCardProps> = ({
       </div>
 
       {/* Clean Studio Photo Bay (Zero text or badge overlays) */}
-      <div className="relative w-full aspect-[16/10] rounded-lg flex items-center justify-center overflow-hidden diecast-studio-bay">
+      <button
+        type="button"
+        onClick={handleOpenDetail}
+        aria-label={`Lihat detail ${item.name}`}
+        className="relative w-full aspect-[16/10] rounded-lg flex items-center justify-center overflow-hidden diecast-studio-bay focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5a1f]"
+      >
         {item.image_url ? (
           <Image
             src={item.image_url}
@@ -251,13 +273,19 @@ export const DiecastCard: React.FC<DiecastCardProps> = ({
         ) : (
           <span className="text-[11px] text-slate-500 font-mono">Tanpa foto</span>
         )}
-      </div>
+      </button>
 
       {/* Info & Two-Column Bottom Row */}
       <div className="pt-2.5 flex flex-col gap-2 flex-1 justify-between">
         <div>
           <h3 className="font-display text-slate-100 font-semibold text-xs sm:text-[13px] leading-snug line-clamp-1 group-hover:text-[#ff7a49] transition-colors">
-            {item.name}
+            <button
+              type="button"
+              onClick={handleOpenDetail}
+              className="text-left rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5a1f]"
+            >
+              {item.name}
+            </button>
           </h3>
 
           <div className="flex items-center justify-between text-[11px] text-slate-400 font-mono tabular-nums mt-0.5">

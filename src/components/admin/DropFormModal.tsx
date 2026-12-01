@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { UpcomingDropItem } from '@/types/diecast';
-import { X, Calendar, Edit3, PlusCircle } from 'lucide-react';
+import { X, Edit3, PlusCircle } from 'lucide-react';
 
 interface DropFormModalProps {
   isOpen: boolean;
@@ -26,7 +26,10 @@ export const DropFormModal: React.FC<DropFormModalProps> = ({
   const [status, setStatus] = useState('Upcoming');
 
   useEffect(() => {
-    if (dropToEdit) {
+    let active = true;
+    queueMicrotask(() => {
+      if (!active) return;
+      if (dropToEdit) {
       setModel(dropToEdit.model);
       setSeries(dropToEdit.series);
       setDate(dropToEdit.date);
@@ -34,11 +37,15 @@ export const DropFormModal: React.FC<DropFormModalProps> = ({
       setStatus(dropToEdit.status);
     } else {
       setModel('');
-      setSeries('Red Line Club');
-      setDate('Nov 20');
-      setMonth('NOV 2026');
+      setSeries('');
+      setDate('');
+      setMonth('');
       setStatus('Upcoming');
-    }
+      }
+    });
+    return () => {
+      active = false;
+    };
   }, [dropToEdit, isOpen]);
 
   if (!isOpen) return null;

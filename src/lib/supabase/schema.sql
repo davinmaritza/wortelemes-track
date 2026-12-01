@@ -74,32 +74,14 @@ ALTER TABLE public.news_articles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.upcoming_drops ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.collector_profile ENABLE ROW LEVEL SECURITY;
 
--- Series Policies
+-- Read-only public policies. Writes go through server routes with the service-role key.
 DROP POLICY IF EXISTS "Public read series" ON public.series;
 CREATE POLICY "Public read series" ON public.series FOR SELECT USING (true);
-DROP POLICY IF EXISTS "Public write series" ON public.series;
-CREATE POLICY "Public write series" ON public.series FOR ALL USING (true);
-
--- Collections Policies
 DROP POLICY IF EXISTS "Public read collections" ON public.collections;
 CREATE POLICY "Public read collections" ON public.collections FOR SELECT USING (true);
-DROP POLICY IF EXISTS "Public write collections" ON public.collections;
-CREATE POLICY "Public write collections" ON public.collections FOR ALL USING (true);
-
--- News Articles Policies
 DROP POLICY IF EXISTS "Public read news_articles" ON public.news_articles;
 CREATE POLICY "Public read news_articles" ON public.news_articles FOR SELECT USING (true);
-DROP POLICY IF EXISTS "Public write news_articles" ON public.news_articles;
-CREATE POLICY "Public write news_articles" ON public.news_articles FOR ALL USING (true);
-
--- Upcoming Drops Policies
 DROP POLICY IF EXISTS "Public read upcoming_drops" ON public.upcoming_drops;
 CREATE POLICY "Public read upcoming_drops" ON public.upcoming_drops FOR SELECT USING (true);
-DROP POLICY IF EXISTS "Public write upcoming_drops" ON public.upcoming_drops;
-CREATE POLICY "Public write upcoming_drops" ON public.upcoming_drops FOR ALL USING (true);
-
--- Collector Profile Policies
 DROP POLICY IF EXISTS "Public read collector_profile" ON public.collector_profile;
 CREATE POLICY "Public read collector_profile" ON public.collector_profile FOR SELECT USING (true);
-DROP POLICY IF EXISTS "Public write collector_profile" ON public.collector_profile;
-CREATE POLICY "Public write collector_profile" ON public.collector_profile FOR ALL USING (true);

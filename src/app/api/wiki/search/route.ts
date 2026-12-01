@@ -51,8 +51,8 @@ export async function GET(request: Request) {
     }));
 
     return NextResponse.json({ results });
-  } catch (error: any) {
-    if (error?.name === 'AbortError') {
+  } catch (error: unknown) {
+    if (error instanceof Error && error.name === 'AbortError') {
       console.warn('Wiki search timed out');
       return NextResponse.json({ results: [], error: 'Upstream search timed out' }, { status: 504 });
     }

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase/server';
+import { isAdminRequest } from '@/lib/auth';
 import { CollectorProfile } from '@/types/diecast';
 
 const emptyProfile: CollectorProfile = {
@@ -33,7 +34,7 @@ export async function GET() {
     }
 
     return NextResponse.json({ success: true, profile: data.data, source: 'supabase' });
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('Error in GET /api/profile:', err);
     return NextResponse.json({ success: true, profile: emptyProfile, source: 'error' });
   }
@@ -42,6 +43,9 @@ export async function GET() {
 // POST /api/profile
 export async function POST(req: NextRequest) {
   try {
+    if (!isAdminRequest(req)) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
     if (!supabaseAdmin) {
       return NextResponse.json({ error: 'Database client not configured' }, { status: 503 });
     }
@@ -63,8 +67,8 @@ export async function POST(req: NextRequest) {
     if (error) throw error;
 
     return NextResponse.json({ success: true, data });
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error('Error handling POST /api/profile:', err);
-    return NextResponse.json({ error: err?.message || 'Failed to update profile' }, { status: 500 });
+    return NextResponse.json({ error: err instanceof Error ? err.message || 'Failed to update profile' : 'Failed to update profile' }, { status: 500 });
   }
 }

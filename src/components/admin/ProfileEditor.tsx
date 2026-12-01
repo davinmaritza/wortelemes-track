@@ -19,7 +19,6 @@ import {
   MessageCircle,
   MapPin,
   Upload,
-  Camera,
   RotateCcw,
   Save,
   Check,
@@ -31,7 +30,6 @@ import {
   Truck,
   Shield,
   Eye,
-  Sparkles,
 } from 'lucide-react';
 
 const InstagramIcon: React.FC<{ className?: string }> = ({ className = 'w-4 h-4' }) => (
@@ -69,8 +67,11 @@ export const ProfileEditor: React.FC = () => {
 
   // Load profile from storage on mount
   useEffect(() => {
-    const data = getStoredProfile();
-    setGarageName(data.garageName || defaultProfile.garageName);
+    let active = true;
+    queueMicrotask(() => {
+      if (!active) return;
+      const data = getStoredProfile();
+      setGarageName(data.garageName || defaultProfile.garageName);
     setCollectorBadge(data.collectorBadge || defaultProfile.collectorBadge);
     setBio(data.bio || defaultProfile.bio);
     setWhatsappNumber(data.whatsappNumber || defaultProfile.whatsappNumber);
@@ -84,6 +85,10 @@ export const ProfileEditor: React.FC = () => {
     setInstagramHandle(data.instagramHandle || '');
     setPillars(data.pillars?.length ? data.pillars : defaultProfile.pillars);
     setFaqs(data.faqs?.length ? data.faqs : defaultProfile.faqs);
+    });
+    return () => {
+      active = false;
+    };
   }, []);
 
   // Handle Avatar Image File Upload
@@ -109,9 +114,9 @@ export const ProfileEditor: React.FC = () => {
       }
 
       setAvatarUrl(data.url);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Avatar upload error:', err);
-      setUploadError(err.message || 'Avatar upload failed');
+      setUploadError(err instanceof Error ? err.message || 'Avatar upload failed' : 'Avatar upload failed');
     } finally {
       setIsUploading(false);
       if (fileInputRef.current) {
@@ -476,7 +481,7 @@ export const ProfileEditor: React.FC = () => {
                     <select
                       value={pillar.icon}
                       onChange={(e) =>
-                        handlePillarChange(idx, 'icon', e.target.value as any)
+                        handlePillarChange(idx, 'icon', e.target.value as ProfilePillarItem['icon'])
                       }
                       className="bg-[#0b0c10] border border-white/[0.08] rounded-md px-1.5 py-0.5 text-[10px] text-slate-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5a1f]/70"
                     >
