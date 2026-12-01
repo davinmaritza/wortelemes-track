@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase/server';
 import { isAdminRequest } from '@/lib/auth';
+import { rejectIfWriteRateLimited } from '@/lib/rate-limit';
 import { CollectionItem, Series } from '@/types/diecast';
 
 type CollectionRow = {
@@ -88,6 +89,8 @@ export async function GET(req: NextRequest) {
 // POST /api/inventory - Upsert one or multiple diecast items
 export async function POST(req: NextRequest) {
   try {
+    const limited = await rejectIfWriteRateLimited(req);
+    if (limited) return limited;
     if (!isAdminRequest(req)) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
@@ -150,6 +153,8 @@ export async function POST(req: NextRequest) {
 // DELETE /api/inventory?id=xyz - Remove an item
 export async function DELETE(req: NextRequest) {
   try {
+    const limited = await rejectIfWriteRateLimited(req);
+    if (limited) return limited;
     if (!isAdminRequest(req)) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }

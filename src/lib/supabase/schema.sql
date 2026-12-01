@@ -100,3 +100,57 @@ CREATE INDEX IF NOT EXISTS market_price_snapshots_casting_code_idx ON public.mar
 ALTER TABLE public.market_price_snapshots ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "Public read market prices" ON public.market_price_snapshots;
 CREATE POLICY "Public read market prices" ON public.market_price_snapshots FOR SELECT USING (true);
+
+-- Shared rate limit counters for auth and write endpoints
+CREATE TABLE IF NOT EXISTS public.rate_limit_counters (
+    key TEXT PRIMARY KEY,
+    attempts INTEGER NOT NULL DEFAULT 0,
+    window_start TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+REVOKE ALL ON public.rate_limit_counters FROM anon, authenticated;
+CREATE OR REPLACE FUNCTION public.consume_rate_limit(p_key TEXT, p_max INTEGER, p_window_ms BIGINT)
+RETURNS TABLE(allowed BOOLEAN, remaining INTEGER, reset_at TIMESTAMPTZ)
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+    v_row public.rate_limit_counters%ROWTYPE;
+    v_now TIMESTAMPTZ := now();
+    v_interval INTERVAL := (p_window_ms || ' milliseconds')::INTERVAL;
+BEGIN
+    SELECT * INTO v_row FROM public.rate_limit_counters WHERE key = p_key FOR UPDATE;
+    IF NOT FOUND THEN
+        INSERT INTO public.rate_limit_counters (key, attempts, window_start) VALUES (p_key, 1, v_now);
+        RETURN QUERY SELECT TRUE, p_max - 1, v_now + v_interval;
+        RETURN;
+    END IF;
+    IF v_row.window_start + v_interval < v_now THEN
+        UPDATE public.rate_limit_counters SET attempts = 1, window_start = v_now WHERE key = p_key;
+        RETURN QUERY SELECT TRUE, p_max - 1, v_now + v_interval;
+    ELSIF v_row.attempts >= p_max THEN
+        RETURN QUERY SELECT FALSE, 0, v_row.window_start + v_interval;
+    ELSE
+        UPDATE public.rate_limit_counters SET attempts = v_row.attempts + 1 WHERE key = p_key;
+        RETURN QUERY SELECT TRUE, p_max - v_row.attempts - 1, v_row.window_start + v_interval;
+    END IF;
+END;
+$$;
+REVOKE ALL ON FUNCTION public.consume_rate_limit(TEXT, INTEGER, BIGINT) FROM anon, public;
+
+-- Realtime publication
+DO $$
+DECLARE t TEXT;
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_publication WHERE pubname = 'supabase_realtime') THEN
+        CREATE PUBLICATION supabase_realtime;
+    END IF;
+    FOREACH t IN ARRAY ARRAY['collections','market_price_snapshots','news_articles','upcoming_drops','collector_profile'] LOOP
+        IF NOT EXISTS (
+            SELECT 1 FROM pg_publication_tables
+            WHERE pubname = 'supabase_realtime' AND schemaname = 'public' AND tablename = t
+        ) THEN
+            EXECUTE format('ALTER PUBLICATION supabase_realtime ADD TABLE public.%I', t);
+        END IF;
+    END LOOP;
+END $$;

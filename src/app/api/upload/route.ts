@@ -3,6 +3,7 @@ import path from 'path';
 import fs from 'fs';
 import { r2Client, uploadToR2 } from '@/lib/r2';
 import { isAdminRequest } from '@/lib/auth';
+import { rejectIfWriteRateLimited } from '@/lib/rate-limit';
 
 // Strict security invariants for image uploads
 const ALLOWED_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg', '.webp', '.gif']);
@@ -16,6 +17,8 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB
 
 export async function POST(req: NextRequest) {
   try {
+    const limited = await rejectIfWriteRateLimited(req);
+    if (limited) return limited;
     if (!isAdminRequest(req)) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }

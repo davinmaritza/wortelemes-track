@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase/server';
 import { isAdminRequest } from '@/lib/auth';
+import { rejectIfWriteRateLimited } from '@/lib/rate-limit';
 import { CollectorProfile } from '@/types/diecast';
 
 const emptyProfile: CollectorProfile = {
@@ -43,6 +44,8 @@ export async function GET() {
 // POST /api/profile
 export async function POST(req: NextRequest) {
   try {
+    const limited = await rejectIfWriteRateLimited(req);
+    if (limited) return limited;
     if (!isAdminRequest(req)) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }

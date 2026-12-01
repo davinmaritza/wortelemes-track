@@ -14,6 +14,7 @@ import { BottomTabBar, AppNavTab } from '@/components/navigation/BottomTabBar';
 import { WortelemesLogo } from '@/components/ui/WortelemesLogo';
 import { RevealBlock, StaggerCard } from '@/components/ui/MotionPrimitives';
 import { formatRupiah } from '@/lib/format';
+import { subscribeToCatalogRealtime } from '@/lib/realtime';
 import {
   Search,
   Flame,
@@ -84,6 +85,8 @@ export default function Home() {
   React.useEffect(() => {
     collectionsRef.current = collections;
   }, [collections]);
+
+  React.useEffect(() => subscribeToCatalogRealtime(), []);
 
   const openCar = (item: CollectionItem) => {
     const url = new URL(window.location.href);

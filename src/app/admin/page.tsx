@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { CollectionItem, Series, ArticleItem, UpcomingDropItem, MarketPriceSnapshot } from '@/types/diecast';
 import { formatRupiah } from '@/lib/format';
 import { syncMarketPricesFromCloud } from '@/lib/storage/marketPriceStorage';
+import { subscribeToCatalogRealtime } from '@/lib/realtime';
 import { PortfolioSummary } from '@/components/admin/PortfolioSummary';
 import { DiecastFormModal } from '@/components/admin/DiecastFormModal';
 import { QuickPriceEditModal } from '@/components/admin/QuickPriceEditModal';
@@ -235,10 +236,20 @@ export default function AdminPage() {
     void syncMarketPricesFromCloud().then((data) => {
       if (active) setMarketPrices(data);
     });
+
+    const handleMarketUpdate = (e: Event) => {
+      const detail = (e as CustomEvent<MarketPriceSnapshot[]>).detail;
+      if (active && Array.isArray(detail)) setMarketPrices(detail);
+    };
+    window.addEventListener('market-prices-updated', handleMarketUpdate);
+
     return () => {
       active = false;
+      window.removeEventListener('market-prices-updated', handleMarketUpdate);
     };
   }, []);
+
+  React.useEffect(() => subscribeToCatalogRealtime(), []);
 
   React.useEffect(() => {
     let active = true;

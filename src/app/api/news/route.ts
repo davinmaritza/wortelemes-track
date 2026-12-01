@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase/server';
 import { isAdminRequest } from '@/lib/auth';
+import { rejectIfWriteRateLimited } from '@/lib/rate-limit';
 import { ArticleItem, UpcomingDropItem } from '@/types/diecast';
 
 type ArticleRow = {
@@ -80,6 +81,8 @@ export async function GET() {
 // POST /api/news - Upsert article or drop
 export async function POST(req: NextRequest) {
   try {
+    const limited = await rejectIfWriteRateLimited(req);
+    if (limited) return limited;
     if (!isAdminRequest(req)) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
@@ -140,6 +143,8 @@ export async function POST(req: NextRequest) {
 // DELETE /api/news?type=article&id=xyz
 export async function DELETE(req: NextRequest) {
   try {
+    const limited = await rejectIfWriteRateLimited(req);
+    if (limited) return limited;
     if (!isAdminRequest(req)) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }

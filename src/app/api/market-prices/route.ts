@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase/server';
 import { isAdminRequest } from '@/lib/auth';
+import { rejectIfWriteRateLimited } from '@/lib/rate-limit';
 import { MarketPriceSnapshot } from '@/types/diecast';
 
 type PriceRow = {
@@ -40,6 +41,8 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  const limited = await rejectIfWriteRateLimited(req);
+  if (limited) return limited;
   if (!isAdminRequest(req)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
@@ -82,6 +85,8 @@ export async function POST(req: NextRequest) {
 }
 
 export async function DELETE(req: NextRequest) {
+  const limited = await rejectIfWriteRateLimited(req);
+  if (limited) return limited;
   if (!isAdminRequest(req)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
