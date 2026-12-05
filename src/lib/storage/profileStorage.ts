@@ -11,6 +11,9 @@ export const defaultProfile: CollectorProfile = {
   location: '',
   avatarUrl: '',
   instagramHandle: '',
+  bannerUrl: '',
+  bannerHeadline: '',
+  bannerTagline: '',
   pillars: [],
   faqs: [],
 };

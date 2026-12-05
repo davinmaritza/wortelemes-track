@@ -93,6 +93,9 @@ export interface CollectorProfile {
   location: string;
   avatarUrl: string;
   instagramHandle?: string;
+  bannerUrl?: string;
+  bannerHeadline?: string;
+  bannerTagline?: string;
   pillars: ProfilePillarItem[];
   faqs: ProfileFaqItem[];
 }

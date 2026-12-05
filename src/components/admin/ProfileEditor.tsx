@@ -57,6 +57,9 @@ export const ProfileEditor: React.FC = () => {
   const [location, setLocation] = useState(defaultProfile.location);
   const [avatarUrl, setAvatarUrl] = useState(defaultProfile.avatarUrl);
   const [instagramHandle, setInstagramHandle] = useState(defaultProfile.instagramHandle || '');
+  const [bannerUrl, setBannerUrl] = useState(defaultProfile.bannerUrl || '');
+  const [bannerHeadline, setBannerHeadline] = useState(defaultProfile.bannerHeadline || '');
+  const [bannerTagline, setBannerTagline] = useState(defaultProfile.bannerTagline || '');
   const [pillars, setPillars] = useState<ProfilePillarItem[]>(defaultProfile.pillars);
   const [faqs, setFaqs] = useState<ProfileFaqItem[]>(defaultProfile.faqs);
 
@@ -64,6 +67,7 @@ export const ProfileEditor: React.FC = () => {
   const [uploadError, setUploadError] = useState('');
   const [savedSuccess, setSavedSuccess] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const bannerInputRef = useRef<HTMLInputElement>(null);
 
   // Load profile from storage on mount
   useEffect(() => {
@@ -83,6 +87,9 @@ export const ProfileEditor: React.FC = () => {
     setLocation(data.location || defaultProfile.location);
     setAvatarUrl(data.avatarUrl || defaultProfile.avatarUrl);
     setInstagramHandle(data.instagramHandle || '');
+    setBannerUrl(data.bannerUrl || '');
+    setBannerHeadline(data.bannerHeadline || '');
+    setBannerTagline(data.bannerTagline || '');
     setPillars(data.pillars?.length ? data.pillars : defaultProfile.pillars);
     setFaqs(data.faqs?.length ? data.faqs : defaultProfile.faqs);
     });
@@ -90,6 +97,18 @@ export const ProfileEditor: React.FC = () => {
       active = false;
     };
   }, []);
+
+  // Shared image upload — returns the stored URL
+  const uploadImage = async (file: File): Promise<string> => {
+    const formData = new FormData();
+    formData.append('file', file);
+    const res = await fetch('/api/upload', { method: 'POST', body: formData });
+    const data = await res.json();
+    if (!res.ok || !data.success) {
+      throw new Error(data.error || 'Failed to upload image');
+    }
+    return data.url as string;
+  };
 
   // Handle Avatar Image File Upload
   const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -100,20 +119,7 @@ export const ProfileEditor: React.FC = () => {
     setUploadError('');
 
     try {
-      const formData = new FormData();
-      formData.append('file', file);
-
-      const res = await fetch('/api/upload', {
-        method: 'POST',
-        body: formData,
-      });
-
-      const data = await res.json();
-      if (!res.ok || !data.success) {
-        throw new Error(data.error || 'Failed to upload profile photo');
-      }
-
-      setAvatarUrl(data.url);
+      setAvatarUrl(await uploadImage(file));
     } catch (err: unknown) {
       console.error('Avatar upload error:', err);
       setUploadError(err instanceof Error ? err.message || 'Avatar upload failed' : 'Avatar upload failed');
@@ -121,6 +127,27 @@ export const ProfileEditor: React.FC = () => {
       setIsUploading(false);
       if (fileInputRef.current) {
         fileInputRef.current.value = '';
+      }
+    }
+  };
+
+  // Handle Banner Image File Upload
+  const handleBannerUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setIsUploading(true);
+    setUploadError('');
+
+    try {
+      setBannerUrl(await uploadImage(file));
+    } catch (err: unknown) {
+      console.error('Banner upload error:', err);
+      setUploadError(err instanceof Error ? err.message || 'Banner upload failed' : 'Banner upload failed');
+    } finally {
+      setIsUploading(false);
+      if (bannerInputRef.current) {
+        bannerInputRef.current.value = '';
       }
     }
   };
@@ -137,6 +164,9 @@ export const ProfileEditor: React.FC = () => {
       location: location.trim() || 'Indonesia',
       avatarUrl: avatarUrl.trim() || '/logo.png',
       instagramHandle: instagramHandle.trim(),
+      bannerUrl: bannerUrl.trim(),
+      bannerHeadline: bannerHeadline.trim(),
+      bannerTagline: bannerTagline.trim(),
       pillars,
       faqs,
     };
@@ -158,6 +188,9 @@ export const ProfileEditor: React.FC = () => {
       setLocation(def.location);
       setAvatarUrl(def.avatarUrl);
       setInstagramHandle(def.instagramHandle || '');
+      setBannerUrl(def.bannerUrl || '');
+      setBannerHeadline(def.bannerHeadline || '');
+      setBannerTagline(def.bannerTagline || '');
       setPillars(def.pillars);
       setFaqs(def.faqs);
       setSavedSuccess(true);
@@ -350,7 +383,98 @@ export const ProfileEditor: React.FC = () => {
             </div>
           </div>
 
-          {/* 2. Bio */}
+          {/* 2. Banner */}
+          <div className="flex flex-col gap-3">
+            <div>
+              <label className="block text-[11px] font-bold text-slate-300 uppercase mb-1">
+                Garage banner
+              </label>
+              <p className="text-[11px] text-slate-500 mb-2">
+                Shown behind the headline on the public garage page. Leave empty for the solid orange header.
+              </p>
+              <div className="relative w-full aspect-[3/1] rounded-xl overflow-hidden border border-white/[0.08] bg-[#ff5a1f]">
+                {bannerUrl ? (
+                  <Image src={bannerUrl} alt="Banner preview" fill className="object-cover" unoptimized />
+                ) : (
+                  <div className="absolute inset-0 flex items-center justify-center text-[11px] font-mono uppercase tracking-wider text-[#0b0e14]/60">
+                    Solid orange header
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <input
+              type="file"
+              ref={bannerInputRef}
+              onChange={handleBannerUpload}
+              accept="image/*"
+              className="hidden"
+            />
+
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => bannerInputRef.current?.click()}
+                disabled={isUploading}
+                className="inline-flex items-center gap-1 text-[11px] font-bold text-blue-400 hover:text-blue-300 bg-blue-950/30 border border-blue-900/40 px-2.5 py-1.5 rounded-lg transition-all disabled:opacity-50"
+              >
+                <Upload className="w-3 h-3" />
+                <span>{isUploading ? 'Uploading…' : 'Upload banner'}</span>
+              </button>
+              {bannerUrl && (
+                <button
+                  type="button"
+                  onClick={() => setBannerUrl('')}
+                  className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-400 hover:text-red-300 bg-white/[0.04] border border-white/[0.08] px-2.5 py-1.5 rounded-lg transition-colors"
+                >
+                  <Trash2 className="w-3 h-3" />
+                  <span>Remove</span>
+                </button>
+              )}
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-bold text-slate-300 uppercase mb-1">
+                Banner image URL (or upload above)
+              </label>
+              <input
+                type="text"
+                value={bannerUrl}
+                onChange={(e) => setBannerUrl(e.target.value)}
+                placeholder="https://…"
+                className="w-full bg-[#12141c] border border-white/[0.08] focus:border-white/40 rounded-xl px-3 py-2 text-xs text-slate-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5a1f]/70 font-mono transition-colors"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-[11px] font-bold text-slate-300 uppercase mb-1">
+                  Banner headline
+                </label>
+                <input
+                  type="text"
+                  value={bannerHeadline}
+                  onChange={(e) => setBannerHeadline(e.target.value)}
+                  placeholder="Wortelemes Collections"
+                  className="w-full bg-[#12141c] border border-white/[0.08] focus:border-white/40 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5a1f]/70 transition-colors"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold text-slate-300 uppercase mb-1">
+                  Banner tagline
+                </label>
+                <input
+                  type="text"
+                  value={bannerTagline}
+                  onChange={(e) => setBannerTagline(e.target.value)}
+                  placeholder="1:64 diecasts, market values, series progress."
+                  className="w-full bg-[#12141c] border border-white/[0.08] focus:border-white/40 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff5a1f]/70 transition-colors"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* 3. Bio */}
           <div>
             <label className="block text-[11px] font-bold text-slate-300 uppercase mb-1">
               Curator bio / garage philosophy

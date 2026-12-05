@@ -13,6 +13,9 @@ const emptyProfile: CollectorProfile = {
   location: '',
   avatarUrl: '',
   instagramHandle: '',
+  bannerUrl: '',
+  bannerHeadline: '',
+  bannerTagline: '',
   pillars: [],
   faqs: [],
 };

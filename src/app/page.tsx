@@ -2,8 +2,10 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { CollectionItem, Series } from '@/types/diecast';
+import Image from 'next/image';
+import { CollectionItem, Series, CollectorProfile } from '@/types/diecast';
 import { getStoredCollections, saveStoredCollections } from '@/lib/storage/collectionStorage';
+import { getStoredProfile, defaultProfile } from '@/lib/storage/profileStorage';
 import { DiecastCard } from '@/components/diecast/DiecastCard';
 import { SeriesSection } from '@/components/diecast/SeriesSection';
 import { DiscoverView } from '@/components/diecast/DiscoverView';
@@ -41,6 +43,7 @@ export default function Home() {
 
   const [selectedCar, setSelectedCar] = useState<CollectionItem | null>(null);
   const [collections, setCollections] = useState<CollectionItem[]>([]);
+  const [profile, setProfile] = useState<CollectorProfile>(defaultProfile);
   const seriesList: Series[] = React.useMemo(() => {
     const map = new Map<string, Series>();
     collections.forEach((item) => {
@@ -87,6 +90,22 @@ export default function Home() {
   }, [collections]);
 
   React.useEffect(() => subscribeToCatalogRealtime(), []);
+
+  React.useEffect(() => {
+    let active = true;
+    queueMicrotask(() => {
+      if (active) setProfile(getStoredProfile());
+    });
+    const handleProfileUpdate = (e: Event) => {
+      const customEvent = e as CustomEvent<CollectorProfile>;
+      setProfile(customEvent.detail ?? getStoredProfile());
+    };
+    window.addEventListener('collector-profile-updated', handleProfileUpdate);
+    return () => {
+      active = false;
+      window.removeEventListener('collector-profile-updated', handleProfileUpdate);
+    };
+  }, []);
 
   const openCar = (item: CollectionItem) => {
     const url = new URL(window.location.href);
@@ -198,6 +217,14 @@ export default function Home() {
     .filter((c) => c.is_for_sale)
     .reduce((sum, item) => sum + item.sell_price * (item.qty || 1), 0);
 
+  const heroBanner = profile.bannerUrl?.trim() || '';
+  const heroHeadline = profile.bannerHeadline?.trim() || 'Wortelemes Collections';
+  const heroTagline =
+    profile.bannerTagline?.trim() ||
+    '1:64 diecasts, market values for available vehicles, and series progress on one shelf.';
+  const heroInk = heroBanner ? 'text-white' : 'text-[#0b0e14]';
+  const heroMuted = heroBanner ? 'text-white/75' : 'text-[#0b0e14]/75';
+
   return (
     <main className="min-h-[100dvh] bg-[#0b0e14] text-[#f1f5f9] flex flex-col items-center pb-24 md:pb-16 selection:bg-[#ff5a1f]/30">
       {/* DESKTOP TOP NAVIGATION BAR (Single line, <= 64px height) */}
@@ -258,56 +285,72 @@ export default function Home() {
       {/* GARAGE HERO BANNER (Motorsport Orange Header + Racing Curb Strip) */}
       {currentNav === 'garage' && (
         <RevealBlock className="w-full">
-          <section className="w-full bg-[#ff5a1f] text-[#0b0e14]">
-            <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+          <section className={`relative w-full ${heroBanner ? 'bg-[#0b0e14]' : 'bg-[#ff5a1f]'}`}>
+            {heroBanner && (
+              <Image
+                src={heroBanner}
+                alt=""
+                fill
+                priority
+                sizes="100vw"
+                className="object-cover"
+                unoptimized
+              />
+            )}
+            {heroBanner && (
+              <div className="absolute inset-0 bg-gradient-to-r from-[#0b0e14]/90 via-[#0b0e14]/65 to-[#0b0e14]/35" />
+            )}
+            <div className="relative w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
               <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
                 <div>
-                  <h1 className="font-motorsport italic font-extrabold text-3xl sm:text-5xl tracking-tight text-[#0b0e14] uppercase leading-[1.08] pb-1">
-                    Wortelemes Collections
+                  <h1
+                    className={`font-motorsport italic font-extrabold text-3xl sm:text-5xl tracking-tight ${heroInk} uppercase leading-[1.08] pb-1`}
+                  >
+                    {heroHeadline}
                   </h1>
-                  <p className="text-xs sm:text-sm text-[#0b0e14]/85 font-medium mt-1 max-w-md">
-                    1:64 diecasts, market values for available vehicles, and series progress on one shelf.
+                  <p className={`text-xs sm:text-sm ${heroMuted} font-medium mt-1 max-w-md`}>
+                    {heroTagline}
                   </p>
                 </div>
 
                 <div className="flex flex-wrap items-end gap-6 sm:gap-8">
                   <div>
-                    <span className="text-[11px] font-mono uppercase tracking-wider text-[#0b0e14]/75 block">
+                    <span className={`text-[11px] font-mono uppercase tracking-wider ${heroMuted} block`}>
                       Vehicles
                     </span>
-                    <span className="font-display text-xl sm:text-2xl font-bold text-[#0b0e14] tabular-nums">
+                    <span className={`font-display text-xl sm:text-2xl font-bold ${heroInk} tabular-nums`}>
                       {totalUnits}
                     </span>
                   </div>
                   <div>
-                    <span className="text-[11px] font-mono uppercase tracking-wider text-[#0b0e14]/75 block">
+                    <span className={`text-[11px] font-mono uppercase tracking-wider ${heroMuted} block`}>
                       RLC
                     </span>
-                    <span className="font-display text-xl sm:text-2xl font-bold text-[#0b0e14] tabular-nums">
+                    <span className={`font-display text-xl sm:text-2xl font-bold ${heroInk} tabular-nums`}>
                       {rlcCount}
                     </span>
                   </div>
                   <div>
-                    <span className="text-[11px] font-mono uppercase tracking-wider text-[#0b0e14]/75 block">
+                    <span className={`text-[11px] font-mono uppercase tracking-wider ${heroMuted} block`}>
                       STH / TH
                     </span>
-                    <span className="font-display text-xl sm:text-2xl font-bold text-[#0b0e14] tabular-nums">
+                    <span className={`font-display text-xl sm:text-2xl font-bold ${heroInk} tabular-nums`}>
                       {sthCount}
                     </span>
                   </div>
                   <div>
-                    <span className="text-[11px] font-mono uppercase tracking-wider text-[#0b0e14]/75 block">
+                    <span className={`text-[11px] font-mono uppercase tracking-wider ${heroMuted} block`}>
                       Ready to Order
                     </span>
-                    <span className="font-display text-xl sm:text-2xl font-bold text-[#0b0e14] tabular-nums">
+                    <span className={`font-display text-xl sm:text-2xl font-bold ${heroInk} tabular-nums`}>
                       {forSaleCount}
                     </span>
                   </div>
                   <div>
-                    <span className="text-[11px] font-mono uppercase tracking-wider text-[#0b0e14]/75 block">
+                    <span className={`text-[11px] font-mono uppercase tracking-wider ${heroMuted} block`}>
                       For-Sale Value
                     </span>
-                    <span className="font-display text-xl sm:text-2xl font-bold text-[#0b0e14] tabular-nums">
+                    <span className={`font-display text-xl sm:text-2xl font-bold ${heroInk} tabular-nums`}>
                       {formatRupiah(totalCatalogValue)}
                     </span>
                   </div>
