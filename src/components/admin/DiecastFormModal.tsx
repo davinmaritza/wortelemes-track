@@ -275,10 +275,13 @@ export const DiecastFormModal: React.FC<DiecastFormModalProps> = ({
     setActiveSuggestion(-1);
   };
 
-  const fetchWikiImage = async (title: string) => {
+  const fetchWikiImage = async (title: string, file?: string) => {
     setIsLoadingDetails(true);
     try {
-      const res = await fetch(`/api/wiki/details?title=${encodeURIComponent(title)}`);
+      const query = file
+        ? `file=${encodeURIComponent(file)}`
+        : `title=${encodeURIComponent(title)}`;
+      const res = await fetch(`/api/wiki/details?${query}`);
       const data = await res.json();
       if (data.found && data.image_url) {
         setImageUrl(data.image_url);
@@ -316,7 +319,7 @@ export const DiecastFormModal: React.FC<DiecastFormModalProps> = ({
 
     const file = String(v[4] ?? '');
     setWikiImageFile(file);
-    void fetchWikiImage(selectedCasting.n);
+    void fetchWikiImage(selectedCasting.n, file);
   };
 
   if (!isOpen) return null;

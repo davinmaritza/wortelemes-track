@@ -4,6 +4,48 @@ export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
     const rawTitle = searchParams.get('title');
+    const rawFile = searchParams.get('file');
+
+    // A catalog release carries its exact wiki file name — resolve that image directly.
+    if (rawFile && rawFile.trim().length > 0) {
+      const sanitizedFile = rawFile
+        .trim()
+        .slice(0, 200)
+        .replace(/[\x00-\x1F\x7F]/g, '')
+        .replace(/ /g, '_');
+      if (sanitizedFile) {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 6000);
+        try {
+          const res = await fetch(
+            `https://hotwheels.fandom.com/api.php?action=query&titles=${encodeURIComponent(
+              `File:${sanitizedFile}`
+            )}&prop=imageinfo&iiprop=url&iiurlwidth=600&format=json`,
+            {
+              signal: controller.signal,
+              headers: { 'User-Agent': 'WortelemesVaultCollector/1.0', Accept: 'application/json' },
+              next: { revalidate: 3600 },
+            }
+          );
+          clearTimeout(timeout);
+          if (res.ok) {
+            const data = await res.json();
+            const pages = data.query?.pages || {};
+            const page = pages[Object.keys(pages)[0]];
+            const image_url = page?.imageinfo?.[0]?.thumburl || page?.imageinfo?.[0]?.url || null;
+            return NextResponse.json({
+              found: Boolean(image_url),
+              title: page?.title || `File:${sanitizedFile}`,
+              image_url,
+              wiki_url: `https://hotwheels.fandom.com/wiki/File:${encodeURIComponent(sanitizedFile)}`,
+            });
+          }
+        } catch {
+          clearTimeout(timeout);
+        }
+        // fall through to the page-title lookup when the file cannot be resolved
+      }
+    }
 
     if (!rawTitle || rawTitle.trim().length === 0) {
       return NextResponse.json({ error: 'Title parameter is required' }, { status: 400 });
