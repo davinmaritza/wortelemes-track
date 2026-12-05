@@ -590,13 +590,21 @@ export const DiecastFormModal: React.FC<DiecastFormModalProps> = ({
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <label className={labelClass}>Series</label>
-                  <select value={seriesId} onChange={(e) => setSeriesId(e.target.value)} className={fieldClass}>
+                  <input
+                    type="text"
+                    list="series-options"
+                    value={seriesId}
+                    onChange={(e) => setSeriesId(e.target.value)}
+                    placeholder="e.g. HW J-Imports"
+                    className={fieldClass}
+                  />
+                  <datalist id="series-options">
                     {seriesList.map((s) => (
                       <option key={s.id} value={s.id}>
                         {s.name}
                       </option>
                     ))}
-                  </select>
+                  </datalist>
                 </div>
                 <div>
                   <label className={labelClass}>Year</label>

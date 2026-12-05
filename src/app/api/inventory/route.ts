@@ -142,6 +142,23 @@ export async function POST(req: NextRequest) {
       };
     });
 
+    // `series` is an FK target; create any missing rows so a free-text series survives the write.
+    const seriesIds = Array.from(
+      new Set(records.map((r) => r.series_id).filter((s): s is string => Boolean(s)))
+    );
+    if (seriesIds.length > 0) {
+      const { error: seriesError } = await supabaseAdmin
+        .from('series')
+        .upsert(
+          seriesIds.map((id) => ({ id, name: id })),
+          { onConflict: 'id', ignoreDuplicates: true }
+        );
+      if (seriesError) {
+        console.error('Supabase series upsert error in POST /api/inventory:', seriesError);
+        return NextResponse.json({ error: seriesError.message }, { status: 500 });
+      }
+    }
+
     const { data, error } = await supabaseAdmin
       .from('collections')
       .upsert(records, { onConflict: 'id' })
