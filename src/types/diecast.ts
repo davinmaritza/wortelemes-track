@@ -25,6 +25,8 @@ export interface CollectionItem {
   sell_price: number;
   qty: number;
   is_for_sale: boolean;
+  is_chase?: boolean;
+  sale_status?: 'NFS' | 'For Sale' | 'Sold';
   is_favorite: boolean;
   image_url: string;
   wiki_url?: string;

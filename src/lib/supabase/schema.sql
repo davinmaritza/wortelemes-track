@@ -28,6 +28,8 @@ CREATE TABLE IF NOT EXISTS public.collections (
     sell_price NUMERIC(12, 2) DEFAULT 0,
     qty INT DEFAULT 1,
     is_for_sale BOOLEAN DEFAULT false,
+    is_chase BOOLEAN DEFAULT false,
+    sale_status VARCHAR(20) DEFAULT 'NFS',
     is_favorite BOOLEAN DEFAULT false,
     image_url TEXT,
     wiki_url TEXT,

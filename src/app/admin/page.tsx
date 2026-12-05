@@ -52,6 +52,12 @@ import {
   User,
 } from 'lucide-react';
 
+type SaleStatus = NonNullable<CollectionItem['sale_status']>;
+
+// NFS → For Sale → Sold → NFS
+const nextSaleStatus = (current?: CollectionItem['sale_status']): SaleStatus =>
+  current === 'For Sale' ? 'Sold' : current === 'Sold' ? 'NFS' : 'For Sale';
+
 export default function AdminPage() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [authChecked, setAuthChecked] = useState(false);
@@ -323,7 +329,8 @@ export default function AdminPage() {
   const handleToggleForSale = (id: string) => {
     const target = collections.find((item) => item.id === id);
     if (!target) return;
-    const changed = { ...target, is_for_sale: !target.is_for_sale };
+    const sale_status = nextSaleStatus(target.sale_status);
+    const changed = { ...target, sale_status, is_for_sale: sale_status === 'For Sale' };
     const updated = collections.map((item) => (item.id === id ? changed : item));
     setCollections(updated);
     persistInventory(updated, [changed]);
@@ -460,14 +467,16 @@ export default function AdminPage() {
     }
   };
 
-  // Bulk Mark For Sale Action
-  const handleBulkToggleSale = (status: boolean) => {
+  // Bulk sale status update
+  const handleBulkToggleSale = (status: SaleStatus) => {
     if (selectedIds.length === 0) return;
     const changed = collections
       .filter((item) => selectedIds.includes(item.id))
-      .map((item) => ({ ...item, is_for_sale: status }));
+      .map((item) => ({ ...item, sale_status: status, is_for_sale: status === 'For Sale' }));
     const updated = collections.map((item) =>
-      selectedIds.includes(item.id) ? { ...item, is_for_sale: status } : item
+      selectedIds.includes(item.id)
+        ? { ...item, sale_status: status, is_for_sale: status === 'For Sale' }
+        : item
     );
     setCollections(updated);
     persistInventory(updated, changed);
@@ -804,16 +813,16 @@ export default function AdminPage() {
               </div>
               <div className="flex items-center gap-2">
                 <button
-                  onClick={() => handleBulkToggleSale(true)}
+                  onClick={() => handleBulkToggleSale('For Sale')}
                   className="bg-emerald-950/60 hover:bg-emerald-900 text-emerald-300 border border-emerald-800/40 text-[11px] font-bold px-3 py-1.5 rounded-lg transition-colors"
                 >
                   Mark For Sale
                 </button>
                 <button
-                  onClick={() => handleBulkToggleSale(false)}
+                  onClick={() => handleBulkToggleSale('NFS')}
                   className="bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600 text-[11px] font-bold px-3 py-1.5 rounded-lg transition-colors"
                 >
-                  Mark Archived
+                  Mark Not For Sale
                 </button>
                 <button
                   onClick={handleBulkDelete}
@@ -964,17 +973,24 @@ export default function AdminPage() {
                           </span>
                         </td>
 
-                        {/* For Sale Toggle Button */}
+                        {/* Sale Status Button */}
                         <td className="py-3 px-3">
                           <button
                             onClick={() => handleToggleForSale(item.id)}
+                            title="Click to cycle: Not for sale → For sale → Sold"
                             className={`text-[10px] font-bold px-2.5 py-1 rounded-full border transition-all ${
-                              item.is_for_sale
+                              item.sale_status === 'For Sale'
                                 ? 'bg-emerald-950/60 text-emerald-400 border-emerald-800/40 hover:bg-emerald-900'
-                                : 'bg-slate-800/60 text-slate-400 border-slate-700/40 hover:bg-slate-700'
+                                : item.sale_status === 'Sold'
+                                  ? 'bg-amber-950/60 text-amber-400 border-amber-800/40 hover:bg-amber-900'
+                                  : 'bg-slate-800/60 text-slate-400 border-slate-700/40 hover:bg-slate-700'
                             }`}
                           >
-                            {item.is_for_sale ? 'For Sale' : 'Archived'}
+                            {item.sale_status === 'For Sale'
+                              ? 'For Sale'
+                              : item.sale_status === 'Sold'
+                                ? 'Sold'
+                                : 'NFS'}
                           </button>
                         </td>
 
