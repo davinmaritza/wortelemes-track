@@ -410,6 +410,7 @@ export const DiecastFormModal: React.FC<DiecastFormModalProps> = ({
                     fill
                     className="object-contain p-2"
                     unoptimized
+                    referrerPolicy="no-referrer"
                   />
                 ) : (
                   <ImageIcon className="w-8 h-8 text-slate-400" />
