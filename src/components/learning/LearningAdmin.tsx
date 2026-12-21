@@ -813,6 +813,14 @@ function AdminContent({
               </LearningEmpty>
             ) : (
               <>
+                <AdminPagination
+                  total={data.modules.length}
+                  page={modulePage}
+                  perPage={modulePerPage}
+                  onPageChange={setModulePage}
+                  onPerPageChange={setModulePerPage}
+                  unit="modul"
+                />
                 <ol className="learn-admin-modules">
                   {(() => {
                     const total = data.modules.length;
@@ -892,6 +900,14 @@ function AdminContent({
             </LearningEmpty>
           ) : (
             <>
+              <AdminPagination
+                total={media.length}
+                page={mediaPage}
+                perPage={mediaPerPage}
+                onPageChange={setMediaPage}
+                onPerPageChange={setMediaPerPage}
+                unit="media"
+              />
               <ul className="learn-media-list">
                 {(() => {
                   const total = media.length;
