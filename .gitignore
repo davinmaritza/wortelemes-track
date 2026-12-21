@@ -39,3 +39,13 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Development learning store and original client materials
+/.local/
+/test-results/
+/playwright-report/
+
+# Private operations notes and the client's archive download link
+/docs/learning/EXPENSES-2026-12.md
+/docs/ai/PENDING_NOTION_SYNC.md
+/scripts/fetch-client-materials.mjs

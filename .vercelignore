@@ -1,0 +1,7 @@
+.local/
+test-results/
+playwright-report/
+.impeccable/
+docs/learning/EXPENSES-2026-12.md
+docs/ai/PENDING_NOTION_SYNC.md
+scripts/fetch-client-materials.mjs

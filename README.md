@@ -1,5 +1,11 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Ruang belajar privat
+
+Modul belajar bahasa Jepang untuk keluarga tersedia di `/belajar`, dengan pengelolaan modul, media, dan akun di `/belajar/admin`. Prioritas tampilan adalah HP. Materi memerlukan login individual; bahan asli tidak disimpan di folder publik.
+
+Lihat [panduan implementasi dan konfigurasi produksi](docs/learning/README.md) dan [hasil pemeriksaan UI](docs/learning/UI_REVIEW.md).
+
 ## Getting Started
 
 First, run the development server:

@@ -1,9 +1,26 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  async rewrites() {
+    // The learning subdomain serves this module; the collections root stays intact.
+    const host = process.env.LEARNING_HOST || 'belajar.wortelemes.com';
+    return {
+      beforeFiles: [
+        { source: '/', has: [{ type: 'host', value: host.replaceAll('.', '\\.') }], destination: '/belajar' },
+      ],
+    };
+  },
   // HTTP Security Headers
   async headers() {
     return [
+      {
+        source: '/belajar/:path*',
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' }],
+      },
+      {
+        source: '/api/learning/:path*',
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' }],
+      },
       {
         source: '/(.*)',
         headers: [

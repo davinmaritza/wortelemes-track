@@ -11,6 +11,8 @@ export const r2Client =
   accountId && accessKeyId && secretAccessKey
     ? new S3Client({
         region: 'auto',
+        requestChecksumCalculation: 'WHEN_REQUIRED',
+        responseChecksumValidation: 'WHEN_REQUIRED',
         endpoint: `https://${accountId}.r2.cloudflarestorage.com`,
         credentials: {
           accessKeyId,
