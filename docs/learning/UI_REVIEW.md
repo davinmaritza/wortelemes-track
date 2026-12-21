@@ -23,6 +23,8 @@
 
 **Antarmuka lokal: PASS.** **Peluncuran produksi: HOLD**, karena konfigurasi layanan produksi belum tersedia untuk verifikasi.
 
+Status HOLD di atas adalah hasil 20 Desember. Pada **21 Desember 2026**, deployment produksi, migrasi, R2 privat/CORS, login dua akun, pencabutan akses, dan pengiriman media sudah diverifikasi. Lihat `DEPLOYMENT.md`. Pemeriksaan Safari iPhone fisik tetap belum dilakukan.
+
 Bukti pemeriksaan menggunakan Chromium headless dengan viewport sentuh 390 × 844, skala 2, dan reduced motion. Lebar 320, 375, 390, 430, 844 (landscape), dan 1440 px diperiksa tanpa overflow horizontal pada login, katalog, dan pembaca pelajaran.
 
 - Form login email/password tampil dan dapat dioperasikan; anggota tidak mendapat katalog di HTML publik.
@@ -36,4 +38,4 @@ Bukti pemeriksaan menggunakan Chromium headless dengan viewport sentuh 390 × 84
 
 Screenshot tersimpan lokal di `test-results/learning/`: `mobile-login.png`, `mobile-admin.png`, `mobile-editor.png`, `mobile-media.png`, `mobile-accounts.png`, `mobile-empty.png`, `mobile-reader.png`, dan `desktop-empty.png`. Screenshot pembaca berisi fixture pengujian, bukan kurikulum client baru. Folder bukti tidak ikut Git.
 
-Pemeriksaan ini bukan pengujian perangkat Safari/iPhone fisik. PASS produksi memerlukan migrasi Supabase diterapkan, dua akun keluarga sungguhan diuji termasuk penonaktifan, R2 privat/CORS dihubungkan, DNS/HTTPS diaktifkan, dan playback/seek diverifikasi pada Safari iPhone. Tidak ada klaim sinkronisasi progres lintas perangkat atau perlindungan DRM.
+Pemeriksaan ini bukan pengujian perangkat Safari/iPhone fisik. Integrasi produksi telah diuji pada domain koleksi yang menggunakan HTTPS; DNS subdomain belajar dan pengujian Safari fisik tetap menjadi tindak lanjut. Tidak ada klaim sinkronisasi progres lintas perangkat atau perlindungan DRM.

@@ -24,7 +24,7 @@ Referensi visual/fungsi: `https://var-id.github.io/belajarbahasajepang/`. Refere
 
 Arsip `Belajar Jepang.rar` dari Drive berhasil diambil (523.580.402 byte). File yang diimpor: 87 MP3, 25 MP4, 2 PDF, total **497.515.841 byte** (474,5 MiB). Gambar halaman buku tidak digandakan karena PDF sudah tersedia.
 
-Data lokal berisi **25 modul draf**. Pembagian trek audio mengikuti array `BUKU.cd` dalam HTML lama client; video mengikuti nomor bab. PDF dibagikan melalui referensi media, sehingga tidak digandakan per bab. Isi pelajaran HTML lama tidak diterbitkan sebagai versi terbaru. HTML terbaru masih perlu diberikan client.
+Data lokal berisi **25 modul draf**. Pembagian trek audio mengikuti array `BUKU.cd` dalam HTML lama client; video mengikuti nomor bab. PDF dibagikan melalui referensi media, sehingga tidak digandakan per bab. Isi pelajaran HTML lama tidak diterbitkan sebagai versi terbaru. HTML terbaru masih perlu diberikan client. Pada 21 Desember 2026, 114 media dan 25 draf ini sudah dipindahkan ke penyimpanan/database produksi privat.
 
 Semua bahan asli, katalog lokal, dan media berada di `.local/`, tidak di `public/` dan tidak ikut Git/deployment. Tidak ada dummy catalog yang dimasukkan ke produksi.
 
@@ -59,8 +59,8 @@ Importer hanya membaca HTML sebagai teks, tidak menjalankan skripnya. Impor bers
 3. Gunakan **bucket R2 privat**, tanpa akses publik `r2.dev` atau custom public domain untuk bucket belajar. Mengubah bucket media koleksi menjadi privat dapat merusak gambar koleksi; karena itu bucket belajar terpisah disarankan.
 4. Atur CORS bucket untuk origin belajar yang benar, metode PUT/GET/HEAD, header Content-Type, dan expose ETag. Jangan gunakan origin wildcard untuk unggahan. Unggahan lewat URL bertanda tangan langsung ke R2, bukan lewat batas request body Vercel.
 5. Tambahkan subdomain ke deployment Vercel, kemudian DNS sesuai instruksi Vercel. HTTPS harus aktif untuk cookie produksi. Membuat subdomain tidak memerlukan pendaftaran domain baru.
-6. Buka admin, buat akun anggota, lalu unggah media dan terbitkan modul yang sudah ditinjau. Bahan lokal tidak otomatis dipindahkan ke R2/Supabase oleh deployment Git. Draf lokal dapat dilihat pada preview pengembangan; pemindahan bahan ke produksi masih perlu dilakukan setelah storage dikonfigurasi.
-7. Uji login dua akun berbeda, penonaktifan akun, putar MP3/MP4 dan seek pada Safari iPhone, serta upload dari HP pada deployment sebenarnya. Migrasi database, CORS, login akun sungguhan, dan R2 belum diverifikasi terhadap layanan produksi pada sesi ini karena kredensial server belum tersedia.
+6. Buka admin, buat akun anggota, lalu unggah media dan terbitkan modul yang sudah ditinjau. Bahan lokal tidak otomatis dipindahkan ke R2/Supabase oleh deployment Git. Pemindahan 114 media dan 25 draf awal pada sesi 21 Desember sudah selesai; perubahan bahan lokal berikutnya tetap perlu dipindahkan tersendiri.
+7. Uji login dua akun berbeda, penonaktifan akun, putar MP3/MP4 dan seek pada Safari iPhone, serta upload dari HP pada deployment sebenarnya. Per 21 Desember, migrasi, CORS, dua login individual, pencabutan akses, dan pengiriman media R2 sudah diverifikasi pada produksi. Pemeriksaan Safari iPhone fisik dan akun keluarga permanen tetap menjadi tindak lanjut.
 
 Saat pengembangan tanpa service-role key, data belajar disimpan di `.local/learning`. Tidak ada fallback filesystem/localStorage untuk penyimpanan materi di produksi; konfigurasi yang kurang menghasilkan error eksplisit.
 
@@ -82,5 +82,7 @@ npm run build
 ```
 
 `test:learning` menjalankan server localhost dengan kredensial pengujian sementara, menguji API, menghapus data pengujian melalui API, lalu menghentikan server. Flag `--keep-open` dapat diteruskan untuk pemeriksaan browser lokal. Kredensial pengujian tidak mengubah `.env.local` dan tidak dipakai pada produksi.
+
+Status live dan hasil pemeriksaan terakhir ada di [DEPLOYMENT.md](DEPLOYMENT.md).
 
 Lihat `UI_REVIEW.md` untuk pemeriksaan antarmuka. Laporan biaya dan catatan internal disimpan terpisah secara lokal; keduanya tidak dipublikasikan ke repository atau deployment.
