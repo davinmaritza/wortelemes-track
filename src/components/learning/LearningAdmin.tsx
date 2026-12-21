@@ -63,6 +63,76 @@ function MediaIcon({ type }: { type: string }) {
   );
 }
 
+function AdminPagination({
+  total,
+  page,
+  perPage,
+  onPageChange,
+  onPerPageChange,
+  unit,
+}: {
+  total: number;
+  page: number;
+  perPage: number;
+  onPageChange: (next: number) => void;
+  onPerPageChange: (next: number) => void;
+  unit: string;
+}) {
+  const totalPages = Math.max(1, Math.ceil(total / perPage));
+  const current = Math.min(page, totalPages);
+  const start = (current - 1) * perPage;
+  const end = Math.min(start + perPage, total);
+
+  return (
+    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-black/10 pt-3 text-xs text-neutral-600">
+      <span>
+        Menampilkan {total === 0 ? 0 : start + 1}-{end} dari {total} {unit}
+      </span>
+      <div className="flex flex-wrap items-center gap-3">
+        <label className="flex items-center gap-1.5">
+          <span>Per halaman:</span>
+          <select
+            value={perPage}
+            onChange={(e) => {
+              onPerPageChange(Number(e.target.value));
+              onPageChange(1);
+            }}
+            className="rounded-lg border border-black/15 bg-white px-2 py-1 text-xs font-medium text-neutral-900"
+          >
+            <option value={10}>10</option>
+            <option value={20}>20</option>
+            <option value={50}>50</option>
+            <option value={100}>100</option>
+          </select>
+        </label>
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            className="learn-icon-button"
+            disabled={current <= 1}
+            onClick={() => onPageChange(current - 1)}
+            aria-label="Halaman sebelumnya"
+          >
+            <ArrowLeft size={16} aria-hidden="true" />
+          </button>
+          <span className="min-w-[3rem] text-center font-medium tabular-nums">
+            {current} / {totalPages}
+          </span>
+          <button
+            type="button"
+            className="learn-icon-button"
+            disabled={current >= totalPages}
+            onClick={() => onPageChange(current + 1)}
+            aria-label="Halaman berikutnya"
+          >
+            <ArrowRight size={16} aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function AdminContent({
   logout,
   user,
@@ -72,6 +142,10 @@ function AdminContent({
 }) {
   const { data, error, loading, refresh } = useCatalog(true);
   const [tab, setTab] = useState<"modules" | "media" | "users">("modules");
+  const [modulePage, setModulePage] = useState(1);
+  const [modulePerPage, setModulePerPage] = useState(10);
+  const [mediaPage, setMediaPage] = useState(1);
+  const [mediaPerPage, setMediaPerPage] = useState(20);
   const [editor, setEditor] = useState<Editor | null>(null);
   const [dirty, setDirty] = useState(false);
   const [discard, setDiscard] = useState(false);
@@ -738,8 +812,15 @@ function AdminContent({
                 </p>
               </LearningEmpty>
             ) : (
-              <ol className="learn-admin-modules">
-                {data.modules.map((module) => (
+              <>
+                <ol className="learn-admin-modules">
+                  {(() => {
+                    const total = data.modules.length;
+                    const maxPage = Math.max(1, Math.ceil(total / modulePerPage));
+                    const safePage = Math.min(modulePage, maxPage);
+                    const start = (safePage - 1) * modulePerPage;
+                    return data.modules.slice(start, start + modulePerPage);
+                  })().map((module) => (
                   <li key={module.id}>
                     <span className="learn-module-number">
                       {String(module.order).padStart(2, "0")}
@@ -790,8 +871,17 @@ function AdminContent({
                       </button>
                     </div>
                   </li>
-                ))}
-              </ol>
+                  ))}
+                </ol>
+                <AdminPagination
+                  total={data.modules.length}
+                  page={modulePage}
+                  perPage={modulePerPage}
+                  onPageChange={setModulePage}
+                  onPerPageChange={setModulePerPage}
+                  unit="modul"
+                />
+              </>
             )
           ) : !media.length ? (
             <LearningEmpty title="Simpan bahan belajarmu di sini.">
@@ -801,8 +891,15 @@ function AdminContent({
               </p>
             </LearningEmpty>
           ) : (
-            <ul className="learn-media-list">
-              {media.map((item: PublicMedia) => (
+            <>
+              <ul className="learn-media-list">
+                {(() => {
+                  const total = media.length;
+                  const maxPage = Math.max(1, Math.ceil(total / mediaPerPage));
+                  const safePage = Math.min(mediaPage, maxPage);
+                  const start = (safePage - 1) * mediaPerPage;
+                  return media.slice(start, start + mediaPerPage);
+                })().map((item: PublicMedia) => (
                 <li key={item.id}>
                   <span className="learn-media-icon">
                     <MediaIcon type={item.mimeType} />
@@ -844,8 +941,17 @@ function AdminContent({
                     <Trash2 size={18} aria-hidden="true" />
                   </button>
                 </li>
-              ))}
-            </ul>
+                ))}
+              </ul>
+              <AdminPagination
+                total={media.length}
+                page={mediaPage}
+                perPage={mediaPerPage}
+                onPageChange={setMediaPage}
+                onPerPageChange={setMediaPerPage}
+                unit="media"
+              />
+            </>
           )}
         </>
       )}
