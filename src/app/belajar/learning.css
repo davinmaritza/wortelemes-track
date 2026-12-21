@@ -327,7 +327,11 @@
   width: fit-content;
   max-width: 100%;
 }
-.learn-tabs button {
+.learn-tabs button,
+.learn-tabs a {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
   background: transparent;
   color: var(--learn-grey);
   border: 0;
@@ -338,7 +342,8 @@
   border-radius: 0.5rem;
   white-space: nowrap;
 }
-.learn-tabs button[aria-pressed="true"] {
+.learn-tabs button[aria-pressed="true"],
+.learn-tabs a[aria-current="page"] {
   background: var(--learn-white);
   color: var(--learn-ink);
   box-shadow: 0 1px 4px #252b280a;

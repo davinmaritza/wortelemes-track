@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   ArrowLeft,
@@ -136,12 +137,16 @@ function AdminPagination({
 function AdminContent({
   logout,
   user,
+  initialTab = "modules",
+  initialAccountOpen = false,
 }: {
   logout: () => Promise<void>;
   user: LearningUser;
+  initialTab?: "modules" | "media" | "users";
+  initialAccountOpen?: boolean;
 }) {
   const { data, error, loading, refresh } = useCatalog(true);
-  const [tab, setTab] = useState<"modules" | "media" | "users">("modules");
+  const [tab] = useState<"modules" | "media" | "users">(initialTab);
   const [modulePage, setModulePage] = useState(1);
   const [modulePerPage, setModulePerPage] = useState(10);
   const [mediaPage, setMediaPage] = useState(1);
@@ -162,7 +167,7 @@ function AdminContent({
   } | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [mediaQuery, setMediaQuery] = useState("");
-  const [accountOpen, setAccountOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(initialAccountOpen);
   const uploadInput = useRef<HTMLInputElement>(null);
   const uploadAbort = useRef<XMLHttpRequest | null>(null);
   const media = data?.media || [];
@@ -705,12 +710,12 @@ function AdminContent({
               </h1>
               <div className="learn-admin-session-actions">
                 {user.canChangePassword && (
-                  <button
+                  <Link
+                    href="/belajar/admin/akun-saya"
                     className="learn-text-link"
-                    onClick={() => setAccountOpen(true)}
                   >
                     Akun saya
-                  </button>
+                  </Link>
                 )}
                 <button className="learn-text-link" onClick={logout}>
                   <LogOut size={16} aria-hidden="true" /> Keluar admin
@@ -751,30 +756,29 @@ function AdminContent({
             </section>
           )}
           <div className="learn-admin-toolbar">
-            <div
+            <nav
               className="learn-tabs"
-              role="group"
               aria-label="Pengelolaan belajar"
             >
-              <button
-                aria-pressed={tab === "modules"}
-                onClick={() => setTab("modules")}
+              <Link
+                href="/belajar/admin/modul"
+                aria-current={tab === "modules" ? "page" : undefined}
               >
                 Modul
-              </button>
-              <button
-                aria-pressed={tab === "media"}
-                onClick={() => setTab("media")}
+              </Link>
+              <Link
+                href="/belajar/admin/media"
+                aria-current={tab === "media" ? "page" : undefined}
               >
                 Media
-              </button>
-              <button
-                aria-pressed={tab === "users"}
-                onClick={() => setTab("users")}
+              </Link>
+              <Link
+                href="/belajar/admin/akun-keluarga"
+                aria-current={tab === "users" ? "page" : undefined}
               >
                 Akun keluarga
-              </button>
-            </div>
+              </Link>
+            </nav>
             {tab === "modules" ? (
               <button
                 className="learn-button"
@@ -975,7 +979,13 @@ function AdminContent({
   );
 }
 
-export default function LearningAdmin() {
+export default function LearningAdmin({
+  initialTab = "modules",
+  initialAccountOpen = false,
+}: {
+  initialTab?: "modules" | "media" | "users";
+  initialAccountOpen?: boolean;
+} = {}) {
   const [user, setUser] = useState<LearningUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -1065,7 +1075,12 @@ export default function LearningAdmin() {
         <LearningHeader admin />
         <main id="learning-admin-content">
           {user?.admin ? (
-            <AdminContent logout={logout} user={user} />
+            <AdminContent
+              logout={logout}
+              user={user}
+              initialTab={initialTab}
+              initialAccountOpen={initialAccountOpen}
+            />
           ) : (
             <section className="learn-login-main">
               {loading ? (
