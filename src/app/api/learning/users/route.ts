@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { isAdminRequest } from "@/lib/auth";
-import { learningAuthAdmin } from "@/lib/learning/auth";
+import { isLearningAdmin, learningAuthAdmin } from "@/lib/learning/auth";
 import {
   learningBody,
   learningErrorResponse,
@@ -10,7 +9,7 @@ import { LearningError } from "@/lib/learning/validation";
 
 export async function GET(req: NextRequest) {
   try {
-    if (!isAdminRequest(req))
+    if (!(await isLearningAdmin(req)))
       throw new LearningError("Silakan masuk sebagai pengelola.", 401);
     const auth = learningAuthAdmin();
     const users = [];
@@ -29,6 +28,11 @@ export async function GET(req: NextRequest) {
             email: u.email,
             name: String(u.user_metadata?.display_name || ""),
             active: u.app_metadata?.learning_access === true,
+            isAdmin: u.app_metadata?.learning_admin === true,
+            username:
+              typeof u.app_metadata?.learning_username === "string"
+                ? u.app_metadata.learning_username
+                : undefined,
           })),
       );
       if (data.users.length < 100) break;
@@ -94,6 +98,16 @@ export async function PATCH(req: NextRequest) {
     const { data, error } = await auth.auth.admin.getUserById(body.id);
     if (error || data.user?.app_metadata?.learning_managed !== true)
       throw new LearningError("Akun tidak ditemukan.", 404);
+    if (data.user.app_metadata.learning_admin === true) {
+      if (body.active === false)
+        throw new LearningError(
+          "Akun pengelola tidak dapat dinonaktifkan dari menu ini.",
+        );
+      if (body.password !== undefined)
+        throw new LearningError(
+          "Ganti password pengelola melalui menu Akun saya.",
+        );
+    }
     const update: {
       app_metadata?: Record<string, unknown>;
       password?: string;

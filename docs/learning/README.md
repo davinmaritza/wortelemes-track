@@ -8,7 +8,9 @@ Implementasi berada di `/belajar`, admin di `/belajar/admin`. Root subdomain dap
 
 ## Perilaku
 
-- Login anggota memakai email dan password melalui Supabase Auth. Tidak ada pendaftaran publik. Pengelola membuat akun, mengganti password, dan mengaktifkan/menonaktifkan akses melalui tab **Akun keluarga**.
+- Login anggota memakai email dan password melalui Supabase Auth. Pengelola juga dapat masuk memakai username **`admin`**. Tidak ada pendaftaran publik. Pengelola membuat akun, mereset password anggota, dan mengaktifkan/menonaktifkan akses melalui tab **Akun keluarga**.
+- Setiap akun dapat mengganti password sendiri melalui **Akun → Akun saya → Ganti password**, dengan password saat ini dan konfirmasi password baru (12–128 karakter). API hanya mengubah akun yang diverifikasi dari sesi, bukan ID dari request.
+- Izin pengelola akun berasal dari `app_metadata.learning_admin` bersama `learning_access`, bukan metadata yang dapat diedit pengguna. Akses PIN lama tetap tersedia melalui opsi **Akses dengan PIN lama**; sesi PIN tidak memiliki password akun Supabase untuk diganti.
 - Akses diperiksa di server melalui `auth.getUser()` dan flag `app_metadata.learning_access`. Metadata yang bisa diubah pengguna bukan sumber izin. Pengelolaan akun tidak membuka daftar pengguna Supabase lain yang tidak dikelola modul belajar.
 - Cookie sesi HttpOnly; sesi disegarkan oleh pustaka resmi `@supabase/ssr` saat API memeriksa pengguna. Refresh token tidak disimpan di localStorage.
 - Katalog, teks pelajaran, dan media memerlukan login. Anggota hanya melihat modul terbit. Pengelola dapat melihat draf. HTML publik tidak memuat isi katalog.
@@ -59,7 +61,7 @@ Importer hanya membaca HTML sebagai teks, tidak menjalankan skripnya. Impor bers
 3. Gunakan **bucket R2 privat**, tanpa akses publik `r2.dev` atau custom public domain untuk bucket belajar. Mengubah bucket media koleksi menjadi privat dapat merusak gambar koleksi; karena itu bucket belajar terpisah disarankan.
 4. Atur CORS bucket untuk origin belajar yang benar, metode PUT/GET/HEAD, header Content-Type, dan expose ETag. Jangan gunakan origin wildcard untuk unggahan. Unggahan lewat URL bertanda tangan langsung ke R2, bukan lewat batas request body Vercel.
 5. Tambahkan subdomain ke deployment Vercel, kemudian DNS sesuai instruksi Vercel. HTTPS harus aktif untuk cookie produksi. Membuat subdomain tidak memerlukan pendaftaran domain baru.
-6. Buka admin, buat akun anggota, lalu unggah media dan terbitkan modul yang sudah ditinjau. Bahan lokal tidak otomatis dipindahkan ke R2/Supabase oleh deployment Git. Pemindahan 114 media dan 25 draf awal pada sesi 21 Desember sudah selesai; perubahan bahan lokal berikutnya tetap perlu dipindahkan tersendiri.
+6. Buka admin dengan username `admin` dan password akun pengelola, buat akun anggota, lalu unggah media dan terbitkan modul yang sudah ditinjau. Password awal disampaikan secara lokal dan tidak disimpan dalam repository. Bahan lokal tidak otomatis dipindahkan ke R2/Supabase oleh deployment Git. Pemindahan 114 media dan 25 draf awal pada sesi 21 Desember sudah selesai; perubahan bahan lokal berikutnya tetap perlu dipindahkan tersendiri.
 7. Uji login dua akun berbeda, penonaktifan akun, putar MP3/MP4 dan seek pada Safari iPhone, serta upload dari HP pada deployment sebenarnya. Per 21 Desember, migrasi, CORS, dua login individual, pencabutan akses, dan pengiriman media R2 sudah diverifikasi pada produksi. Pemeriksaan Safari iPhone fisik dan akun keluarga permanen tetap menjadi tindak lanjut.
 
 Saat pengembangan tanpa service-role key, data belajar disimpan di `.local/learning`. Tidak ada fallback filesystem/localStorage untuk penyimpanan materi di produksi; konfigurasi yang kurang menghasilkan error eksplisit.

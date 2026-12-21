@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from "next/server";
-import { isAdminRequest } from "@/lib/auth";
 import { learningIdentity } from "@/lib/learning/auth";
 import {
   localLearningStore,
@@ -18,12 +17,13 @@ import type { CatalogResponse } from "@/lib/learning/types";
 export async function GET(req: NextRequest) {
   try {
     const admin = req.nextUrl.searchParams.get("admin") === "1";
-    if (!(await learningIdentity(req)))
+    const identity = await learningIdentity(req);
+    if (!identity)
       return NextResponse.json(
         { error: "Silakan masuk untuk membuka materi." },
         { status: 401, headers: { "Cache-Control": "private, no-store" } },
       );
-    if (admin && !isAdminRequest(req))
+    if (admin && !identity.admin)
       return NextResponse.json(
         { error: "Silakan masuk sebagai pengelola." },
         { status: 401 },

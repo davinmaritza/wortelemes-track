@@ -4,7 +4,14 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Plus, UserRound } from "lucide-react";
 import { learningRequest, LearningEmpty } from "./shared";
 
-type Member = { id: string; email: string; name: string; active: boolean };
+type Member = {
+  id: string;
+  email: string;
+  name: string;
+  active: boolean;
+  isAdmin?: boolean;
+  username?: string;
+};
 
 export default function LearningUsers() {
   const [users, setUsers] = useState<Member[]>([]);
@@ -173,29 +180,35 @@ export default function LearningUsers() {
             <li key={user.id}>
               <div>
                 <strong>{user.name}</strong>
-                <span>{user.email}</span>
+                <span>{user.username || user.email}</span>
                 <small>
-                  {user.active ? "Akses aktif" : "Akses dinonaktifkan"}
+                  {user.isAdmin
+                    ? "Pengelola"
+                    : user.active
+                      ? "Akses aktif"
+                      : "Akses dinonaktifkan"}
                 </small>
               </div>
-              <div className="learn-member-actions">
-                <button
-                  className="learn-text-link"
-                  disabled={busy}
-                  onClick={() => update(user.id, { active: !user.active })}
-                >
-                  {user.active ? "Nonaktifkan" : "Aktifkan"}
-                </button>
-                <button
-                  className="learn-text-link"
-                  disabled={busy}
-                  onClick={() =>
-                    setResetId(resetId === user.id ? null : user.id)
-                  }
-                >
-                  Ganti password
-                </button>
-              </div>
+              {!user.isAdmin && (
+                <div className="learn-member-actions">
+                  <button
+                    className="learn-text-link"
+                    disabled={busy}
+                    onClick={() => update(user.id, { active: !user.active })}
+                  >
+                    {user.active ? "Nonaktifkan" : "Aktifkan"}
+                  </button>
+                  <button
+                    className="learn-text-link"
+                    disabled={busy}
+                    onClick={() =>
+                      setResetId(resetId === user.id ? null : user.id)
+                    }
+                  >
+                    Ganti password
+                  </button>
+                </div>
+              )}
               {resetId === user.id && (
                 <form
                   className="learn-form learn-password-form"

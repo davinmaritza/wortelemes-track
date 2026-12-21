@@ -3,8 +3,9 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { ArrowRight, LockKeyhole } from "lucide-react";
 import { LearningFooter, LearningHeader, learningRequest } from "./shared";
+import type { LearningUser } from "@/lib/learning/account";
 
-export type LearningUser = { id: string; name: string; admin: boolean };
+export type { LearningUser } from "@/lib/learning/account";
 
 export default function LearningAccess({
   children,
@@ -67,7 +68,7 @@ export default function LearningAccess({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          email: form.get("email"),
+          identifier: form.get("identifier"),
           password: form.get("password"),
         }),
       });
@@ -82,7 +83,8 @@ export default function LearningAccess({
   async function logout() {
     setBusy(true);
     try {
-      await learningRequest("/api/learning/session", { method: "DELETE" });
+      if (user?.canChangePassword)
+        await learningRequest("/api/learning/session", { method: "DELETE" });
       if (user?.admin) await learningRequest("/api/auth", { method: "DELETE" });
       setUser(null);
       setError("");
@@ -133,15 +135,15 @@ export default function LearningAccess({
               </p>
               <form onSubmit={login} className="learn-form">
                 <label>
-                  Email
+                  Username atau email
                   <input
-                    name="email"
-                    type="email"
+                    name="identifier"
+                    type="text"
                     autoComplete="username"
                     autoCapitalize="none"
                     maxLength={254}
                     required
-                    placeholder="nama@email.com"
+                    placeholder="admin atau email akunmu"
                   />
                 </label>
                 <label>

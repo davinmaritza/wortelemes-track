@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { isAdminRequest } from "@/lib/auth";
+import { isLearningAdmin } from "./auth";
 import { rejectIfWriteRateLimited } from "@/lib/rate-limit";
 import { LearningError } from "./validation";
 
@@ -28,18 +28,28 @@ export function learningErrorResponse(error: unknown) {
 }
 
 export async function requireLearningAdmin(req: NextRequest) {
-  if (!isAdminRequest(req))
+  if (!(await isLearningAdmin(req)))
     return NextResponse.json(
       { error: "Silakan masuk sebagai pengelola." },
       { status: 401 },
     );
-  const origin = req.headers.get("origin");
-  if (origin && origin !== req.nextUrl.origin)
-    return NextResponse.json(
-      { error: "Asal permintaan tidak diizinkan." },
-      { status: 403 },
-    );
+  assertLearningOrigin(req);
   return rejectIfWriteRateLimited(req);
+}
+
+export function assertLearningOrigin(req: NextRequest) {
+  const origin = req.headers.get("origin");
+  if (!origin) return;
+  try {
+    // Next normalizes loopback URLs to localhost. The Host header preserves
+    // the authority used by the browser, including 127.0.0.1 in development.
+    const expected = new URL(req.nextUrl.origin);
+    expected.host = req.headers.get("host") || expected.host;
+    if (origin === new URL(origin).origin && origin === expected.origin) return;
+  } catch {
+    /* Invalid origins are rejected below. */
+  }
+  throw new LearningError("Asal permintaan tidak diizinkan.", 403);
 }
 
 export async function learningBody(req: NextRequest) {

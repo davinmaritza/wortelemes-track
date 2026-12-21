@@ -4,6 +4,7 @@ import { createClient } from "@supabase/supabase-js";
 import type { NextRequest } from "next/server";
 import { isAdminRequest } from "@/lib/auth";
 import { LearningError } from "./validation";
+import { learningUserIdentity } from "./account";
 
 export async function learningAuthClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -48,9 +49,7 @@ export function learningAuthAdmin() {
   });
 }
 
-export async function learningIdentity(req: NextRequest) {
-  if (isAdminRequest(req))
-    return { id: "admin", name: "Pengelola", admin: true };
+export async function learningAccountSession(req: NextRequest) {
   if (
     !req.cookies
       .getAll()
@@ -63,11 +62,22 @@ export async function learningIdentity(req: NextRequest) {
     data: { user },
     error,
   } = await auth.auth.getUser();
-  if (error || !user || user.app_metadata?.learning_access !== true)
-    return null;
-  return {
-    id: user.id,
-    name: String(user.user_metadata?.display_name || "Anggota keluarga"),
-    admin: false,
-  };
+  if (error || !user || !learningUserIdentity(user)) return null;
+  return { auth, user };
+}
+
+export async function learningIdentity(req: NextRequest) {
+  if (isAdminRequest(req))
+    return {
+      id: "admin",
+      name: "Pengelola",
+      admin: true,
+      canChangePassword: false,
+    };
+  const session = await learningAccountSession(req);
+  return session ? learningUserIdentity(session.user) : null;
+}
+
+export async function isLearningAdmin(req: NextRequest) {
+  return (await learningIdentity(req))?.admin === true;
 }

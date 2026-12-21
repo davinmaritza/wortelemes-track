@@ -1,7 +1,6 @@
 import { createReadStream } from "node:fs";
 import { Readable } from "node:stream";
 import { NextRequest, NextResponse } from "next/server";
-import { isAdminRequest } from "@/lib/auth";
 import { learningIdentity } from "@/lib/learning/auth";
 import { localLearningStore, readLearningStore } from "@/lib/learning/store";
 import { localMediaPath, mediaDownloadUrl } from "@/lib/learning/media";
@@ -18,7 +17,8 @@ async function serve(
   head = false,
 ) {
   try {
-    if (!(await learningIdentity(req)))
+    const identity = await learningIdentity(req);
+    if (!identity)
       throw new LearningError("Silakan masuk untuk membuka materi.", 401);
     const { id } = await context.params;
     if (!isLearningId(id))
@@ -27,7 +27,7 @@ async function serve(
     const media = store.media.find((m) => m.id === id && m.status === "ready");
     if (
       !media ||
-      (!isAdminRequest(req) &&
+      (!identity.admin &&
         !store.modules.some((m) => m.published && m.mediaIds.includes(id)))
     )
       throw new LearningError("File tidak ditemukan.", 404);

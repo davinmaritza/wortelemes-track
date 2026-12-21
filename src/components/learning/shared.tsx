@@ -1,6 +1,12 @@
 "use client";
 
-import { BookOpen, ArrowUpRight, ArrowLeft } from "lucide-react";
+import {
+  BookOpen,
+  ArrowUpRight,
+  ArrowLeft,
+  UserRound,
+  ChevronDown,
+} from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState, useCallback } from "react";
 import type { CatalogResponse } from "@/lib/learning/types";
@@ -10,11 +16,13 @@ export function LearningHeader({
   userLabel,
   onLogout,
   canManage = true,
+  onAccount,
 }: {
   admin?: boolean;
   userLabel?: string;
   onLogout?: () => Promise<void>;
   canManage?: boolean;
+  onAccount?: () => void;
 }) {
   return (
     <header className="learn-header">
@@ -31,8 +39,47 @@ export function LearningHeader({
         </span>
       </Link>
       <nav aria-label="Navigasi utama">
-        {userLabel && <span className="learn-header-user">{userLabel}</span>}
-        {admin ? (
+        {onLogout ? (
+          <details className="learn-user-menu">
+            <summary>
+              <UserRound size={17} aria-hidden="true" />
+              <span>Akun</span>
+              <ChevronDown size={14} aria-hidden="true" />
+            </summary>
+            <div className="learn-user-menu-items">
+              <span>{userLabel}</span>
+              {onAccount && (
+                <button
+                  className="learn-text-link"
+                  onClick={(event) => {
+                    onAccount();
+                    event.currentTarget
+                      .closest("details")
+                      ?.removeAttribute("open");
+                  }}
+                >
+                  Akun saya
+                </button>
+              )}
+              {canManage && (
+                <Link className="learn-text-link" href="/belajar/admin">
+                  Kelola materi <ArrowUpRight size={15} aria-hidden="true" />
+                </Link>
+              )}
+              <button
+                className="learn-text-link"
+                onClick={(event) => {
+                  event.currentTarget
+                    .closest("details")
+                    ?.removeAttribute("open");
+                  void onLogout();
+                }}
+              >
+                Keluar
+              </button>
+            </div>
+          </details>
+        ) : admin ? (
           <Link href="/belajar" className="learn-text-link">
             <ArrowLeft size={16} aria-hidden="true" /> Halaman belajar
           </Link>
@@ -41,11 +88,6 @@ export function LearningHeader({
             Kelola materi <ArrowUpRight size={16} aria-hidden="true" />
           </Link>
         ) : null}
-        {onLogout && (
-          <button className="learn-text-link" onClick={onLogout}>
-            Keluar
-          </button>
-        )}
       </nav>
     </header>
   );

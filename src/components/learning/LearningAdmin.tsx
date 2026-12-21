@@ -33,6 +33,8 @@ import {
   useCatalog,
 } from "./shared";
 import LearningUsers from "./LearningUsers";
+import LearningAccount from "./LearningAccount";
+import type { LearningUser } from "@/lib/learning/account";
 
 type Editor = Omit<Lesson, "updatedAt">;
 
@@ -61,7 +63,13 @@ function MediaIcon({ type }: { type: string }) {
   );
 }
 
-function AdminContent({ logout }: { logout: () => Promise<void> }) {
+function AdminContent({
+  logout,
+  user,
+}: {
+  logout: () => Promise<void>;
+  user: LearningUser;
+}) {
   const { data, error, loading, refresh } = useCatalog(true);
   const [tab, setTab] = useState<"modules" | "media" | "users">("modules");
   const [editor, setEditor] = useState<Editor | null>(null);
@@ -80,6 +88,7 @@ function AdminContent({ logout }: { logout: () => Promise<void> }) {
   } | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [mediaQuery, setMediaQuery] = useState("");
+  const [accountOpen, setAccountOpen] = useState(false);
   const uploadInput = useRef<HTMLInputElement>(null);
   const uploadAbort = useRef<XMLHttpRequest | null>(null);
   const media = data?.media || [];
@@ -295,6 +304,11 @@ function AdminContent({ logout }: { logout: () => Promise<void> }) {
       </button>
     </>
   );
+
+  if (accountOpen)
+    return (
+      <LearningAccount user={user} onClose={() => setAccountOpen(false)} />
+    );
 
   return (
     <>
@@ -615,9 +629,19 @@ function AdminContent({ logout }: { logout: () => Promise<void> }) {
                 Materi untuk
                 <br className="learn-mobile-break" /> langkah berikutnya.
               </h1>
-              <button className="learn-text-link" onClick={logout}>
-                <LogOut size={16} aria-hidden="true" /> Keluar admin
-              </button>
+              <div className="learn-admin-session-actions">
+                {user.canChangePassword && (
+                  <button
+                    className="learn-text-link"
+                    onClick={() => setAccountOpen(true)}
+                  >
+                    Akun saya
+                  </button>
+                )}
+                <button className="learn-text-link" onClick={logout}>
+                  <LogOut size={16} aria-hidden="true" /> Keluar admin
+                </button>
+              </div>
             </div>
             <p>
               Tambahkan pelajaran, simpan sebagai draf, lalu terbitkan saat
@@ -830,19 +854,30 @@ function AdminContent({ logout }: { logout: () => Promise<void> }) {
 }
 
 export default function LearningAdmin() {
-  const [authenticated, setAuthenticated] = useState(false);
+  const [user, setUser] = useState<LearningUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [legacyError, setLegacyError] = useState("");
   useEffect(() => {
-    fetch("/api/auth", { cache: "no-store" })
+    let active = true;
+    fetch("/api/learning/session", { cache: "no-store" })
       .then((r) => {
         if (!r.ok) throw new Error("Akses admin belum dapat diperiksa.");
         return r.json();
       })
-      .then((data) => setAuthenticated(data.authenticated))
-      .catch((error) => setError(error.message))
-      .finally(() => setLoading(false));
+      .then((data) => {
+        if (active) setUser(data.user?.admin ? data.user : null);
+      })
+      .catch((error) => {
+        if (active) setError(error.message);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
   async function login(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -850,22 +885,54 @@ export default function LearningAdmin() {
     setError("");
     const form = new FormData(event.currentTarget);
     try {
-      await learningRequest("/api/auth", {
+      const data = await learningRequest("/api/learning/session", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ pin: form.get("pin") }),
+        body: JSON.stringify({
+          identifier: form.get("identifier"),
+          password: form.get("password"),
+        }),
       });
-      setAuthenticated(true);
+      if (!data.user?.admin)
+        throw new Error("Akun ini tidak memiliki akses pengelola.");
+      setUser(data.user);
     } catch (error) {
       setError((error as Error).message);
     } finally {
       setBusy(false);
     }
   }
+  async function legacyLogin(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setBusy(true);
+    setLegacyError("");
+    const form = new FormData(event.currentTarget);
+    try {
+      await learningRequest("/api/auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pin: form.get("pin") }),
+      });
+      const cleared = await fetch("/api/learning/session", { method: "DELETE" });
+      if (!cleared.ok && cleared.status !== 503) throw new Error("Sesi sebelumnya belum dapat ditutup. Coba lagi.");
+      setUser({
+        id: "admin",
+        name: "Pengelola",
+        admin: true,
+        canChangePassword: false,
+      });
+    } catch (error) {
+      setLegacyError((error as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
   async function logout() {
     try {
+      if (user?.canChangePassword)
+        await learningRequest("/api/learning/session", { method: "DELETE" });
       await learningRequest("/api/auth", { method: "DELETE" });
-      setAuthenticated(false);
+      setUser(null);
     } catch (error) {
       setError((error as Error).message);
     }
@@ -875,8 +942,8 @@ export default function LearningAdmin() {
       <div className="learn-container">
         <LearningHeader admin />
         <main id="learning-admin-content">
-          {authenticated ? (
-            <AdminContent logout={logout} />
+          {user?.admin ? (
+            <AdminContent logout={logout} user={user} />
           ) : (
             <section className="learn-login-main">
               {loading ? (
@@ -897,14 +964,25 @@ export default function LearningAdmin() {
                   </p>
                   <form className="learn-form" onSubmit={login}>
                     <label>
-                      PIN admin
+                      Username atau email
                       <input
-                        type="password"
-                        name="pin"
-                        autoComplete="current-password"
-                        inputMode="numeric"
+                        type="text"
+                        name="identifier"
+                        autoComplete="username"
+                        autoCapitalize="none"
+                        defaultValue="admin"
                         required
-                        maxLength={32}
+                        maxLength={254}
+                      />
+                    </label>
+                    <label>
+                      Password
+                      <input
+                        name="password"
+                        type="password"
+                        autoComplete="current-password"
+                        required
+                        maxLength={128}
                       />
                     </label>
                     {error && (
@@ -921,6 +999,33 @@ export default function LearningAdmin() {
                       <ArrowRight size={17} aria-hidden="true" />
                     </button>
                   </form>
+                  <details className="learn-legacy-login">
+                    <summary>Akses dengan PIN lama</summary>
+                    <form className="learn-form" onSubmit={legacyLogin}>
+                      <label>
+                        PIN admin
+                        <input
+                          type="password"
+                          name="pin"
+                          autoComplete="current-password"
+                          required
+                          maxLength={32}
+                        />
+                      </label>
+                      {legacyError && (
+                        <p className="learn-notice" role="alert">
+                          {legacyError}
+                        </p>
+                      )}
+                      <button
+                        className="learn-button learn-button-secondary"
+                        type="submit"
+                        disabled={busy}
+                      >
+                        Masuk dengan PIN
+                      </button>
+                    </form>
+                  </details>
                 </div>
               )}
             </section>

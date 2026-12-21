@@ -1153,6 +1153,98 @@
   padding: 1rem;
   font-size: 0.8rem;
 }
+.learn-user-menu {
+  position: relative;
+}
+.learn-user-menu summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.6rem;
+  border-radius: 0.5rem;
+  font-size: 0.75rem;
+  list-style: none;
+}
+.learn-user-menu summary::-webkit-details-marker {
+  display: none;
+}
+.learn-user-menu summary:hover {
+  background: var(--learn-tint);
+}
+.learn-user-menu-items {
+  display: grid;
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  z-index: 10;
+  width: min(17rem, calc(100vw - 2.5rem));
+  padding: 0.75rem;
+  border: 1px solid var(--learn-line);
+  border-radius: 0.75rem;
+  background: var(--learn-white);
+  box-shadow: 0 8px 28px #252b2810;
+}
+.learn-user-menu-items > span {
+  padding: 0.4rem 0.65rem 0.65rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--learn-grey);
+  overflow-wrap: anywhere;
+}
+.learn-header nav .learn-user-menu-items .learn-text-link {
+  justify-content: flex-start;
+  padding-inline: 0.65rem;
+  border-radius: 0.4rem;
+  font-size: 0.78rem;
+}
+.learn-user-menu-items .learn-text-link:hover {
+  background: var(--learn-tint);
+}
+.learn-account-panel {
+  max-width: 28rem;
+  margin-inline: auto;
+  padding-bottom: 2rem;
+}
+.learn-account-panel h1 {
+  font-family: var(--font-display), sans-serif;
+  font-weight: 500;
+  font-size: 2rem;
+  letter-spacing: -0.05em;
+  margin-block: 0.5rem;
+}
+.learn-account-panel .learn-form {
+  margin-top: 2rem;
+}
+.learn-account-panel h2 {
+  font-size: 1rem;
+  font-weight: 600;
+}
+.learn-password-field {
+  display: grid;
+  gap: 0.5rem;
+}
+.learn-admin-session-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+.learn-legacy-login {
+  margin-top: 2rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--learn-line);
+  color: var(--learn-grey);
+  font-size: 0.75rem;
+}
+.learn-legacy-login summary {
+  min-height: 2.75rem;
+  padding-block: 0.75rem;
+}
+.learn-legacy-login .learn-form {
+  margin-block: 0.75rem;
+}
 @media (min-width: 640px) {
   .learn-container {
     width: min(100% - 5rem, 70rem);

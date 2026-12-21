@@ -20,7 +20,7 @@ Local fallback snapshot. Notion is the authoritative knowledge store. Reconcile 
 
 ## Current Objective
 
-Maintain the deployed private, mobile-first Japanese learning module. Each family member has a separate account/password. The casual 3D offer is explicitly out of scope.
+Maintain the deployed private, mobile-first Japanese learning module, including the permanent `admin` account and self-service password changes. Each family member has a separate account/password. The casual 3D offer is explicitly out of scope.
 
 ## Last Completed Work
 
@@ -32,7 +32,9 @@ The previous collections deployment snapshot at `9831268` dates from 2026-12-01 
 
 ### Verified in the repository and production, 2026-12-21
 
-- Learning materials require server-verified individual family access; admin authentication reuses the existing server-side admin session.
+- Learning materials require server-verified individual family access. Learning administrators use a Supabase account with server-controlled `learning_admin` and `learning_access` flags; the old PIN session remains an optional compatibility path.
+- A permanent username `admin` account was provisioned. Its initial credential handoff is local and excluded from Git/deployment; do not print secret values or overwrite this account by rerunning provisioning.
+- Individual accounts can change their own password through Akun saya. The server reauthenticates the same verified account using its current password. Username `admin` maps to a managed internal Auth identifier; family email login remains supported.
 - The new learning database client requires the service-role key and does not fall back to the public anon key for privileged writes.
 - Development without the service-role key uses `.local/learning`. Production fails explicitly when required configuration is absent.
 - Vercel already held the production admin/Supabase/R2 configuration. Dedicated learning bucket configuration was added; the migration and production access were verified. Local environment files and pulled credentials remain ignored. Do not print secret values.
@@ -54,7 +56,7 @@ The previous collections deployment snapshot at `9831268` dates from 2026-12-01 
 
 ## Next Action
 
-Create permanent family accounts through admin, review/publish the draft lessons, obtain the latest client HTML, and verify Safari iPhone playback/upload. Confirm and configure a dedicated learning subdomain if desired; the `/belajar` production URL is already active. Reconcile historical collections notes with current repository/Notion evidence before working on collections.
+Use the permanent admin account to create family member accounts, review/publish the draft lessons, obtain the latest client HTML, and verify Safari iPhone playback/upload. Confirm and configure a dedicated learning subdomain if desired; the `/belajar` production URL is already active. Reconcile historical collections notes with current repository/Notion evidence before working on collections.
 
 ## Active Constraints
 
@@ -75,7 +77,7 @@ Create permanent family accounts through admin, review/publish the draft lessons
 
 ## Known Issues
 
-The learning module is deployed with database/private storage verified. Remaining setup: permanent family accounts, content review/publishing, latest client HTML, optional dedicated subdomain DNS, and physical Safari iPhone checks. Progress remains browser-local per account.
+The learning module is deployed with database/private storage verified. The permanent admin account exists. Remaining setup: family member accounts, content review/publishing, latest client HTML, optional dedicated subdomain DNS, and physical Safari iPhone checks. Progress remains browser-local per account.
 
 The following issues were recorded on 2026-12-01 and are historical, not a statement of current implementation. The existing `src/lib/auth.ts` now contains server-side admin verification; do not reimplement it based on the old PIN note:
 
@@ -93,6 +95,8 @@ The following issues were recorded on 2026-12-01 and are historical, not a state
 - Orange visual identity.
 
 ## Validation
+
+Admin/password update: 16 unit tests cover identifier mapping, server-controlled roles, password-change inputs, and existing learning/auth behavior. Integration checks verified the real admin account against local application code, draft/account permissions, rejection of current-password/foreign-origin/other-account misuse, and mobile password confirmation/change flows without runtime errors. Temporary QA accounts were deleted. Same-origin checks use the actual Host authority because Next normalizes loopback URLs to localhost.
 
 2026-12-21 deployment: GitHub push and Vercel Ready verified; migration and 114 ready media/25 drafts read back from production. Two temporary family accounts tested separate passwords, Secure/HttpOnly cookies, draft/admin isolation, access revocation, and signed R2 range requests. Both test users and the temporary module were deleted. Live mobile login rendered without overflow/runtime errors. Dedicated subdomain DNS and physical iPhone remain pending.
 

@@ -32,6 +32,7 @@ import {
   useCatalog,
 } from "./shared";
 import LearningAccess, { type LearningUser } from "./LearningAccess";
+import LearningAccount from "./LearningAccount";
 
 function MediaPlayer({ media }: { media: PublicMedia }) {
   const [failed, setFailed] = useState(false);
@@ -174,6 +175,7 @@ function LearningContent({
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("Semua");
   const [notice, setNotice] = useState("");
+  const [accountOpen, setAccountOpen] = useState(false);
   const restoreInput = useRef<HTMLInputElement>(null);
   const modules = data?.modules || [];
   const selected = modules.find((m) => m.id === selectedId);
@@ -275,6 +277,9 @@ function LearningContent({
           userLabel={user.name}
           onLogout={logout}
           canManage={user.admin}
+          onAccount={
+            user.canChangePassword ? () => setAccountOpen(true) : undefined
+          }
         />
         {notice && (
           <div className="learn-notice learn-notice-dismiss" role="status">
@@ -288,7 +293,12 @@ function LearningContent({
           </div>
         )}
         <main id="learning-content">
-          {selectedId ? (
+          {accountOpen ? (
+            <LearningAccount
+              user={user}
+              onClose={() => setAccountOpen(false)}
+            />
+          ) : selectedId ? (
             <>
               <Link href="/belajar" className="learn-back">
                 <ArrowLeft size={17} aria-hidden="true" /> Semua pelajaran
